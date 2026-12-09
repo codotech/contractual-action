@@ -14,6 +14,10 @@ on:
         description: Also create or advance the major alias (for example v0), only if explicitly approved
         type: boolean
         default: false
+      update_beta_tag:
+        description: Also create or advance the beta alias, only if explicitly approved
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -81,6 +85,21 @@ jobs:
             git -c credential.helper='!gh auth git-credential' push origin "refs/tags/$TAG"
             gh release create "$TAG" --verify-tag --prerelease --latest=false --generate-notes --title "$TAG"
           fi
+      - name: Advance only the separately approved beta alias
+        if: inputs.update_beta_tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A branch with the same name would make @beta ambiguous.
+          test -z "$(git ls-remote --heads origin beta)"
+          expected_oid=""
+          if git show-ref --verify --quiet refs/tags/beta; then
+            expected_oid="$(git rev-parse refs/tags/beta)"
+            git merge-base --is-ancestor 'refs/tags/beta^{commit}' "$APPROVED_COMMIT"
+            # Only advance an alias that already points to a beta release.
+            git tag --points-at 'refs/tags/beta^{commit}' --list 'v*-beta.*' | grep -q .
+          fi
+          git -c credential.helper='!gh auth git-credential' push --force-with-lease="refs/tags/beta:$expected_oid" origin "$APPROVED_COMMIT:refs/tags/beta"
       - name: Advance only the separately approved major alias
         if: inputs.update_major_tag
         env:
