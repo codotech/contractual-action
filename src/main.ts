@@ -1,6 +1,9 @@
 import * as core from '@actions/core';
 import { runPRCheck } from './modes/pr-check.js';
 import { runRelease } from './modes/release.js';
+import { bundledRuntime } from './runtime/bundled.js';
+import { installNativeCli } from './runtime/installer.js';
+import { NativeRuntime } from './runtime/native.js';
 import type { ActionInputs, TagPrefix } from './types.js';
 
 /**
@@ -27,6 +30,7 @@ function getInputs(): ActionInputs {
   return {
     mode,
     githubToken,
+    nativeCliVersion: core.getInput('native-cli-version') || undefined,
     anthropicApiKey: core.getInput('anthropic-api-key') || undefined,
     failOnBreaking: core.getInput('fail-on-breaking') === 'true',
     autoChangeset: core.getInput('auto-changeset') === 'true',
@@ -47,12 +51,17 @@ async function run(): Promise<void> {
 
     core.debug(`Running in ${inputs.mode} mode`);
 
+    // Existing workflows use the bundled engine until a native release is approved.
+    const runtime = inputs.nativeCliVersion
+      ? new NativeRuntime(await installNativeCli(inputs.nativeCliVersion, inputs.githubToken))
+      : bundledRuntime;
+
     switch (inputs.mode) {
       case 'pr-check':
-        await runPRCheck(inputs);
+        await runPRCheck(inputs, runtime);
         break;
       case 'release':
-        await runRelease(inputs);
+        await runRelease(inputs, runtime);
         break;
     }
   } catch (error) {

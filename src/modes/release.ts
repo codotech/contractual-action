@@ -1,21 +1,9 @@
 import * as core from '@actions/core';
 import * as github from '@actions/github';
-import { existsSync, unlinkSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join, extname, relative } from 'node:path';
-import {
-  loadConfig,
-  readChangesets,
-  VersionManager,
-  aggregateBumps,
-  extractContractChanges,
-  appendChangelog,
-  findContractualDir,
-  incrementVersion,
-  incrementVersionWithPreRelease,
-  updateSpecVersion,
-  CHANGESETS_DIR,
-} from '@contractual/cli';
-import type { BumpResult } from '@contractual/cli';
+import { bundledRuntime } from '../runtime/bundled.js';
+import type { ContractualRuntime, Inspection } from '../runtime/contractual.js';
 import { createOrUpdateVersionPR } from '../github/pull-requests.js';
 import {
   createGitTag,
@@ -28,14 +16,14 @@ import {
 import { renderVersionPRBody } from '../render/version-pr.js';
 import { renderReleaseNotes } from '../render/release-notes.js';
 import { extractChangelogSection } from '../lib/changelog.js';
-import type { ActionInputs, ChangesetFile, ResolvedConfig } from '../types.js';
+import type { ActionInputs, ResolvedConfig } from '../types.js';
 
 /**
  * Run the release workflow:
  * - If changesets exist: run version, create/update Version PR
  * - If no changesets + version merge: run post-release hooks
  */
-export async function runRelease(inputs: ActionInputs): Promise<void> {
+export async function runRelease(inputs: ActionInputs, runtime: ContractualRuntime = bundledRuntime): Promise<void> {
   const octokit = github.getOctokit(inputs.githubToken);
   const context = github.context;
 
@@ -45,24 +33,22 @@ export async function runRelease(inputs: ActionInputs): Promise<void> {
   }
 
   core.info('Loading contractual config...');
-  const config = loadConfig(); // sync function
+  const inspection = await runtime.inspect();
+  const { config, changesets } = inspection;
   if (config.versioning?.mode === 'fixed') throw new Error('Fixed versioning is not implemented. Use independent versioning.');
   if (inputs.tagPrefix !== 'contract' && config.contracts.length > 1) {
     throw new Error('Multiple contracts require tag-prefix: contract to avoid tag collisions.');
   }
 
-  core.info('Reading changesets...');
-  const changesets = await readChangesets(join(config.configDir, '.contractual/changesets'));
-
   if (changesets.length > 0) {
     core.info(`Found ${changesets.length} changeset(s). Running version workflow...`);
-    await handleVersioning(octokit, context, config, changesets, inputs);
+    await handleVersioning(octokit, context, inspection, inputs, runtime);
   } else {
     core.info('No changesets found. Checking if this is a version merge...');
     const versionMergeInfo = await checkIfVersionMerge(octokit, context, config);
     if (versionMergeInfo) {
       core.info('Version merge detected. Running post-release...');
-      await handlePostRelease(octokit, context, config, versionMergeInfo, inputs);
+      await handlePostRelease(octokit, context, config, versionMergeInfo, inputs, runtime);
     } else {
       core.info('Not a version merge. Nothing to do.');
     }
@@ -75,85 +61,13 @@ export async function runRelease(inputs: ActionInputs): Promise<void> {
 async function handleVersioning(
   octokit: ReturnType<typeof github.getOctokit>,
   context: typeof github.context,
-  config: ResolvedConfig,
-  changesets: ChangesetFile[],
-  inputs: ActionInputs
+  inspection: Inspection,
+  inputs: ActionInputs,
+  runtime: ContractualRuntime
 ): Promise<void> {
-  const contractualDir = findContractualDir(config.configDir);
-  if (!contractualDir) {
-    throw new Error('No .contractual directory found');
-  }
-
-  // Aggregate bumps (highest wins per contract)
-  const aggregatedBumps = aggregateBumps(changesets);
-  const unknown = Object.keys(aggregatedBumps).filter(name => !config.contracts.some(c => c.name === name));
-  if (unknown.length) throw new Error(`Unknown contracts in changesets: ${unknown.join(', ')}. No changesets were consumed.`);
-
-  // Initialize version manager
-  const versionManager = new VersionManager(contractualDir);
-
-  // Process each contract bump
-  const bumpResults: BumpResult[] = [];
-  const consumedChangesets: string[] = [];
-
-  for (const [contractName, bumpType] of Object.entries(aggregatedBumps)) {
-    const contract = config.contracts.find((c) => c.name === contractName);
-    if (!contract) {
-      core.warning(`Contract "${contractName}" not found in config, skipping.`);
-      continue;
-    }
-
-    let oldVersion: string;
-    let newVersion: string;
-
-    const shouldSyncVersion = inputs.syncVersion && contract.syncVersion !== false;
-
-    if (inputs.preReleaseTag) {
-      // Pre-release mode: calculate version with tag and use setVersion
-      oldVersion = versionManager.getVersion(contractName) ?? '0.0.0';
-      newVersion = incrementVersionWithPreRelease(oldVersion, bumpType, inputs.preReleaseTag);
-      if (shouldSyncVersion) {
-        updateSpecVersion(contract.absolutePath, newVersion, contract.type);
-      }
-      versionManager.setVersion(contractName, newVersion, contract.absolutePath);
-    } else {
-      // Normal mode: compute version first, update spec, then bump (snapshot includes updated version)
-      oldVersion = versionManager.getVersion(contractName) ?? '0.0.0';
-      newVersion = incrementVersion(oldVersion, bumpType);
-      if (shouldSyncVersion) {
-        updateSpecVersion(contract.absolutePath, newVersion, contract.type);
-      }
-      versionManager.bump(contractName, bumpType, contract.absolutePath);
-    }
-
-    // Extract changes text from changesets
-    const changes = extractContractChanges(changesets, contractName);
-
-    bumpResults.push({
-      contract: contractName,
-      oldVersion,
-      newVersion,
-      bumpType,
-      changes,
-    });
-
-    const tagSuffix = inputs.preReleaseTag ? ` [${inputs.preReleaseTag}]` : '';
-    core.info(`Bumped ${contractName}: ${oldVersion} → ${newVersion} (${bumpType})${tagSuffix}`);
-  }
-
-  // Append to CHANGELOG.md
+  const { config } = inspection;
+  const { bumps: bumpResults, consumedChangesets, contractualDir } = await runtime.version(inspection, inputs);
   const changelogPath = join(config.configDir, 'CHANGELOG.md');
-  appendChangelog(changelogPath, bumpResults);
-  core.info('Updated CHANGELOG.md');
-
-  // Delete consumed changeset files
-  const changesetsDir = join(contractualDir, CHANGESETS_DIR);
-  for (const changeset of changesets) {
-    const changesetPath = join(changesetsDir, changeset.filename);
-    unlinkSync(changesetPath);
-    consumedChangesets.push(changeset.filename);
-    core.debug(`Deleted changeset: ${changeset.filename}`);
-  }
 
   // Set bumped-versions output
   const bumpedVersions: Record<string, string> = {};
@@ -208,14 +122,10 @@ async function handlePostRelease(
   context: typeof github.context,
   config: ResolvedConfig,
   mergeInfo: VersionMergeInfo,
-  inputs: ActionInputs
+  inputs: ActionInputs,
+  runtime: ContractualRuntime
 ): Promise<void> {
-  const contractualDir = findContractualDir(config.configDir);
-  if (!contractualDir) {
-    throw new Error('No .contractual directory found');
-  }
-
-  const versionManager = new VersionManager(contractualDir);
+  const snapshots = await runtime.snapshotPaths(config);
   const createdTags: string[] = [];
   const releaseUrls: string[] = [];
   const failures: string[] = [];
@@ -269,7 +179,7 @@ async function handlePostRelease(
 
         // Attach spec file as asset
         if (inputs.attachSpecs && contract) {
-          const snapshotPath = versionManager.getSnapshotPath(contractName);
+          const snapshotPath = Object.hasOwn(snapshots, contractName) ? snapshots[contractName] : undefined;
           if (!snapshotPath || !existsSync(snapshotPath)) {
             throw new Error(`Missing release snapshot for ${contractName}`);
           }
