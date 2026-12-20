@@ -52,18 +52,14 @@ describe.skipIf(!candidate)('native CLI candidate', () => {
     try {
       const binary = resolve(candidate!);
       const version = execFileSync(binary, ['--version'], { encoding: 'utf8' }).trim();
-      // An ordinary Go build can report a commit-derived pseudo-version.
-      // Use a local candidate archive name and verify the embedded version
-      // independently, while production selection still requires a release.
-      const asset = selectNativeAsset('0.0.0');
-      const archiveName = asset.archive.replace('0.0.0', 'candidate');
-      const archive = join(dir, archiveName);
+      const asset = selectNativeAsset(version);
+      const archive = join(dir, asset.archive);
       const archiveDir = join(dir, 'archive');
       mkdirSync(archiveDir);
       copyFileSync(binary, join(archiveDir, asset.executable));
       execFileSync('tar', [process.platform === 'win32' ? '-acf' : '-czf', archive, '-C', archiveDir, asset.executable]);
       const hash = createHash('sha256').update(readFileSync(archive)).digest('hex');
-      verifyChecksum(archive, archiveName, `${hash}  ${archiveName}`);
+      verifyChecksum(archive, asset.archive, `${hash}  ${asset.archive}`);
       const installed = extractNativeCli(archive, asset.executable, join(dir, 'bin'), version);
 
       const project = join(dir, 'project');
