@@ -15,7 +15,7 @@ Commit `dist/` with source changes. CI rebuilds the bundle and checks for drift 
 
 ## Release approval
 
-Ask Omer before creating or moving version tags, publishing anything, or changing release aliases. Existing tags are left intact. Documentation uses `@v0.1.0-dev.14`, the highest existing tag; it does not yet include the changes in this PR. A new version and an optional major alias require a separate approval after review and validation.
+Ask Omer before creating or moving version tags, publishing anything, or changing release aliases. Existing tags are left intact. Documentation uses the published `contractual-dev/action@v0` alias or an exact released tag such as `v0.2.0-beta.0`. A new version and any alias update require separate approval after review and validation.
 
 ## Contractual dependencies
 
