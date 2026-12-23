@@ -1,0 +1,25 @@
+name: 'Setup Contractual'
+description: 'Install a verified native Contractual CLI release and add it to PATH'
+author: 'Contractual'
+branding:
+  icon: 'download'
+  color: 'blue'
+
+inputs:
+  version:
+    description: 'Exact published Contractual CLI version, without v (e.g. 0.2.0-beta.0)'
+    required: true
+  github-token:
+    description: 'GitHub token for verifying the release tag and artifact provenance'
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  version:
+    description: 'Installed Contractual CLI version'
+  path:
+    description: 'Absolute path to the installed executable'
+
+runs:
+  using: 'node24'
+  main: 'dist/index.js'

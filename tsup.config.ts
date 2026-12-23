@@ -1,9 +1,8 @@
 import { defineConfig } from 'tsup';
+import type { Options } from 'tsup';
 
-export default defineConfig({
-  entry: { index: 'src/main.ts' },
+const shared: Options = {
   format: ['cjs'],
-  outDir: 'dist',
   target: 'node22',
   // Bundle everything into a single file (GitHub Actions requirement)
   noExternal: [/.*/],
@@ -25,4 +24,9 @@ export default defineConfig({
     // Don't inject the default export wrapper that causes issues
     options.keepNames = true;
   },
-});
+};
+
+export default defineConfig([
+  { ...shared, entry: { index: 'src/main.ts' }, outDir: 'dist' },
+  { ...shared, entry: { index: 'src/setup.ts' }, outDir: 'setup/dist' },
+]);

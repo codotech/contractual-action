@@ -126,7 +126,7 @@ permissions:
 
 ## Documentation
 
-Full documentation at [contractual.dev](https://contractual.dev)
+Full documentation at [contractual.dev](https://contractual.dev). See the [setup Action](setup/README.md) to install the native CLI for individual commands in a workflow.
 
 ## License
 
