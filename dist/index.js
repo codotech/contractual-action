@@ -125645,7 +125645,7 @@ function renderReleaseNotes(input) {
     md += "\n\n";
   }
   md += "---\n\n";
-  md += "_Released by [Contractual](https://github.com/codotech/contractual)_\n";
+  md += "_Released by [Contractual](https://github.com/contractual-dev/contractual)_\n";
   return md;
 }
 __name(renderReleaseNotes, "renderReleaseNotes");
