@@ -1,19 +1,12 @@
 import * as core from '@actions/core';
 import * as github from '@actions/github';
-import {
-  loadConfig,
-  getLinter,
-  getDiffer,
-  diffContracts,
-  readChangesets,
-  aggregateBumps,
-  createChangeset as cliCreateChangeset,
-} from '@contractual/cli';
+import { bundledRuntime } from '../runtime/bundled.js';
+import type { ContractualRuntime } from '../runtime/contractual.js';
 import { join, relative } from 'node:path';
 import { postOrUpdateComment } from '../github/comments.js';
 import { commitChangeset } from '../github/commits.js';
 import { renderPRComment } from '../render/pr-comment.js';
-import type { ActionInputs, LintResult, DiffResult, ResolvedConfig } from '../types.js';
+import type { ActionInputs, BumpType, DiffResult } from '../types.js';
 
 /**
  * Run the PR check workflow:
@@ -26,7 +19,7 @@ import type { ActionInputs, LintResult, DiffResult, ResolvedConfig } from '../ty
  * 7. Set outputs
  * 8. Fail if breaking + fail-on-breaking
  */
-export async function runPRCheck(inputs: ActionInputs): Promise<void> {
+export async function runPRCheck(inputs: ActionInputs, runtime: ContractualRuntime = bundledRuntime): Promise<void> {
   const octokit = github.getOctokit(inputs.githubToken);
   const context = github.context;
   const prNumber = context.payload.pull_request?.number;
@@ -36,17 +29,12 @@ export async function runPRCheck(inputs: ActionInputs): Promise<void> {
   }
 
   core.info('Loading contractual config...');
-  const config = loadConfig();
+  const { config, changesets: pendingChangesets } = await runtime.inspect();
 
-  // Run lint
-  core.info('Running lint...');
-  const lintResults = await runLint(config);
+  core.info('Running lint and diff/breaking change detection...');
+  const { lintResults, diffResults } = await runtime.check(config);
   const hasLintErrors = lintResults.some((r) => r.errors.length > 0);
   core.info(`Lint complete: ${lintResults.length} contract(s) checked`);
-
-  // Run diff (includes breaking, non-breaking, and patch changes)
-  core.info('Running diff/breaking change detection...');
-  const diffResults = await runDiff(config);
   const hasBreaking = diffResults.some((r) => r.summary.breaking > 0);
   const hasChanges = diffResults.some((r) => r.changes.length > 0);
   core.info(`Breaking detection complete: ${hasBreaking ? 'breaking changes found' : 'no breaking changes'}`);
@@ -56,15 +44,20 @@ export async function runPRCheck(inputs: ActionInputs): Promise<void> {
   const prFiles = await getPRFiles(octokit, context, prNumber);
   const changesetsDir = join(config.configDir, '.contractual/changesets');
   const changedPaths = new Set(prFiles.filter(f => f.status !== 'removed').map(f => f.filename));
-  const changesets = (await readChangesets(changesetsDir)).filter(cs =>
+  const changesets = pendingChangesets.filter(cs =>
     changedPaths.has(relative(process.cwd(), join(changesetsDir, cs.filename)).replaceAll('\\', '/'))
   );
-  const bumps = aggregateBumps(changesets);
-  const unknownContracts = Object.keys(bumps).filter(name => !config.contracts.some(c => c.name === name));
-  if (unknownContracts.length) throw new Error(`Changesets reference unknown contracts: ${unknownContracts.join(', ')}`);
   const priorities = { none: 0, patch: 1, minor: 2, major: 3 };
+  const bumps = new Map<string, BumpType>();
+  for (const changeset of changesets) {
+    for (const [name, bump] of Object.entries(changeset.bumps)) {
+      if (priorities[bump] > priorities[bumps.get(name) || 'none']) bumps.set(name, bump);
+    }
+  }
+  const unknownContracts = [...bumps.keys()].filter(name => !config.contracts.some(c => c.name === name));
+  if (unknownContracts.length) throw new Error(`Changesets reference unknown contracts: ${unknownContracts.join(', ')}`);
   const uncovered = diffResults.filter(result => result.changes.length > 0 &&
-    priorities[bumps[result.contract] || 'none'] < priorities[result.suggestedBump]);
+    priorities[bumps.get(result.contract) || 'none'] < priorities[result.suggestedBump]);
   const hasChangeset = hasChanges && uncovered.length === 0;
 
   // Auto-generate changeset if missing
@@ -73,7 +66,7 @@ export async function runPRCheck(inputs: ActionInputs): Promise<void> {
   if (hasChanges && !hasChangeset && inputs.autoChangeset && !isFork) {
     core.info('Auto-generating changeset...');
     try {
-      const changesetFile = generateChangeset(uncovered);
+      const changesetFile = await generateChangeset(runtime, uncovered);
       if (changesetFile) {
         await commitChangeset(changesetFile);
         changesetCreated = true;
@@ -125,65 +118,12 @@ export async function runPRCheck(inputs: ActionInputs): Promise<void> {
 }
 
 /**
- * Run lint for all contracts in config
- */
-async function runLint(config: ResolvedConfig): Promise<LintResult[]> {
-  const results: LintResult[] = [];
-
-  for (const contract of config.contracts) {
-    // Skip if linting disabled
-    if (contract.lint === false) {
-      core.debug(`Skipping lint for ${contract.name} (disabled)`);
-      continue;
-    }
-
-    try {
-      const linter = getLinter(contract.type, contract.lint);
-
-      if (!linter) {
-        throw new Error(`No linter available for ${contract.type}. Configure a custom lint command or set lint: false.`);
-      }
-
-      const result = await linter(contract.absolutePath);
-      results.push({
-        ...result,
-        contract: contract.name,
-      });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Linter failed';
-      results.push({
-        contract: contract.name,
-        specPath: contract.absolutePath,
-        errors: [{ path: '', message, severity: 'error' }],
-        warnings: [],
-      });
-    }
-  }
-
-  return results;
-}
-
-/**
- * Run diff for all contracts - returns ALL classified changes.
- * This is the primitive used by both `diff` and `breaking` CLI commands.
- * The action decides separately whether to fail based on inputs.failOnBreaking.
- */
-async function runDiff(config: ResolvedConfig): Promise<DiffResult[]> {
-  for (const contract of config.contracts) {
-    if (contract.breaking !== false && !getDiffer(contract.type, contract.breaking)) {
-      throw new Error(`No differ available for ${contract.type}. Configure a custom breaking command or set breaking: false.`);
-    }
-  }
-  const { results } = await diffContracts(config, { includeEmpty: false });
-  return results;
-}
-
-/**
  * Generate changeset from diff results
  */
-function generateChangeset(
+async function generateChangeset(
+  runtime: ContractualRuntime,
   diffResults: DiffResult[]
-): { filename: string; content: string } | null {
+): Promise<{ filename: string; content: string } | null> {
   // Filter to only contracts with changes
   const resultsWithChanges = diffResults.filter((r) => r.changes.length > 0);
 
@@ -191,7 +131,7 @@ function generateChangeset(
     return null;
   }
 
-  return cliCreateChangeset(resultsWithChanges);
+  return runtime.createChangeset(resultsWithChanges);
 }
 
 /**

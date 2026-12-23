@@ -16,6 +16,9 @@ inputs:
     description: 'GitHub token for PR comments and commits'
     required: false
     default: ${{ github.token }}
+  native-cli-version:
+    description: 'Exact native Contractual release version (e.g. 1.2.3 or 1.2.3-beta.1). Omit to use the bundled engine.'
+    required: false
   fail-on-breaking:
     description: 'Fail the check if breaking changes detected'
     required: false

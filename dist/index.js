@@ -10,6 +10,7 @@ var promises = require('fs/promises');
 var os2 = require('os');
 var events = require('events');
 var timers = require('timers');
+var crypto = require('crypto');
 
 var _documentCurrentScript = typeof document !== 'undefined' ? document.currentScript : null;
 function _interopDefault (e) { return e && e.__esModule ? e : { default: e }; }
@@ -1959,36 +1960,36 @@ var require_diagnostics = __commonJS({
       const debuglog = fetchDebuglog.enabled ? fetchDebuglog : undiciDebugLog;
       diagnosticsChannel.channel("undici:client:beforeConnect").subscribe((evt) => {
         const {
-          connectParams: { version, protocol, port, host }
+          connectParams: { version: version2, protocol, port, host }
         } = evt;
         debuglog(
           "connecting to %s using %s%s",
           `${host}${port ? `:${port}` : ""}`,
           protocol,
-          version
+          version2
         );
       });
       diagnosticsChannel.channel("undici:client:connected").subscribe((evt) => {
         const {
-          connectParams: { version, protocol, port, host }
+          connectParams: { version: version2, protocol, port, host }
         } = evt;
         debuglog(
           "connected to %s using %s%s",
           `${host}${port ? `:${port}` : ""}`,
           protocol,
-          version
+          version2
         );
       });
       diagnosticsChannel.channel("undici:client:connectError").subscribe((evt) => {
         const {
-          connectParams: { version, protocol, port, host },
+          connectParams: { version: version2, protocol, port, host },
           error: error2
         } = evt;
         debuglog(
           "connection to %s using %s%s errored - %s",
           `${host}${port ? `:${port}` : ""}`,
           protocol,
-          version,
+          version2,
           error2.message
         );
       });
@@ -2037,31 +2038,31 @@ var require_diagnostics = __commonJS({
         const debuglog = undiciDebugLog.enabled ? undiciDebugLog : websocketDebuglog;
         diagnosticsChannel.channel("undici:client:beforeConnect").subscribe((evt) => {
           const {
-            connectParams: { version, protocol, port, host }
+            connectParams: { version: version2, protocol, port, host }
           } = evt;
           debuglog(
             "connecting to %s%s using %s%s",
             host,
             port ? `:${port}` : "",
             protocol,
-            version
+            version2
           );
         });
         diagnosticsChannel.channel("undici:client:connected").subscribe((evt) => {
           const {
-            connectParams: { version, protocol, port, host }
+            connectParams: { version: version2, protocol, port, host }
           } = evt;
           debuglog(
             "connected to %s%s using %s%s",
             host,
             port ? `:${port}` : "",
             protocol,
-            version
+            version2
           );
         });
         diagnosticsChannel.channel("undici:client:connectError").subscribe((evt) => {
           const {
-            connectParams: { version, protocol, port, host },
+            connectParams: { version: version2, protocol, port, host },
             error: error2
           } = evt;
           debuglog(
@@ -2069,7 +2070,7 @@ var require_diagnostics = __commonJS({
             host,
             port ? `:${port}` : "",
             protocol,
-            version,
+            version2,
             error2.message
           );
         });
@@ -20305,12 +20306,12 @@ var require_lib = __commonJS({
             throw new Error("Client has already been disposed.");
           }
           const parsedUrl = new URL(requestUrl);
-          let info6 = this._prepareRequest(verb, parsedUrl, headers);
+          let info8 = this._prepareRequest(verb, parsedUrl, headers);
           const maxTries = this._allowRetries && RetryableHttpVerbs.includes(verb) ? this._maxRetries + 1 : 1;
           let numTries = 0;
           let response;
           do {
-            response = yield this.requestRaw(info6, data);
+            response = yield this.requestRaw(info8, data);
             if (response && response.message && response.message.statusCode === HttpCodes.Unauthorized) {
               let authenticationHandler;
               for (const handler of this.handlers) {
@@ -20320,7 +20321,7 @@ var require_lib = __commonJS({
                 }
               }
               if (authenticationHandler) {
-                return authenticationHandler.handleAuthentication(this, info6, data);
+                return authenticationHandler.handleAuthentication(this, info8, data);
               } else {
                 return response;
               }
@@ -20343,8 +20344,8 @@ var require_lib = __commonJS({
                   }
                 }
               }
-              info6 = this._prepareRequest(verb, parsedRedirectUrl, headers);
-              response = yield this.requestRaw(info6, data);
+              info8 = this._prepareRequest(verb, parsedRedirectUrl, headers);
+              response = yield this.requestRaw(info8, data);
               redirectsRemaining--;
             }
             if (!response.message.statusCode || !HttpResponseRetryCodes.includes(response.message.statusCode)) {
@@ -20373,7 +20374,7 @@ var require_lib = __commonJS({
        * @param info
        * @param data
        */
-      requestRaw(info6, data) {
+      requestRaw(info8, data) {
         return __awaiter5(this, void 0, void 0, function* () {
           return new Promise((resolve10, reject) => {
             function callbackForResult(err, res) {
@@ -20386,7 +20387,7 @@ var require_lib = __commonJS({
               }
             }
             __name(callbackForResult, "callbackForResult");
-            this.requestRawWithCallback(info6, data, callbackForResult);
+            this.requestRawWithCallback(info8, data, callbackForResult);
           });
         });
       }
@@ -20396,12 +20397,12 @@ var require_lib = __commonJS({
        * @param data
        * @param onResult
        */
-      requestRawWithCallback(info6, data, onResult) {
+      requestRawWithCallback(info8, data, onResult) {
         if (typeof data === "string") {
-          if (!info6.options.headers) {
-            info6.options.headers = {};
+          if (!info8.options.headers) {
+            info8.options.headers = {};
           }
-          info6.options.headers["Content-Length"] = Buffer.byteLength(data, "utf8");
+          info8.options.headers["Content-Length"] = Buffer.byteLength(data, "utf8");
         }
         let callbackCalled = false;
         function handleResult(err, res) {
@@ -20411,7 +20412,7 @@ var require_lib = __commonJS({
           }
         }
         __name(handleResult, "handleResult");
-        const req = info6.httpModule.request(info6.options, (msg) => {
+        const req = info8.httpModule.request(info8.options, (msg) => {
           const res = new HttpClientResponse(msg);
           handleResult(void 0, res);
         });
@@ -20423,7 +20424,7 @@ var require_lib = __commonJS({
           if (socket) {
             socket.end();
           }
-          handleResult(new Error(`Request timeout: ${info6.options.path}`));
+          handleResult(new Error(`Request timeout: ${info8.options.path}`));
         });
         req.on("error", function(err) {
           handleResult(err);
@@ -20459,27 +20460,27 @@ var require_lib = __commonJS({
         return this._getProxyAgentDispatcher(parsedUrl, proxyUrl);
       }
       _prepareRequest(method, requestUrl, headers) {
-        const info6 = {};
-        info6.parsedUrl = requestUrl;
-        const usingSsl = info6.parsedUrl.protocol === "https:";
-        info6.httpModule = usingSsl ? https : http;
+        const info8 = {};
+        info8.parsedUrl = requestUrl;
+        const usingSsl = info8.parsedUrl.protocol === "https:";
+        info8.httpModule = usingSsl ? https : http;
         const defaultPort = usingSsl ? 443 : 80;
-        info6.options = {};
-        info6.options.host = info6.parsedUrl.hostname;
-        info6.options.port = info6.parsedUrl.port ? parseInt(info6.parsedUrl.port) : defaultPort;
-        info6.options.path = (info6.parsedUrl.pathname || "") + (info6.parsedUrl.search || "");
-        info6.options.method = method;
-        info6.options.headers = this._mergeHeaders(headers);
+        info8.options = {};
+        info8.options.host = info8.parsedUrl.hostname;
+        info8.options.port = info8.parsedUrl.port ? parseInt(info8.parsedUrl.port) : defaultPort;
+        info8.options.path = (info8.parsedUrl.pathname || "") + (info8.parsedUrl.search || "");
+        info8.options.method = method;
+        info8.options.headers = this._mergeHeaders(headers);
         if (this.userAgent != null) {
-          info6.options.headers["user-agent"] = this.userAgent;
+          info8.options.headers["user-agent"] = this.userAgent;
         }
-        info6.options.agent = this._getAgent(info6.parsedUrl);
+        info8.options.agent = this._getAgent(info8.parsedUrl);
         if (this.handlers) {
           for (const handler of this.handlers) {
-            handler.prepareRequest(info6.options);
+            handler.prepareRequest(info8.options);
           }
         }
-        return info6;
+        return info8;
       }
       _mergeHeaders(headers) {
         if (this.requestOptions && this.requestOptions.headers) {
@@ -22320,7 +22321,7 @@ var require_platform = __commonJS({
     var os_1 = __importDefault(__require("os"));
     var exec3 = __importStar(require_exec());
     var getWindowsInfo = /* @__PURE__ */ __name(() => __awaiter5(void 0, void 0, void 0, function* () {
-      const { stdout: version } = yield exec3.getExecOutput('powershell -command "(Get-CimInstance -ClassName Win32_OperatingSystem).Version"', void 0, {
+      const { stdout: version2 } = yield exec3.getExecOutput('powershell -command "(Get-CimInstance -ClassName Win32_OperatingSystem).Version"', void 0, {
         silent: true
       });
       const { stdout: name } = yield exec3.getExecOutput('powershell -command "(Get-CimInstance -ClassName Win32_OperatingSystem).Caption"', void 0, {
@@ -22328,7 +22329,7 @@ var require_platform = __commonJS({
       });
       return {
         name: name.trim(),
-        version: version.trim()
+        version: version2.trim()
       };
     }), "getWindowsInfo");
     var getMacOsInfo = /* @__PURE__ */ __name(() => __awaiter5(void 0, void 0, void 0, function* () {
@@ -22336,21 +22337,21 @@ var require_platform = __commonJS({
       const { stdout } = yield exec3.getExecOutput("sw_vers", void 0, {
         silent: true
       });
-      const version = (_b = (_a = stdout.match(/ProductVersion:\s*(.+)/)) === null || _a === void 0 ? void 0 : _a[1]) !== null && _b !== void 0 ? _b : "";
+      const version2 = (_b = (_a = stdout.match(/ProductVersion:\s*(.+)/)) === null || _a === void 0 ? void 0 : _a[1]) !== null && _b !== void 0 ? _b : "";
       const name = (_d = (_c = stdout.match(/ProductName:\s*(.+)/)) === null || _c === void 0 ? void 0 : _c[1]) !== null && _d !== void 0 ? _d : "";
       return {
         name,
-        version
+        version: version2
       };
     }), "getMacOsInfo");
     var getLinuxInfo = /* @__PURE__ */ __name(() => __awaiter5(void 0, void 0, void 0, function* () {
       const { stdout } = yield exec3.getExecOutput("lsb_release", ["-i", "-r", "-s"], {
         silent: true
       });
-      const [name, version] = stdout.trim().split("\n");
+      const [name, version2] = stdout.trim().split("\n");
       return {
         name,
-        version
+        version: version2
       };
     }), "getLinuxInfo");
     exports$1.platform = os_1.default.platform();
@@ -22545,21 +22546,21 @@ Support boolean input list: \`true | True | TRUE | false | False | FALSE\``);
     }
     __name(error2, "error");
     exports$1.error = error2;
-    function warning4(message, properties = {}) {
+    function warning6(message, properties = {}) {
       (0, command_1.issueCommand)("warning", (0, utils_1.toCommandProperties)(properties), message instanceof Error ? message.toString() : message);
     }
-    __name(warning4, "warning");
-    exports$1.warning = warning4;
+    __name(warning6, "warning");
+    exports$1.warning = warning6;
     function notice(message, properties = {}) {
       (0, command_1.issueCommand)("notice", (0, utils_1.toCommandProperties)(properties), message instanceof Error ? message.toString() : message);
     }
     __name(notice, "notice");
     exports$1.notice = notice;
-    function info6(message) {
+    function info8(message) {
       process.stdout.write(message + os3.EOL);
     }
-    __name(info6, "info");
-    exports$1.info = info6;
+    __name(info8, "info");
+    exports$1.info = info8;
     function startGroup(name) {
       (0, command_1.issue)("group", name);
     }
@@ -27072,13 +27073,13 @@ var require_directives = __commonJS({
               onError(0, "%YAML directive should contain exactly one part");
               return false;
             }
-            const [version] = parts;
-            if (version === "1.1" || version === "1.2") {
-              this.yaml.version = version;
+            const [version2] = parts;
+            if (version2 === "1.1" || version2 === "1.2") {
+              this.yaml.version = version2;
               return true;
             } else {
-              const isValid = /^\d+\.\d+$/.test(version);
-              onError(6, `Unsupported YAML version ${version}`, isValid);
+              const isValid = /^\d+\.\d+$/.test(version2);
+              onError(6, `Unsupported YAML version ${version2}`, isValid);
               return false;
             }
           }
@@ -28449,12 +28450,12 @@ var require_log = __commonJS({
         console.log(...messages);
     }
     __name(debug6, "debug");
-    function warn(logLevel, warning4) {
+    function warn(logLevel, warning6) {
       if (logLevel === "debug" || logLevel === "warn") {
         if (typeof node_process.emitWarning === "function")
-          node_process.emitWarning(warning4);
+          node_process.emitWarning(warning6);
         else
-          console.warn(warning4);
+          console.warn(warning6);
       }
     }
     __name(warn, "warn");
@@ -30221,14 +30222,14 @@ var require_Document = __commonJS({
           version: "1.2"
         }, options);
         this.options = opt;
-        let { version } = opt;
+        let { version: version2 } = opt;
         if (options?._directives) {
           this.directives = options._directives.atDocument();
           if (this.directives.yaml.explicit)
-            version = this.directives.yaml.version;
+            version2 = this.directives.yaml.version;
         } else
-          this.directives = new directives.Directives({ version });
-        this.setSchema(version, options);
+          this.directives = new directives.Directives({ version: version2 });
+        this.setSchema(version2, options);
         this.contents = value2 === void 0 ? null : this.createNode(value2, _replacer, options);
       }
       /**
@@ -30408,11 +30409,11 @@ var require_Document = __commonJS({
        *
        * Overrides all previously set schema options.
        */
-      setSchema(version, options = {}) {
-        if (typeof version === "number")
-          version = String(version);
+      setSchema(version2, options = {}) {
+        if (typeof version2 === "number")
+          version2 = String(version2);
         let opt;
-        switch (version) {
+        switch (version2) {
           case "1.1":
             if (this.directives)
               this.directives.yaml.version = "1.1";
@@ -30423,9 +30424,9 @@ var require_Document = __commonJS({
           case "1.2":
           case "next":
             if (this.directives)
-              this.directives.yaml.version = version;
+              this.directives.yaml.version = version2;
             else
-              this.directives = new directives.Directives({ version });
+              this.directives = new directives.Directives({ version: version2 });
             opt = { resolveKnownTags: true, schema: "core" };
             break;
           case null:
@@ -30434,7 +30435,7 @@ var require_Document = __commonJS({
             opt = null;
             break;
           default: {
-            const sv = JSON.stringify(version);
+            const sv = JSON.stringify(version2);
             throw new Error(`Expected '1.1', '1.2' or null as first argument, but found: ${sv}`);
           }
         }
@@ -31967,9 +31968,9 @@ var require_composer = __commonJS({
         this.prelude = [];
         this.errors = [];
         this.warnings = [];
-        this.onError = (source, code, message, warning4) => {
+        this.onError = (source, code, message, warning6) => {
           const pos = getErrorPos(source);
-          if (warning4)
+          if (warning6)
             this.warnings.push(new errors.YAMLWarning(pos, code, message));
           else
             this.errors.push(new errors.YAMLParseError(pos, code, message));
@@ -32042,10 +32043,10 @@ ${cb}` : comment;
           console.dir(token, { depth: null });
         switch (token.type) {
           case "directive":
-            this.directives.add(token.source, (offset, message, warning4) => {
+            this.directives.add(token.source, (offset, message, warning6) => {
               const pos = getErrorPos(token);
               pos[0] += offset;
-              this.onError(pos, "BAD_DIRECTIVE", message, warning4);
+              this.onError(pos, "BAD_DIRECTIVE", message, warning6);
             });
             this.prelude.push(token.source);
             this.atDirectives = true;
@@ -34111,7 +34112,7 @@ var require_public_api = __commonJS({
       const doc = parseDocument2(src, options);
       if (!doc)
         return null;
-      doc.warnings.forEach((warning4) => log.warn(doc.options.logLevel, warning4));
+      doc.warnings.forEach((warning6) => log.warn(doc.options.logLevel, warning6));
       if (doc.errors.length > 0) {
         if (doc.options.logLevel !== "silent")
           throw doc.errors[0];
@@ -39466,7 +39467,7 @@ var require_partial = __commonJS({
       match(filepath) {
         const parts = filepath.split("/");
         const levels = parts.length;
-        const patterns = this._storage.filter((info6) => !info6.complete || info6.segments.length > levels);
+        const patterns = this._storage.filter((info8) => !info8.complete || info8.segments.length > levels);
         for (const pattern of patterns) {
           const section = pattern.sections[0];
           if (!pattern.complete && levels > section.length) {
@@ -45392,7 +45393,7 @@ var require_core3 = __commonJS({
     Object.defineProperty(exports$1, "__esModule", { value: true });
     var id_1 = require_id();
     var ref_1 = require_ref();
-    var core7 = [
+    var core9 = [
       "$schema",
       "$id",
       "$defs",
@@ -45402,7 +45403,7 @@ var require_core3 = __commonJS({
       id_1.default,
       ref_1.default
     ];
-    exports$1.default = core7;
+    exports$1.default = core9;
   }
 });
 
@@ -61717,7 +61718,7 @@ var require_core5 = __commonJS({
     Object.defineProperty(exports$1, "__esModule", { value: true });
     var id_1 = require_id2();
     var ref_1 = require_ref2();
-    var core7 = [
+    var core9 = [
       "$schema",
       "$id",
       "$defs",
@@ -61727,7 +61728,7 @@ var require_core5 = __commonJS({
       id_1.default,
       ref_1.default
     ];
-    exports$1.default = core7;
+    exports$1.default = core9;
   }
 });
 
@@ -64200,7 +64201,7 @@ var require_json_schema_2020_12 = __commonJS({
     var applicator = require_applicator3();
     var unevaluated = require_unevaluated2();
     var content = require_content();
-    var core7 = require_core6();
+    var core9 = require_core6();
     var format = require_format_annotation();
     var metadata = require_meta_data();
     var validation = require_validation3();
@@ -64211,7 +64212,7 @@ var require_json_schema_2020_12 = __commonJS({
         applicator,
         unevaluated,
         content,
-        core7,
+        core9,
         with$data(this, format),
         metadata,
         with$data(this, validation)
@@ -64542,9 +64543,9 @@ function createScorecardLevelsItems(nodeTypes) {
   };
 }
 function createConfigTypes(extraSchemas, config) {
-  const nodeNames = specVersions.flatMap((version) => {
-    const baseTypes = getTypes(version);
-    const types = config ? config.extendTypes(baseTypes, version) : baseTypes;
+  const nodeNames = specVersions.flatMap((version2) => {
+    const baseTypes = getTypes(version2);
+    const types = config ? config.extendTypes(baseTypes, version2) : baseTypes;
     return Object.keys(types);
   });
   const { ctx: nodeTypes } = getNodeTypesFromJSONSchema("rootRedoclyConfigSchema", extraSchemas);
@@ -71129,48 +71130,48 @@ var init_config = __esm({
         } : problem;
       }
       // oxlint-disable-next-line sonarjs/cognitive-complexity
-      extendTypes(types, version) {
+      extendTypes(types, version2) {
         let extendedTypes = types;
         for (const plugin of this.plugins) {
           if (plugin.typeExtension !== void 0) {
-            switch (version) {
+            switch (version2) {
               case "oas3_0":
               case "oas3_1":
               case "oas3_2":
                 if (!plugin.typeExtension.oas3)
                   continue;
-                extendedTypes = plugin.typeExtension.oas3(extendedTypes, version);
+                extendedTypes = plugin.typeExtension.oas3(extendedTypes, version2);
                 break;
               case "oas2":
                 if (!plugin.typeExtension.oas2)
                   continue;
-                extendedTypes = plugin.typeExtension.oas2(extendedTypes, version);
+                extendedTypes = plugin.typeExtension.oas2(extendedTypes, version2);
                 break;
               case "async2":
                 if (!plugin.typeExtension.async2)
                   continue;
-                extendedTypes = plugin.typeExtension.async2(extendedTypes, version);
+                extendedTypes = plugin.typeExtension.async2(extendedTypes, version2);
                 break;
               case "async3":
                 if (!plugin.typeExtension.async3)
                   continue;
-                extendedTypes = plugin.typeExtension.async3(extendedTypes, version);
+                extendedTypes = plugin.typeExtension.async3(extendedTypes, version2);
                 break;
               case "arazzo1":
               case "arazzo1_1":
                 if (!plugin.typeExtension.arazzo1)
                   continue;
-                extendedTypes = plugin.typeExtension.arazzo1(extendedTypes, version);
+                extendedTypes = plugin.typeExtension.arazzo1(extendedTypes, version2);
                 break;
               case "overlay1":
                 if (!plugin.typeExtension.overlay1)
                   continue;
-                extendedTypes = plugin.typeExtension.overlay1(extendedTypes, version);
+                extendedTypes = plugin.typeExtension.overlay1(extendedTypes, version2);
                 break;
               case "openrpc1":
                 if (!plugin.typeExtension.openrpc1)
                   continue;
-                extendedTypes = plugin.typeExtension.openrpc1(extendedTypes, version);
+                extendedTypes = plugin.typeExtension.openrpc1(extendedTypes, version2);
                 break;
               case "graphql":
                 break;
@@ -71239,8 +71240,8 @@ var init_config = __esm({
           return [];
         return this.plugins.map((plugin) => plugin.diff?.[family]).filter(isDefined);
       }
-      getRulesForSpecVersion(version) {
-        switch (version) {
+      getRulesForSpecVersion(version2) {
+        switch (version2) {
           case "oas3": {
             const oas3Rules2 = [];
             this.plugins.forEach((p2) => p2.preprocessors?.oas3 && oas3Rules2.push(p2.preprocessors.oas3));
@@ -71309,11 +71310,11 @@ var init_config = __esm({
       }
       skipRules(rules9) {
         for (const ruleId of rules9 || []) {
-          for (const version of specVersions) {
-            if (this.rules[version][ruleId]) {
-              this.rules[version][ruleId] = "off";
-            } else if (Array.isArray(this.rules[version].assertions)) {
-              for (const configurableRule of this.rules[version].assertions) {
+          for (const version2 of specVersions) {
+            if (this.rules[version2][ruleId]) {
+              this.rules[version2][ruleId] = "off";
+            } else if (Array.isArray(this.rules[version2].assertions)) {
+              for (const configurableRule of this.rules[version2].assertions) {
                 if (configurableRule.assertionId === ruleId) {
                   configurableRule.severity = "off";
                 }
@@ -71324,18 +71325,18 @@ var init_config = __esm({
       }
       skipPreprocessors(preprocessors8) {
         for (const preprocessorId of preprocessors8 || []) {
-          for (const version of specVersions) {
-            if (this.preprocessors[version][preprocessorId]) {
-              this.preprocessors[version][preprocessorId] = "off";
+          for (const version2 of specVersions) {
+            if (this.preprocessors[version2][preprocessorId]) {
+              this.preprocessors[version2][preprocessorId] = "off";
             }
           }
         }
       }
       skipDecorators(decorators8) {
         for (const decoratorId of decorators8 || []) {
-          for (const version of specVersions) {
-            if (this.decorators[version][decoratorId]) {
-              this.decorators[version][decoratorId] = "off";
+          for (const version2 of specVersions) {
+            if (this.decorators[version2][decoratorId]) {
+              this.decorators[version2][decoratorId] = "off";
             }
           }
         }
@@ -71682,11 +71683,11 @@ var init_info_description_override = __esm({
     InfoDescriptionOverride = /* @__PURE__ */ __name(({ filePath }) => {
       return {
         Info: {
-          leave(info6, { report, location, config }) {
+          leave(info8, { report, location, config }) {
             if (!filePath)
               throw new Error(`Parameter "filePath" is not provided for "info-description-override" rule`);
             try {
-              info6.description = readFileAsStringSync(resolveRelativePath(filePath, config?.configPath));
+              info8.description = readFileAsStringSync(resolveRelativePath(filePath, config?.configPath));
             } catch (e2) {
               report({
                 message: `Failed to read markdown override file for "info.description".
@@ -71709,12 +71710,12 @@ var init_info_override = __esm({
     InfoOverride = /* @__PURE__ */ __name((newInfo) => {
       return {
         Info: {
-          leave(info6) {
+          leave(info8) {
             if (!isPlainObject(newInfo)) {
               throw new Error(`"info-override" decorator should be called with an object`);
             }
             const { severity: _4, ...rest } = newInfo;
-            Object.assign(info6, rest);
+            Object.assign(info8, rest);
           }
         }
       };
@@ -78066,8 +78067,8 @@ var init_info_contact = __esm({
     init_utils3();
     InfoContact = /* @__PURE__ */ __name(() => {
       return {
-        Info(info6, { report, location }) {
-          if (!info6.contact) {
+        Info(info8, { report, location }) {
+          if (!info8.contact) {
             report({
               message: missingRequiredField("Info", "contact"),
               location: location.child("contact").key(),
@@ -78089,22 +78090,22 @@ var init_overlay2 = __esm({
 });
 
 // node_modules/.pnpm/@redocly+openapi-core@2.88.0/node_modules/@redocly/openapi-core/lib/detect-spec.js
-function getMajorSpecVersion(version) {
-  if (version.startsWith("oas3")) {
+function getMajorSpecVersion(version2) {
+  if (version2.startsWith("oas3")) {
     return "oas3";
-  } else if (version === "oas2") {
+  } else if (version2 === "oas2") {
     return "oas2";
-  } else if (version === "async2") {
+  } else if (version2 === "async2") {
     return "async2";
-  } else if (version === "async3") {
+  } else if (version2 === "async3") {
     return "async3";
-  } else if (version === "arazzo1" || version === "arazzo1_1") {
+  } else if (version2 === "arazzo1" || version2 === "arazzo1_1") {
     return "arazzo1";
-  } else if (version === "overlay1") {
+  } else if (version2 === "overlay1") {
     return "overlay1";
-  } else if (version === "openrpc1") {
+  } else if (version2 === "openrpc1") {
     return "openrpc1";
-  } else if (version === "graphql") {
+  } else if (version2 === "graphql") {
     return "graphql";
   } else {
     return "oas3";
@@ -79144,8 +79145,8 @@ var require_version = __commonJS({
       value: true
     });
     exports$1.versionInfo = exports$1.version = void 0;
-    var version = "16.15.0";
-    exports$1.version = version;
+    var version2 = "16.15.0";
+    exports$1.version = version2;
     var versionInfo = Object.freeze({
       major: 16,
       minor: 15,
@@ -83494,24 +83495,24 @@ var require_printer = __commonJS({
     __name(render, "render");
     var printDocASTReducer = {
       Name: /* @__PURE__ */ __name((node) => new PrintBuffer(node.value), "Name"),
-      Variable: /* @__PURE__ */ __name((node) => join12(["$", node.name]), "Variable"),
+      Variable: /* @__PURE__ */ __name((node) => join14(["$", node.name]), "Variable"),
       // Document
-      Document: /* @__PURE__ */ __name((node) => join12(node.definitions, "\n\n"), "Document"),
+      Document: /* @__PURE__ */ __name((node) => join14(node.definitions, "\n\n"), "Document"),
       OperationDefinition(node) {
-        const varDefs = hasMultilineItems(node.variableDefinitions) ? wrap2("(\n", join12(node.variableDefinitions, "\n"), "\n)") : wrap2("(", join12(node.variableDefinitions, ", "), ")");
-        const prefix = join12([
+        const varDefs = hasMultilineItems(node.variableDefinitions) ? wrap2("(\n", join14(node.variableDefinitions, "\n"), "\n)") : wrap2("(", join14(node.variableDefinitions, ", "), ")");
+        const prefix = join14([
           wrap2("", node.description, "\n"),
-          join12(
+          join14(
             [
               node.operation,
-              join12([node.name, varDefs]),
-              join12(node.directives, " ")
+              join14([node.name, varDefs]),
+              join14(node.directives, " ")
             ],
             " "
           )
         ]);
-        return join12([
-          node.operation === "query" && prefix.length === node.operation.length ? "" : join12([prefix, " "]),
+        return join14([
+          node.operation === "query" && prefix.length === node.operation.length ? "" : join14([prefix, " "]),
           node.selectionSet
         ]);
       },
@@ -83521,28 +83522,28 @@ var require_printer = __commonJS({
         defaultValue,
         directives,
         description
-      }) => join12([
+      }) => join14([
         wrap2("", description, "\n"),
         variable,
         ": ",
         type,
         wrap2(" = ", defaultValue),
-        wrap2(" ", join12(directives, " "))
+        wrap2(" ", join14(directives, " "))
       ]), "VariableDefinition"),
       SelectionSet: /* @__PURE__ */ __name(({ selections }) => block(selections), "SelectionSet"),
       Field({ alias, name, arguments: args, directives, selectionSet }) {
-        const prefix = join12([wrap2("", alias, ": "), name], "");
-        return join12([
+        const prefix = join14([wrap2("", alias, ": "), name], "");
+        return join14([
           wrappedLineAndArgs(prefix, args),
-          wrap2(" ", join12(directives, " ")),
+          wrap2(" ", join14(directives, " ")),
           wrap2(" ", selectionSet)
         ]);
       },
-      Argument: /* @__PURE__ */ __name(({ name, value: value2 }) => join12([name, ": ", value2]), "Argument"),
+      Argument: /* @__PURE__ */ __name(({ name, value: value2 }) => join14([name, ": ", value2]), "Argument"),
       // Fragments
-      FragmentSpread: /* @__PURE__ */ __name(({ name, directives }) => join12(["...", name, wrap2(" ", join12(directives, " "))]), "FragmentSpread"),
-      InlineFragment: /* @__PURE__ */ __name(({ typeCondition, directives, selectionSet }) => join12(
-        ["...", wrap2("on ", typeCondition), join12(directives, " "), selectionSet],
+      FragmentSpread: /* @__PURE__ */ __name(({ name, directives }) => join14(["...", name, wrap2(" ", join14(directives, " "))]), "FragmentSpread"),
+      InlineFragment: /* @__PURE__ */ __name(({ typeCondition, directives, selectionSet }) => join14(
+        ["...", wrap2("on ", typeCondition), join14(directives, " "), selectionSet],
         " "
       ), "InlineFragment"),
       FragmentDefinition: /* @__PURE__ */ __name(({
@@ -83552,17 +83553,17 @@ var require_printer = __commonJS({
         directives,
         selectionSet,
         description
-      }) => join12([
+      }) => join14([
         wrap2("", description, "\n"),
         // Note: fragment variable definitions are experimental and may be changed
         // or removed in the future.
         "fragment ",
         name,
-        wrap2("(", join12(variableDefinitions, ", "), ")"),
+        wrap2("(", join14(variableDefinitions, ", "), ")"),
         " on ",
         typeCondition,
         " ",
-        wrap2("", join12(directives, " "), " "),
+        wrap2("", join14(directives, " "), " "),
         selectionSet
       ]), "FragmentDefinition"),
       // Value
@@ -83575,24 +83576,24 @@ var require_printer = __commonJS({
       BooleanValue: /* @__PURE__ */ __name(({ value: value2 }) => new PrintBuffer(value2 ? "true" : "false"), "BooleanValue"),
       NullValue: /* @__PURE__ */ __name(() => new PrintBuffer("null"), "NullValue"),
       EnumValue: /* @__PURE__ */ __name(({ value: value2 }) => new PrintBuffer(value2), "EnumValue"),
-      ListValue: /* @__PURE__ */ __name(({ values }) => join12(["[", join12(values, ", "), "]"]), "ListValue"),
-      ObjectValue: /* @__PURE__ */ __name(({ fields }) => join12(["{", join12(fields, ", "), "}"]), "ObjectValue"),
-      ObjectField: /* @__PURE__ */ __name(({ name, value: value2 }) => join12([name, ": ", value2]), "ObjectField"),
+      ListValue: /* @__PURE__ */ __name(({ values }) => join14(["[", join14(values, ", "), "]"]), "ListValue"),
+      ObjectValue: /* @__PURE__ */ __name(({ fields }) => join14(["{", join14(fields, ", "), "}"]), "ObjectValue"),
+      ObjectField: /* @__PURE__ */ __name(({ name, value: value2 }) => join14([name, ": ", value2]), "ObjectField"),
       // Directive
-      Directive: /* @__PURE__ */ __name(({ name, arguments: args }) => join12(["@", name, wrap2("(", join12(args, ", "), ")")]), "Directive"),
+      Directive: /* @__PURE__ */ __name(({ name, arguments: args }) => join14(["@", name, wrap2("(", join14(args, ", "), ")")]), "Directive"),
       // Type
       NamedType: /* @__PURE__ */ __name(({ name }) => name, "NamedType"),
-      ListType: /* @__PURE__ */ __name(({ type }) => join12(["[", type, "]"]), "ListType"),
-      NonNullType: /* @__PURE__ */ __name(({ type }) => join12([type, "!"]), "NonNullType"),
+      ListType: /* @__PURE__ */ __name(({ type }) => join14(["[", type, "]"]), "ListType"),
+      NonNullType: /* @__PURE__ */ __name(({ type }) => join14([type, "!"]), "NonNullType"),
       // Type System Definitions
-      SchemaDefinition: /* @__PURE__ */ __name(({ description, directives, operationTypes }) => join12([
+      SchemaDefinition: /* @__PURE__ */ __name(({ description, directives, operationTypes }) => join14([
         wrap2("", description, "\n"),
-        join12(["schema", join12(directives, " "), block(operationTypes)], " ")
+        join14(["schema", join14(directives, " "), block(operationTypes)], " ")
       ]), "SchemaDefinition"),
-      OperationTypeDefinition: /* @__PURE__ */ __name(({ operation, type }) => join12([operation, ": ", type]), "OperationTypeDefinition"),
-      ScalarTypeDefinition: /* @__PURE__ */ __name(({ description, name, directives }) => join12([
+      OperationTypeDefinition: /* @__PURE__ */ __name(({ operation, type }) => join14([operation, ": ", type]), "OperationTypeDefinition"),
+      ScalarTypeDefinition: /* @__PURE__ */ __name(({ description, name, directives }) => join14([
         wrap2("", description, "\n"),
-        join12(["scalar", name, join12(directives, " ")], " ")
+        join14(["scalar", name, join14(directives, " ")], " ")
       ]), "ScalarTypeDefinition"),
       ObjectTypeDefinition: /* @__PURE__ */ __name(({
         description,
@@ -83600,26 +83601,26 @@ var require_printer = __commonJS({
         interfaces,
         directives,
         fields
-      }) => join12([
+      }) => join14([
         wrap2("", description, "\n"),
-        join12(
+        join14(
           [
             "type",
             name,
-            wrap2("implements ", join12(interfaces, " & ")),
-            join12(directives, " "),
+            wrap2("implements ", join14(interfaces, " & ")),
+            join14(directives, " "),
             block(fields)
           ],
           " "
         )
       ]), "ObjectTypeDefinition"),
-      FieldDefinition: /* @__PURE__ */ __name(({ description, name, arguments: args, type, directives }) => join12([
+      FieldDefinition: /* @__PURE__ */ __name(({ description, name, arguments: args, type, directives }) => join14([
         wrap2("", description, "\n"),
         name,
-        hasMultilineItems(args) ? wrap2("(\n", join12(args, "\n").indent(), "\n)") : wrap2("(", join12(args, ", "), ")"),
+        hasMultilineItems(args) ? wrap2("(\n", join14(args, "\n").indent(), "\n)") : wrap2("(", join14(args, ", "), ")"),
         ": ",
         type,
-        wrap2(" ", join12(directives, " "))
+        wrap2(" ", join14(directives, " "))
       ]), "FieldDefinition"),
       InputValueDefinition: /* @__PURE__ */ __name(({
         description,
@@ -83627,13 +83628,13 @@ var require_printer = __commonJS({
         type,
         defaultValue,
         directives
-      }) => join12([
+      }) => join14([
         wrap2("", description, "\n"),
         name,
         ": ",
         type,
         wrap2(" = ", defaultValue),
-        wrap2(" ", join12(directives, " "))
+        wrap2(" ", join14(directives, " "))
       ]), "InputValueDefinition"),
       InterfaceTypeDefinition: /* @__PURE__ */ __name(({
         description,
@@ -83641,37 +83642,37 @@ var require_printer = __commonJS({
         interfaces,
         directives,
         fields
-      }) => join12([
+      }) => join14([
         wrap2("", description, "\n"),
-        join12(
+        join14(
           [
             "interface",
             name,
-            wrap2("implements ", join12(interfaces, " & ")),
-            join12(directives, " "),
+            wrap2("implements ", join14(interfaces, " & ")),
+            join14(directives, " "),
             block(fields)
           ],
           " "
         )
       ]), "InterfaceTypeDefinition"),
-      UnionTypeDefinition: /* @__PURE__ */ __name(({ description, name, directives, types }) => join12([
+      UnionTypeDefinition: /* @__PURE__ */ __name(({ description, name, directives, types }) => join14([
         wrap2("", description, "\n"),
-        join12(
-          ["union", name, join12(directives, " "), wrap2("= ", join12(types, " | "))],
+        join14(
+          ["union", name, join14(directives, " "), wrap2("= ", join14(types, " | "))],
           " "
         )
       ]), "UnionTypeDefinition"),
-      EnumTypeDefinition: /* @__PURE__ */ __name(({ description, name, directives, values }) => join12([
+      EnumTypeDefinition: /* @__PURE__ */ __name(({ description, name, directives, values }) => join14([
         wrap2("", description, "\n"),
-        join12(["enum", name, join12(directives, " "), block(values)], " ")
+        join14(["enum", name, join14(directives, " "), block(values)], " ")
       ]), "EnumTypeDefinition"),
-      EnumValueDefinition: /* @__PURE__ */ __name(({ description, name, directives }) => join12([
+      EnumValueDefinition: /* @__PURE__ */ __name(({ description, name, directives }) => join14([
         wrap2("", description, "\n"),
-        join12([name, join12(directives, " ")], " ")
+        join14([name, join14(directives, " ")], " ")
       ]), "EnumValueDefinition"),
-      InputObjectTypeDefinition: /* @__PURE__ */ __name(({ description, name, directives, fields }) => join12([
+      InputObjectTypeDefinition: /* @__PURE__ */ __name(({ description, name, directives, fields }) => join14([
         wrap2("", description, "\n"),
-        join12(["input", name, join12(directives, " "), block(fields)], " ")
+        join14(["input", name, join14(directives, " "), block(fields)], " ")
       ]), "InputObjectTypeDefinition"),
       DirectiveDefinition: /* @__PURE__ */ __name(({
         description,
@@ -83680,58 +83681,58 @@ var require_printer = __commonJS({
         directives,
         repeatable,
         locations
-      }) => join12([
+      }) => join14([
         wrap2("", description, "\n"),
         "directive @",
         name,
-        hasMultilineItems(args) ? wrap2("(\n", join12(args, "\n").indent(), "\n)") : wrap2("(", join12(args, ", "), ")"),
-        wrap2(" ", join12(directives, " ")),
+        hasMultilineItems(args) ? wrap2("(\n", join14(args, "\n").indent(), "\n)") : wrap2("(", join14(args, ", "), ")"),
+        wrap2(" ", join14(directives, " ")),
         repeatable ? " repeatable" : "",
         " on ",
-        join12(locations, " | ")
+        join14(locations, " | ")
       ]), "DirectiveDefinition"),
-      SchemaExtension: /* @__PURE__ */ __name(({ directives, operationTypes }) => join12(["extend schema", join12(directives, " "), block(operationTypes)], " "), "SchemaExtension"),
-      ScalarTypeExtension: /* @__PURE__ */ __name(({ name, directives }) => join12(["extend scalar", name, join12(directives, " ")], " "), "ScalarTypeExtension"),
-      ObjectTypeExtension: /* @__PURE__ */ __name(({ name, interfaces, directives, fields }) => join12(
+      SchemaExtension: /* @__PURE__ */ __name(({ directives, operationTypes }) => join14(["extend schema", join14(directives, " "), block(operationTypes)], " "), "SchemaExtension"),
+      ScalarTypeExtension: /* @__PURE__ */ __name(({ name, directives }) => join14(["extend scalar", name, join14(directives, " ")], " "), "ScalarTypeExtension"),
+      ObjectTypeExtension: /* @__PURE__ */ __name(({ name, interfaces, directives, fields }) => join14(
         [
           "extend type",
           name,
-          wrap2("implements ", join12(interfaces, " & ")),
-          join12(directives, " "),
+          wrap2("implements ", join14(interfaces, " & ")),
+          join14(directives, " "),
           block(fields)
         ],
         " "
       ), "ObjectTypeExtension"),
-      InterfaceTypeExtension: /* @__PURE__ */ __name(({ name, interfaces, directives, fields }) => join12(
+      InterfaceTypeExtension: /* @__PURE__ */ __name(({ name, interfaces, directives, fields }) => join14(
         [
           "extend interface",
           name,
-          wrap2("implements ", join12(interfaces, " & ")),
-          join12(directives, " "),
+          wrap2("implements ", join14(interfaces, " & ")),
+          join14(directives, " "),
           block(fields)
         ],
         " "
       ), "InterfaceTypeExtension"),
-      UnionTypeExtension: /* @__PURE__ */ __name(({ name, directives, types }) => join12(
+      UnionTypeExtension: /* @__PURE__ */ __name(({ name, directives, types }) => join14(
         [
           "extend union",
           name,
-          join12(directives, " "),
-          wrap2("= ", join12(types, " | "))
+          join14(directives, " "),
+          wrap2("= ", join14(types, " | "))
         ],
         " "
       ), "UnionTypeExtension"),
-      EnumTypeExtension: /* @__PURE__ */ __name(({ name, directives, values }) => join12(["extend enum", name, join12(directives, " "), block(values)], " "), "EnumTypeExtension"),
-      InputObjectTypeExtension: /* @__PURE__ */ __name(({ name, directives, fields }) => join12(["extend input", name, join12(directives, " "), block(fields)], " "), "InputObjectTypeExtension"),
-      DirectiveExtension: /* @__PURE__ */ __name(({ name, directives }) => join12([join12(["extend directive @", name]), join12(directives, " ")], " "), "DirectiveExtension"),
+      EnumTypeExtension: /* @__PURE__ */ __name(({ name, directives, values }) => join14(["extend enum", name, join14(directives, " "), block(values)], " "), "EnumTypeExtension"),
+      InputObjectTypeExtension: /* @__PURE__ */ __name(({ name, directives, fields }) => join14(["extend input", name, join14(directives, " "), block(fields)], " "), "InputObjectTypeExtension"),
+      DirectiveExtension: /* @__PURE__ */ __name(({ name, directives }) => join14([join14(["extend directive @", name]), join14(directives, " ")], " "), "DirectiveExtension"),
       // Schema Coordinates
       TypeCoordinate: /* @__PURE__ */ __name(({ name }) => name, "TypeCoordinate"),
-      MemberCoordinate: /* @__PURE__ */ __name(({ name, memberName }) => join12([name, wrap2(".", memberName)]), "MemberCoordinate"),
-      ArgumentCoordinate: /* @__PURE__ */ __name(({ name, fieldName, argumentName }) => join12([name, wrap2(".", fieldName), wrap2("(", argumentName, ":)")]), "ArgumentCoordinate"),
-      DirectiveCoordinate: /* @__PURE__ */ __name(({ name }) => join12(["@", name]), "DirectiveCoordinate"),
-      DirectiveArgumentCoordinate: /* @__PURE__ */ __name(({ name, argumentName }) => join12(["@", name, wrap2("(", argumentName, ":)")]), "DirectiveArgumentCoordinate")
+      MemberCoordinate: /* @__PURE__ */ __name(({ name, memberName }) => join14([name, wrap2(".", memberName)]), "MemberCoordinate"),
+      ArgumentCoordinate: /* @__PURE__ */ __name(({ name, fieldName, argumentName }) => join14([name, wrap2(".", fieldName), wrap2("(", argumentName, ":)")]), "ArgumentCoordinate"),
+      DirectiveCoordinate: /* @__PURE__ */ __name(({ name }) => join14(["@", name]), "DirectiveCoordinate"),
+      DirectiveArgumentCoordinate: /* @__PURE__ */ __name(({ name, argumentName }) => join14(["@", name, wrap2("(", argumentName, ":)")]), "DirectiveArgumentCoordinate")
     };
-    function join12(maybeArray, separator = "") {
+    function join14(maybeArray, separator = "") {
       if (maybeArray == null || maybeArray.length === 0) {
         return EMPTY;
       }
@@ -83751,7 +83752,7 @@ var require_printer = __commonJS({
       }
       return result;
     }
-    __name(join12, "join");
+    __name(join14, "join");
     function joinedLength(array, separator) {
       let length2 = 0;
       for (const item of array) {
@@ -83763,7 +83764,7 @@ var require_printer = __commonJS({
     }
     __name(joinedLength, "joinedLength");
     function block(array) {
-      return wrap2("{\n", join12(array, "\n").indent(), "\n}");
+      return wrap2("{\n", join14(array, "\n").indent(), "\n}");
     }
     __name(block, "block");
     function wrap2(start, maybeBuffer, end = "") {
@@ -83779,9 +83780,9 @@ var require_printer = __commonJS({
       if (args == null || args.length === 0) {
         return prefix;
       }
-      return join12([
+      return join14([
         prefix,
-        prefix.length + joinedLength(args, ", ") + 2 > MAX_LINE_LENGTH2 ? wrap2("(\n", join12(args, "\n").indent(), "\n)") : wrap2("(", join12(args, ", "), ")")
+        prefix.length + joinedLength(args, ", ") + 2 > MAX_LINE_LENGTH2 ? wrap2("(\n", join14(args, "\n").indent(), "\n)") : wrap2("(", join14(args, ", "), ")")
       ]);
     }
     __name(wrappedLineAndArgs, "wrappedLineAndArgs");
@@ -94411,7 +94412,7 @@ var require_execute = __commonJS({
       }
       const returnType = fieldDef.type;
       const resolveFn = (_fieldDef$resolve = fieldDef.resolve) !== null && _fieldDef$resolve !== void 0 ? _fieldDef$resolve : exeContext.fieldResolver;
-      const info6 = buildResolveInfo(
+      const info8 = buildResolveInfo(
         exeContext,
         fieldDef,
         fieldNodes,
@@ -94425,18 +94426,18 @@ var require_execute = __commonJS({
           exeContext.variableValues
         );
         const contextValue = exeContext.contextValue;
-        const result = resolveFn(source, args, contextValue, info6);
+        const result = resolveFn(source, args, contextValue, info8);
         let completed;
         if ((0, _isPromise.isPromise)(result)) {
           completed = result.then(
-            (resolved) => completeValue(exeContext, returnType, fieldNodes, info6, path15, resolved)
+            (resolved) => completeValue(exeContext, returnType, fieldNodes, info8, path15, resolved)
           );
         } else {
           completed = completeValue(
             exeContext,
             returnType,
             fieldNodes,
-            info6,
+            info8,
             path15,
             result
           );
@@ -94485,7 +94486,7 @@ var require_execute = __commonJS({
       return null;
     }
     __name(handleFieldError, "handleFieldError");
-    function completeValue(exeContext, returnType, fieldNodes, info6, path15, result) {
+    function completeValue(exeContext, returnType, fieldNodes, info8, path15, result) {
       if (result instanceof Error) {
         throw result;
       }
@@ -94494,13 +94495,13 @@ var require_execute = __commonJS({
           exeContext,
           returnType.ofType,
           fieldNodes,
-          info6,
+          info8,
           path15,
           result
         );
         if (completed === null) {
           throw new Error(
-            `Cannot return null for non-nullable field ${info6.parentType.name}.${info6.fieldName}.`
+            `Cannot return null for non-nullable field ${info8.parentType.name}.${info8.fieldName}.`
           );
         }
         return completed;
@@ -94513,7 +94514,7 @@ var require_execute = __commonJS({
           exeContext,
           returnType,
           fieldNodes,
-          info6,
+          info8,
           path15,
           result
         );
@@ -94526,7 +94527,7 @@ var require_execute = __commonJS({
           exeContext,
           returnType,
           fieldNodes,
-          info6,
+          info8,
           path15,
           result
         );
@@ -94536,7 +94537,7 @@ var require_execute = __commonJS({
           exeContext,
           returnType,
           fieldNodes,
-          info6,
+          info8,
           path15,
           result
         );
@@ -94547,10 +94548,10 @@ var require_execute = __commonJS({
       );
     }
     __name(completeValue, "completeValue");
-    function completeListValue(exeContext, returnType, fieldNodes, info6, path15, result) {
+    function completeListValue(exeContext, returnType, fieldNodes, info8, path15, result) {
       if (!(0, _isIterableObject.isIterableObject)(result)) {
         throw new _GraphQLError.GraphQLError(
-          `Expected Iterable, but did not find one for field "${info6.parentType.name}.${info6.fieldName}".`
+          `Expected Iterable, but did not find one for field "${info8.parentType.name}.${info8.fieldName}".`
         );
       }
       const itemType = returnType.ofType;
@@ -94565,7 +94566,7 @@ var require_execute = __commonJS({
                 exeContext,
                 itemType,
                 fieldNodes,
-                info6,
+                info8,
                 itemPath,
                 resolved
               )
@@ -94575,7 +94576,7 @@ var require_execute = __commonJS({
               exeContext,
               itemType,
               fieldNodes,
-              info6,
+              info8,
               itemPath,
               item
             );
@@ -94616,11 +94617,11 @@ var require_execute = __commonJS({
       return serializedResult;
     }
     __name(completeLeafValue, "completeLeafValue");
-    function completeAbstractValue(exeContext, returnType, fieldNodes, info6, path15, result) {
+    function completeAbstractValue(exeContext, returnType, fieldNodes, info8, path15, result) {
       var _returnType$resolveTy;
       const resolveTypeFn = (_returnType$resolveTy = returnType.resolveType) !== null && _returnType$resolveTy !== void 0 ? _returnType$resolveTy : exeContext.typeResolver;
       const contextValue = exeContext.contextValue;
-      const runtimeType = resolveTypeFn(result, contextValue, info6, returnType);
+      const runtimeType = resolveTypeFn(result, contextValue, info8, returnType);
       if ((0, _isPromise.isPromise)(runtimeType)) {
         return runtimeType.then(
           (resolvedRuntimeType) => completeObjectValue(
@@ -94630,11 +94631,11 @@ var require_execute = __commonJS({
               exeContext,
               returnType,
               fieldNodes,
-              info6,
+              info8,
               result
             ),
             fieldNodes,
-            info6,
+            info8,
             path15,
             result
           )
@@ -94647,20 +94648,20 @@ var require_execute = __commonJS({
           exeContext,
           returnType,
           fieldNodes,
-          info6,
+          info8,
           result
         ),
         fieldNodes,
-        info6,
+        info8,
         path15,
         result
       );
     }
     __name(completeAbstractValue, "completeAbstractValue");
-    function ensureValidRuntimeType(runtimeTypeName, exeContext, returnType, fieldNodes, info6, result) {
+    function ensureValidRuntimeType(runtimeTypeName, exeContext, returnType, fieldNodes, info8, result) {
       if (runtimeTypeName == null) {
         throw new _GraphQLError.GraphQLError(
-          `Abstract type "${returnType.name}" must resolve to an Object type at runtime for field "${info6.parentType.name}.${info6.fieldName}". Either the "${returnType.name}" type should provide a "resolveType" function or each possible type should provide an "isTypeOf" function.`,
+          `Abstract type "${returnType.name}" must resolve to an Object type at runtime for field "${info8.parentType.name}.${info8.fieldName}". Either the "${returnType.name}" type should provide a "resolveType" function or each possible type should provide an "isTypeOf" function.`,
           fieldNodes
         );
       }
@@ -94671,7 +94672,7 @@ var require_execute = __commonJS({
       }
       if (typeof runtimeTypeName !== "string") {
         throw new _GraphQLError.GraphQLError(
-          `Abstract type "${returnType.name}" must resolve to an Object type at runtime for field "${info6.parentType.name}.${info6.fieldName}" with value ${(0, _inspect.inspect)(result)}, received "${(0, _inspect.inspect)(runtimeTypeName)}".`
+          `Abstract type "${returnType.name}" must resolve to an Object type at runtime for field "${info8.parentType.name}.${info8.fieldName}" with value ${(0, _inspect.inspect)(result)}, received "${(0, _inspect.inspect)(runtimeTypeName)}".`
         );
       }
       const runtimeType = exeContext.schema.getType(runtimeTypeName);
@@ -94702,10 +94703,10 @@ var require_execute = __commonJS({
       return runtimeType;
     }
     __name(ensureValidRuntimeType, "ensureValidRuntimeType");
-    function completeObjectValue(exeContext, returnType, fieldNodes, info6, path15, result) {
+    function completeObjectValue(exeContext, returnType, fieldNodes, info8, path15, result) {
       const subFieldNodes = collectSubfields(exeContext, returnType, fieldNodes);
       if (returnType.isTypeOf) {
-        const isTypeOf = returnType.isTypeOf(result, exeContext.contextValue, info6);
+        const isTypeOf = returnType.isTypeOf(result, exeContext.contextValue, info8);
         if ((0, _isPromise.isPromise)(isTypeOf)) {
           return isTypeOf.then((resolvedIsTypeOf) => {
             if (!resolvedIsTypeOf) {
@@ -94736,17 +94737,17 @@ var require_execute = __commonJS({
       );
     }
     __name(invalidReturnTypeError, "invalidReturnTypeError");
-    var defaultTypeResolver = /* @__PURE__ */ __name(function(value2, contextValue, info6, abstractType) {
+    var defaultTypeResolver = /* @__PURE__ */ __name(function(value2, contextValue, info8, abstractType) {
       if ((0, _isObjectLike.isObjectLike)(value2) && typeof value2.__typename === "string") {
         return value2.__typename;
       }
-      const possibleTypes = info6.schema.getPossibleTypes(abstractType);
+      const possibleTypes = info8.schema.getPossibleTypes(abstractType);
       const promisedIsTypeOfResults = [];
       try {
         for (let i2 = 0; i2 < possibleTypes.length; i2++) {
           const type = possibleTypes[i2];
           if (type.isTypeOf) {
-            const isTypeOfResult = type.isTypeOf(value2, contextValue, info6);
+            const isTypeOfResult = type.isTypeOf(value2, contextValue, info8);
             if ((0, _isPromise.isPromise)(isTypeOfResult)) {
               promisedIsTypeOfResults[i2] = isTypeOfResult;
             } else if (isTypeOfResult) {
@@ -94777,11 +94778,11 @@ var require_execute = __commonJS({
       }
     }, "defaultTypeResolver");
     exports$1.defaultTypeResolver = defaultTypeResolver;
-    var defaultFieldResolver = /* @__PURE__ */ __name(function(source, args, contextValue, info6) {
+    var defaultFieldResolver = /* @__PURE__ */ __name(function(source, args, contextValue, info8) {
       if ((0, _isObjectLike.isObjectLike)(source) || typeof source === "function") {
-        const property = source[info6.fieldName];
+        const property = source[info8.fieldName];
         if (typeof property === "function") {
-          return source[info6.fieldName](args, contextValue, info6);
+          return source[info8.fieldName](args, contextValue, info8);
         }
         return property;
       }
@@ -95838,7 +95839,7 @@ var require_subscribe = __commonJS({
         );
       }
       const path15 = (0, _Path.addPath)(void 0, responseName, rootType.name);
-      const info6 = (0, _execute.buildResolveInfo)(
+      const info8 = (0, _execute.buildResolveInfo)(
         exeContext,
         fieldDef,
         fieldNodes,
@@ -95854,7 +95855,7 @@ var require_subscribe = __commonJS({
         );
         const contextValue = exeContext.contextValue;
         const resolveFn = (_fieldDef$subscribe = fieldDef.subscribe) !== null && _fieldDef$subscribe !== void 0 ? _fieldDef$subscribe : exeContext.subscribeFieldResolver;
-        const eventStream = await resolveFn(rootValue, args, contextValue, info6);
+        const eventStream = await resolveFn(rootValue, args, contextValue, info8);
         if (eventStream instanceof Error) {
           throw eventStream;
         }
@@ -100365,8 +100366,8 @@ var init_info_license = __esm({
     init_utils3();
     InfoLicense = /* @__PURE__ */ __name(() => {
       return {
-        Info(info6, { report }) {
-          if (!info6.license) {
+        Info(info8, { report }) {
+          if (!info8.license) {
             report({
               message: missingRequiredField("Info", "license"),
               location: { reportOnKey: true },
@@ -111311,8 +111312,8 @@ function containsNode(tree, node, seenNodes = /* @__PURE__ */ new Set()) {
   seenNodes.add(tree);
   return Object.values(tree).some((child2) => containsNode(child2, node, seenNodes));
 }
-function mapTypeToComponent(typeName, version) {
-  switch (version) {
+function mapTypeToComponent(typeName, version2) {
+  switch (version2) {
     case "oas3":
       switch (typeName) {
         case "Schema":
@@ -111403,13 +111404,13 @@ function mapTypeToComponent(typeName, version) {
       return null;
   }
 }
-function makeBundleVisitor({ version, dereference, rootDocument, resolvedRefMap, keepUrlRefs, componentRenamingConflicts = "warn", componentNamesStrategy = "basename" }) {
+function makeBundleVisitor({ version: version2, dereference, rootDocument, resolvedRefMap, keepUrlRefs, componentRenamingConflicts = "warn", componentNamesStrategy = "basename" }) {
   let components;
   let rootLocation;
   const firstSchemaLocationByName = /* @__PURE__ */ new Map();
   const componentRefByNode = /* @__PURE__ */ new Map();
   const circularRefs = [];
-  const schemaComponentType = mapTypeToComponent("Schema", version);
+  const schemaComponentType = mapTypeToComponent("Schema", version2);
   const visitor = {
     ref: {
       leave(node, ctx, resolved) {
@@ -111428,7 +111429,7 @@ function makeBundleVisitor({ version, dereference, rootDocument, resolvedRefMap,
         if (keepUrlRefs && isAbsoluteUrl(node.$ref) && !isFileUrl(node.$ref)) {
           return;
         }
-        const componentType = mapTypeToComponent(ctx.type.name, version);
+        const componentType = mapTypeToComponent(ctx.type.name, version2);
         if (!componentType && !dereference && containsNode(target.node, node)) {
           circularRefs.push({ node, target, ctx });
           return;
@@ -111465,17 +111466,17 @@ function makeBundleVisitor({ version, dereference, rootDocument, resolvedRefMap,
     Root: {
       enter(root, ctx) {
         rootLocation = ctx.location;
-        if (version === "oas3") {
+        if (version2 === "oas3") {
           components = root.components = root.components || {};
-        } else if (version === "oas2") {
+        } else if (version2 === "oas2") {
           components = root;
-        } else if (version === "async2") {
+        } else if (version2 === "async2") {
           components = root.components = root.components || {};
-        } else if (version === "async3") {
+        } else if (version2 === "async3") {
           components = root.components = root.components || {};
-        } else if (version === "arazzo1") {
+        } else if (version2 === "arazzo1") {
           components = root.components = root.components || {};
-        } else if (version === "openrpc1") {
+        } else if (version2 === "openrpc1") {
           components = root.components = root.components || {};
         }
       },
@@ -111491,7 +111492,7 @@ function makeBundleVisitor({ version, dereference, rootDocument, resolvedRefMap,
       }
     }
   };
-  if (version === "oas3") {
+  if (version2 === "oas3") {
     visitor.Discriminator = {
       leave(discriminator, ctx) {
         if (typeof discriminator.defaultMapping !== "string" || !isMappingRef(discriminator.defaultMapping)) {
@@ -111539,7 +111540,7 @@ function makeBundleVisitor({ version, dereference, rootDocument, resolvedRefMap,
     components[componentType] = components[componentType] || {};
     const name = getComponentName(target, componentType, ctx);
     components[componentType][name] = target.node;
-    const componentRef = version === "oas2" ? `#/${componentType}/${name}` : `#/components/${componentType}/${name}`;
+    const componentRef = version2 === "oas2" ? `#/${componentType}/${name}` : `#/components/${componentType}/${name}`;
     componentRefByNode.set(target.node, componentRef);
     return componentRef;
   }
@@ -116015,7 +116016,7 @@ function getTotals(problems) {
   };
 }
 function formatProblems(problems, opts) {
-  const { maxProblems = 100, cwd = isBrowser ? "" : process.cwd(), format = "codeframe", totals = getTotals(problems), version = "2.0", command } = opts;
+  const { maxProblems = 100, cwd = isBrowser ? "" : process.cwd(), format = "codeframe", totals = getTotals(problems), version: version2 = "2.0", command } = opts;
   const totalProblems = problems.length;
   problems = problems.filter((m2) => !m2.ignored);
   const ignoredProblems = totalProblems - problems.length;
@@ -116161,7 +116162,7 @@ Errors: ${totals.errors}
   function outputJSON() {
     const resultObject = {
       totals,
-      version,
+      version: version2,
       problems: problems.map((p2) => {
         const problem = {
           ...p2,
@@ -116284,10 +116285,10 @@ function formatSummary(problems) {
     const severityDiff = severityToNumber(a2.severity) - severityToNumber(b2.severity);
     return severityDiff || b2.count - a2.count;
   });
-  for (const [ruleId, info6] of sorted) {
-    const color = COLORS[info6.severity];
-    const severityName = color(SEVERITY_NAMES[info6.severity].toLowerCase().padEnd(7));
-    logger.output(`${severityName} ${ruleId}: ${info6.count}
+  for (const [ruleId, info8] of sorted) {
+    const color = COLORS[info8.severity];
+    const severityName = color(SEVERITY_NAMES[info8.severity].toLowerCase().padEnd(7));
+    logger.output(`${severityName} ${ruleId}: ${info8.count}
 `);
   }
   logger.output("\n");
@@ -117076,10 +117077,10 @@ async function lintSchema(opts) {
   const { schema, schemaKey, config, sourceDocument, specType, externalRefResolver = new BaseResolver(config.resolve) } = opts;
   const parsed = sourceDocument.parsed;
   const specVersion = parsed[specType];
-  const info6 = parsed.info;
+  const info8 = parsed.info;
   const schemaDocument = makeDocumentFromString(JSON.stringify({
     [specType]: specVersion,
-    info: info6,
+    info: info8,
     components: {
       schemas: {
         [schemaKey]: schema
@@ -117633,8 +117634,8 @@ async function preparedNodeTree(document, specVersion, config, externalRefResolv
   };
 }
 function infoVersionOf({ parsed }) {
-  const version = isPlainObject(parsed) && isPlainObject(parsed.info) ? parsed.info.version : void 0;
-  return typeof version === "string" ? version : void 0;
+  const version2 = isPlainObject(parsed) && isPlainObject(parsed.info) ? parsed.info.version : void 0;
+  return typeof version2 === "string" ? version2 : void 0;
 }
 function countByImpact(changes) {
   const summary = { major: 0, minor: 0, patch: 0 };
@@ -118065,31 +118066,31 @@ var require_semver = __commonJS({
       static {
         __name(this, "SemVer");
       }
-      constructor(version, options) {
+      constructor(version2, options) {
         options = parseOptions(options);
-        if (version instanceof _SemVer) {
-          if (version.loose === !!options.loose && version.includePrerelease === !!options.includePrerelease) {
-            return version;
+        if (version2 instanceof _SemVer) {
+          if (version2.loose === !!options.loose && version2.includePrerelease === !!options.includePrerelease) {
+            return version2;
           } else {
-            version = version.version;
+            version2 = version2.version;
           }
-        } else if (typeof version !== "string") {
-          throw new TypeError(`Invalid version. Must be a string. Got type "${typeof version}".`);
+        } else if (typeof version2 !== "string") {
+          throw new TypeError(`Invalid version. Must be a string. Got type "${typeof version2}".`);
         }
-        if (version.length > MAX_LENGTH) {
+        if (version2.length > MAX_LENGTH) {
           throw new TypeError(
             `version is longer than ${MAX_LENGTH} characters`
           );
         }
-        debug6("SemVer", version, options);
+        debug6("SemVer", version2, options);
         this.options = options;
         this.loose = !!options.loose;
         this.includePrerelease = !!options.includePrerelease;
-        const m2 = version.trim().match(options.loose ? re2[t.LOOSE] : re2[t.FULL]);
+        const m2 = version2.trim().match(options.loose ? re2[t.LOOSE] : re2[t.FULL]);
         if (!m2) {
-          throw new TypeError(`Invalid Version: ${version}`);
+          throw new TypeError(`Invalid Version: ${version2}`);
         }
-        this.raw = version;
+        this.raw = version2;
         this.major = +m2[1];
         this.minor = +m2[2];
         this.patch = +m2[3];
@@ -118339,12 +118340,12 @@ var require_semver = __commonJS({
 var require_parse5 = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/parse.js"(exports$1, module3) {
     var SemVer = require_semver();
-    var parse3 = /* @__PURE__ */ __name((version, options, throwErrors = false) => {
-      if (version instanceof SemVer) {
-        return version;
+    var parse3 = /* @__PURE__ */ __name((version2, options, throwErrors = false) => {
+      if (version2 instanceof SemVer) {
+        return version2;
       }
       try {
-        return new SemVer(version, options);
+        return new SemVer(version2, options);
       } catch (er) {
         if (!throwErrors) {
           return null;
@@ -118360,8 +118361,8 @@ var require_parse5 = __commonJS({
 var require_valid = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/valid.js"(exports$1, module3) {
     var parse3 = require_parse5();
-    var valid2 = /* @__PURE__ */ __name((version, options) => {
-      const v2 = parse3(version, options);
+    var valid2 = /* @__PURE__ */ __name((version2, options) => {
+      const v2 = parse3(version2, options);
       return v2 ? v2.version : null;
     }, "valid");
     module3.exports = valid2;
@@ -118372,8 +118373,8 @@ var require_valid = __commonJS({
 var require_clean = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/clean.js"(exports$1, module3) {
     var parse3 = require_parse5();
-    var clean = /* @__PURE__ */ __name((version, options) => {
-      const s = parse3(version.trim().replace(/^[=v]+/, ""), options);
+    var clean = /* @__PURE__ */ __name((version2, options) => {
+      const s = parse3(version2.trim().replace(/^[=v]+/, ""), options);
       return s ? s.version : null;
     }, "clean");
     module3.exports = clean;
@@ -118384,7 +118385,7 @@ var require_clean = __commonJS({
 var require_inc = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/inc.js"(exports$1, module3) {
     var SemVer = require_semver();
-    var inc2 = /* @__PURE__ */ __name((version, release, options, identifier, identifierBase) => {
+    var inc2 = /* @__PURE__ */ __name((version2, release, options, identifier, identifierBase) => {
       if (typeof options === "string") {
         identifierBase = identifier;
         identifier = options;
@@ -118392,7 +118393,7 @@ var require_inc = __commonJS({
       }
       try {
         return new SemVer(
-          version instanceof SemVer ? version.version : version,
+          version2 instanceof SemVer ? version2.version : version2,
           options
         ).inc(release, identifier, identifierBase).version;
       } catch (er) {
@@ -118477,8 +118478,8 @@ var require_patch = __commonJS({
 var require_prerelease = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/prerelease.js"(exports$1, module3) {
     var parse3 = require_parse5();
-    var prerelease = /* @__PURE__ */ __name((version, options) => {
-      const parsed = parse3(version, options);
+    var prerelease = /* @__PURE__ */ __name((version2, options) => {
+      const parsed = parse3(version2, options);
       return parsed && parsed.prerelease.length ? parsed.prerelease : null;
     }, "prerelease");
     module3.exports = prerelease;
@@ -118652,24 +118653,24 @@ var require_coerce = __commonJS({
     var SemVer = require_semver();
     var parse3 = require_parse5();
     var { safeRe: re2, t } = require_re();
-    var coerce = /* @__PURE__ */ __name((version, options) => {
-      if (version instanceof SemVer) {
-        return version;
+    var coerce = /* @__PURE__ */ __name((version2, options) => {
+      if (version2 instanceof SemVer) {
+        return version2;
       }
-      if (typeof version === "number") {
-        version = String(version);
+      if (typeof version2 === "number") {
+        version2 = String(version2);
       }
-      if (typeof version !== "string") {
+      if (typeof version2 !== "string") {
         return null;
       }
       options = options || {};
       let match3 = null;
       if (!options.rtl) {
-        match3 = version.match(options.includePrerelease ? re2[t.COERCEFULL] : re2[t.COERCE]);
+        match3 = version2.match(options.includePrerelease ? re2[t.COERCEFULL] : re2[t.COERCE]);
       } else {
         const coerceRtlRegex = options.includePrerelease ? re2[t.COERCERTLFULL] : re2[t.COERCERTL];
         let next;
-        while ((next = coerceRtlRegex.exec(version)) && (!match3 || match3.index + match3[0].length !== version.length)) {
+        while ((next = coerceRtlRegex.exec(version2)) && (!match3 || match3.index + match3[0].length !== version2.length)) {
           if (!match3 || next.index + next[0].length !== match3.index + match3[0].length) {
             match3 = next;
           }
@@ -118697,32 +118698,32 @@ var require_truncate = __commonJS({
     var parse3 = require_parse5();
     var constants2 = require_constants10();
     var SemVer = require_semver();
-    var truncate = /* @__PURE__ */ __name((version, truncation, options) => {
+    var truncate = /* @__PURE__ */ __name((version2, truncation, options) => {
       if (!constants2.RELEASE_TYPES.includes(truncation)) {
         return null;
       }
-      const clonedVersion = cloneInputVersion(version, options);
+      const clonedVersion = cloneInputVersion(version2, options);
       return clonedVersion && doTruncation(clonedVersion, truncation);
     }, "truncate");
-    var cloneInputVersion = /* @__PURE__ */ __name((version, options) => {
-      const versionStringToParse = version instanceof SemVer ? version.version : version;
+    var cloneInputVersion = /* @__PURE__ */ __name((version2, options) => {
+      const versionStringToParse = version2 instanceof SemVer ? version2.version : version2;
       return parse3(versionStringToParse, options);
     }, "cloneInputVersion");
-    var doTruncation = /* @__PURE__ */ __name((version, truncation) => {
+    var doTruncation = /* @__PURE__ */ __name((version2, truncation) => {
       if (isPrerelease2(truncation)) {
-        return version.version;
+        return version2.version;
       }
-      version.prerelease = [];
+      version2.prerelease = [];
       switch (truncation) {
         case "major":
-          version.minor = 0;
-          version.patch = 0;
+          version2.minor = 0;
+          version2.patch = 0;
           break;
         case "minor":
-          version.patch = 0;
+          version2.patch = 0;
           break;
       }
-      return version.format();
+      return version2.format();
     }, "doTruncation");
     var isPrerelease2 = /* @__PURE__ */ __name((type) => {
       return type.startsWith("pre");
@@ -119088,19 +119089,19 @@ var require_range = __commonJS({
         });
       }
       // if ANY of the sets match ALL of its comparators, then pass
-      test(version) {
-        if (!version) {
+      test(version2) {
+        if (!version2) {
           return false;
         }
-        if (typeof version === "string") {
+        if (typeof version2 === "string") {
           try {
-            version = new SemVer(version, this.options);
+            version2 = new SemVer(version2, this.options);
           } catch (er) {
             return false;
           }
         }
         for (let i2 = 0; i2 < this.set.length; i2++) {
-          if (testSet(this.set[i2], version, this.options)) {
+          if (testSet(this.set[i2], version2, this.options)) {
             return true;
           }
         }
@@ -119322,13 +119323,13 @@ var require_range = __commonJS({
       }
       return `${from} ${to2}`.trim();
     }, "hyphenReplace");
-    var testSet = /* @__PURE__ */ __name((set, version, options) => {
+    var testSet = /* @__PURE__ */ __name((set, version2, options) => {
       for (let i2 = 0; i2 < set.length; i2++) {
-        if (!set[i2].test(version)) {
+        if (!set[i2].test(version2)) {
           return false;
         }
       }
-      if (version.prerelease.length && !options.includePrerelease) {
+      if (version2.prerelease.length && !options.includePrerelease) {
         for (let i2 = 0; i2 < set.length; i2++) {
           debug6(set[i2].semver);
           if (set[i2].semver === Comparator.ANY) {
@@ -119336,7 +119337,7 @@ var require_range = __commonJS({
           }
           if (set[i2].semver.prerelease.length > 0) {
             const allowed = set[i2].semver;
-            if (allowed.major === version.major && allowed.minor === version.minor && allowed.patch === version.patch) {
+            if (allowed.major === version2.major && allowed.minor === version2.minor && allowed.patch === version2.patch) {
               return true;
             }
           }
@@ -119399,19 +119400,19 @@ var require_comparator = __commonJS({
       toString() {
         return this.value;
       }
-      test(version) {
-        debug6("Comparator.test", version, this.options.loose);
-        if (this.semver === ANY || version === ANY) {
+      test(version2) {
+        debug6("Comparator.test", version2, this.options.loose);
+        if (this.semver === ANY || version2 === ANY) {
           return true;
         }
-        if (typeof version === "string") {
+        if (typeof version2 === "string") {
           try {
-            version = new SemVer(version, this.options);
+            version2 = new SemVer(version2, this.options);
           } catch (er) {
             return false;
           }
         }
-        return cmp(version, this.operator, this.semver, this.options);
+        return cmp(version2, this.operator, this.semver, this.options);
       }
       intersects(comp, options) {
         if (!(comp instanceof _Comparator)) {
@@ -119467,13 +119468,13 @@ var require_comparator = __commonJS({
 var require_satisfies = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/satisfies.js"(exports$1, module3) {
     var Range = require_range();
-    var satisfies = /* @__PURE__ */ __name((version, range, options) => {
+    var satisfies = /* @__PURE__ */ __name((version2, range, options) => {
       try {
         range = new Range(range, options);
       } catch (er) {
         return false;
       }
-      return range.test(version);
+      return range.test(version2);
     }, "satisfies");
     module3.exports = satisfies;
   }
@@ -119629,8 +119630,8 @@ var require_outside = __commonJS({
     var lt2 = require_lt();
     var lte = require_lte();
     var gte = require_gte();
-    var outside = /* @__PURE__ */ __name((version, range, hilo, options) => {
-      version = new SemVer(version, options);
+    var outside = /* @__PURE__ */ __name((version2, range, hilo, options) => {
+      version2 = new SemVer(version2, options);
       range = new Range(range, options);
       let gtfn, ltefn, ltfn, comp, ecomp;
       switch (hilo) {
@@ -119651,7 +119652,7 @@ var require_outside = __commonJS({
         default:
           throw new TypeError('Must provide a hilo val of "<" or ">"');
       }
-      if (satisfies(version, range, options)) {
+      if (satisfies(version2, range, options)) {
         return false;
       }
       for (let i2 = 0; i2 < range.set.length; ++i2) {
@@ -119673,9 +119674,9 @@ var require_outside = __commonJS({
         if (high.operator === comp || high.operator === ecomp) {
           return false;
         }
-        if ((!low.operator || low.operator === comp) && ltefn(version, low.semver)) {
+        if ((!low.operator || low.operator === comp) && ltefn(version2, low.semver)) {
           return false;
-        } else if (low.operator === ecomp && ltfn(version, low.semver)) {
+        } else if (low.operator === ecomp && ltfn(version2, low.semver)) {
           return false;
         }
       }
@@ -119689,7 +119690,7 @@ var require_outside = __commonJS({
 var require_gtr = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/gtr.js"(exports$1, module3) {
     var outside = require_outside();
-    var gtr = /* @__PURE__ */ __name((version, range, options) => outside(version, range, ">", options), "gtr");
+    var gtr = /* @__PURE__ */ __name((version2, range, options) => outside(version2, range, ">", options), "gtr");
     module3.exports = gtr;
   }
 });
@@ -119698,7 +119699,7 @@ var require_gtr = __commonJS({
 var require_ltr = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/ltr.js"(exports$1, module3) {
     var outside = require_outside();
-    var ltr = /* @__PURE__ */ __name((version, range, options) => outside(version, range, "<", options), "ltr");
+    var ltr = /* @__PURE__ */ __name((version2, range, options) => outside(version2, range, "<", options), "ltr");
     module3.exports = ltr;
   }
 });
@@ -119726,12 +119727,12 @@ var require_simplify = __commonJS({
       let first = null;
       let prev = null;
       const v2 = versions.sort((a2, b2) => compare2(a2, b2, options));
-      for (const version of v2) {
-        const included = satisfies(version, range, options);
+      for (const version2 of v2) {
+        const included = satisfies(version2, range, options);
         if (included) {
-          prev = version;
+          prev = version2;
           if (!first) {
-            first = version;
+            first = version2;
           }
         } else {
           if (prev) {
@@ -120023,11 +120024,14 @@ var require_semver2 = __commonJS({
 });
 
 // src/main.ts
-var core6 = __toESM(require_core());
+var core8 = __toESM(require_core());
 
 // src/modes/pr-check.ts
-var core2 = __toESM(require_core());
+var core3 = __toESM(require_core());
 var github = __toESM(require_github());
+
+// src/runtime/bundled.ts
+var core = __toESM(require_core());
 
 // node_modules/.pnpm/@contractual+cli@0.1.0-beta.5_@types+node@20.19.39/node_modules/@contractual/cli/dist/config/loader.js
 var import_yaml = __toESM(require_dist(), 1);
@@ -123766,20 +123770,20 @@ var VersionError = class extends Error {
   }
   version;
   bumpType;
-  constructor(message, version, bumpType) {
+  constructor(message, version2, bumpType) {
     super(message);
-    this.version = version;
+    this.version = version2;
     this.bumpType = bumpType;
     this.name = "VersionError";
   }
 };
-function incrementVersion(version, bumpType) {
-  if (!semver.valid(version)) {
-    throw new VersionError(`Invalid semver version: ${version}`, version, bumpType);
+function incrementVersion(version2, bumpType) {
+  if (!semver.valid(version2)) {
+    throw new VersionError(`Invalid semver version: ${version2}`, version2, bumpType);
   }
-  const newVersion = semver.inc(version, bumpType);
+  const newVersion = semver.inc(version2, bumpType);
   if (!newVersion) {
-    throw new VersionError(`Failed to increment version ${version} with type ${bumpType}`, version, bumpType);
+    throw new VersionError(`Failed to increment version ${version2} with type ${bumpType}`, version2, bumpType);
   }
   return newVersion;
 }
@@ -123897,12 +123901,12 @@ var VersionManager = class {
    * @param version - The version to set
    * @param specPath - Path to the spec file to snapshot
    */
-  setVersion(contractName, version, specPath) {
-    if (!semver.valid(version)) {
-      throw new VersionError(`Invalid semver version: ${version}`, version);
+  setVersion(contractName, version2, specPath) {
+    if (!semver.valid(version2)) {
+      throw new VersionError(`Invalid semver version: ${version2}`, version2);
     }
     this.versions[contractName] = {
-      version,
+      version: version2,
       released: (/* @__PURE__ */ new Date()).toISOString()
     };
     const ext = path9.extname(specPath) || ".yaml";
@@ -123929,25 +123933,25 @@ var VersionManager = class {
     return result;
   }
 };
-function incrementVersionWithPreRelease(version, bumpType, preReleaseTag) {
-  if (!semver.valid(version)) {
-    throw new VersionError(`Invalid semver version: ${version}`, version, bumpType);
+function incrementVersionWithPreRelease(version2, bumpType, preReleaseTag) {
+  if (!semver.valid(version2)) {
+    throw new VersionError(`Invalid semver version: ${version2}`, version2, bumpType);
   }
-  const parsed = semver.parse(version);
+  const parsed = semver.parse(version2);
   if (!parsed) {
-    throw new VersionError(`Failed to parse version: ${version}`, version, bumpType);
+    throw new VersionError(`Failed to parse version: ${version2}`, version2, bumpType);
   }
   if (!preReleaseTag) {
-    return incrementVersion(version, bumpType);
+    return incrementVersion(version2, bumpType);
   }
   if (parsed.prerelease.length > 0 && parsed.prerelease[0] === preReleaseTag) {
-    const newVersion = semver.inc(version, "prerelease", preReleaseTag);
+    const newVersion = semver.inc(version2, "prerelease", preReleaseTag);
     if (!newVersion) {
-      throw new VersionError(`Failed to increment pre-release version`, version, bumpType);
+      throw new VersionError(`Failed to increment pre-release version`, version2, bumpType);
     }
     return newVersion;
   }
-  const baseVersion = incrementVersion(version, bumpType);
+  const baseVersion = incrementVersion(version2, bumpType);
   return `${baseVersion}-${preReleaseTag}.0`;
 }
 __name(incrementVersionWithPreRelease, "incrementVersionWithPreRelease");
@@ -124190,6 +124194,133 @@ function createEmptyResult(contractName, _reason) {
 }
 __name(createEmptyResult, "createEmptyResult");
 
+// src/runtime/bundled.ts
+async function version(inspection, inputs) {
+  const { config, changesets } = inspection;
+  const contractualDir = findContractualDir(config.configDir);
+  if (!contractualDir) {
+    throw new Error("No .contractual directory found");
+  }
+  const aggregatedBumps = aggregateBumps(changesets);
+  const unknown = Object.keys(aggregatedBumps).filter((name) => !config.contracts.some((c2) => c2.name === name));
+  if (unknown.length) throw new Error(`Unknown contracts in changesets: ${unknown.join(", ")}. No changesets were consumed.`);
+  const versionManager = new VersionManager(contractualDir);
+  const bumpResults = [];
+  const consumedChangesets = [];
+  for (const [contractName, bumpType] of Object.entries(aggregatedBumps)) {
+    const contract = config.contracts.find((c2) => c2.name === contractName);
+    if (!contract) {
+      core.warning(`Contract "${contractName}" not found in config, skipping.`);
+      continue;
+    }
+    let oldVersion;
+    let newVersion;
+    const shouldSyncVersion = inputs.syncVersion && contract.syncVersion !== false;
+    if (inputs.preReleaseTag) {
+      oldVersion = versionManager.getVersion(contractName) ?? "0.0.0";
+      newVersion = incrementVersionWithPreRelease(oldVersion, bumpType, inputs.preReleaseTag);
+      if (shouldSyncVersion) {
+        updateSpecVersion(contract.absolutePath, newVersion, contract.type);
+      }
+      versionManager.setVersion(contractName, newVersion, contract.absolutePath);
+    } else {
+      oldVersion = versionManager.getVersion(contractName) ?? "0.0.0";
+      newVersion = incrementVersion(oldVersion, bumpType);
+      if (shouldSyncVersion) {
+        updateSpecVersion(contract.absolutePath, newVersion, contract.type);
+      }
+      versionManager.bump(contractName, bumpType, contract.absolutePath);
+    }
+    const changes = extractContractChanges(changesets, contractName);
+    bumpResults.push({
+      contract: contractName,
+      oldVersion,
+      newVersion,
+      bumpType,
+      changes
+    });
+    const tagSuffix = inputs.preReleaseTag ? ` [${inputs.preReleaseTag}]` : "";
+    core.info(`Bumped ${contractName}: ${oldVersion} \u2192 ${newVersion} (${bumpType})${tagSuffix}`);
+  }
+  const changelogPath = path9.join(config.configDir, "CHANGELOG.md");
+  appendChangelog(changelogPath, bumpResults);
+  core.info("Updated CHANGELOG.md");
+  const changesetsDir = path9.join(contractualDir, CHANGESETS_DIR);
+  for (const changeset of changesets) {
+    const changesetPath = path9.join(changesetsDir, changeset.filename);
+    fs7.unlinkSync(changesetPath);
+    consumedChangesets.push(changeset.filename);
+    core.debug(`Deleted changeset: ${changeset.filename}`);
+  }
+  return { bumps: bumpResults, consumedChangesets, contractualDir };
+}
+__name(version, "version");
+async function runLint(config) {
+  const results = [];
+  for (const contract of config.contracts) {
+    if (contract.lint === false) {
+      core.debug(`Skipping lint for ${contract.name} (disabled)`);
+      continue;
+    }
+    try {
+      const linter = getLinter(contract.type, contract.lint);
+      if (!linter) {
+        throw new Error(`No linter available for ${contract.type}. Configure a custom lint command or set lint: false.`);
+      }
+      const result = await linter(contract.absolutePath);
+      results.push({
+        ...result,
+        contract: contract.name
+      });
+    } catch (error2) {
+      const message = error2 instanceof Error ? error2.message : "Linter failed";
+      results.push({
+        contract: contract.name,
+        specPath: contract.absolutePath,
+        errors: [{ path: "", message, severity: "error" }],
+        warnings: []
+      });
+    }
+  }
+  return results;
+}
+__name(runLint, "runLint");
+async function runDiff(config) {
+  for (const contract of config.contracts) {
+    if (contract.breaking !== false && !getDiffer(contract.type, contract.breaking)) {
+      throw new Error(`No differ available for ${contract.type}. Configure a custom breaking command or set breaking: false.`);
+    }
+  }
+  const { results } = await diffContracts(config, { includeEmpty: false });
+  return results;
+}
+__name(runDiff, "runDiff");
+var bundledRuntime = {
+  async inspect() {
+    const config = loadConfig();
+    const changesets = await readChangesets(path9.join(config.configDir, ".contractual/changesets"));
+    return { config, changesets };
+  },
+  async check(config) {
+    return { lintResults: await runLint(config), diffResults: await runDiff(config) };
+  },
+  async createChangeset(results) {
+    return createChangeset(results);
+  },
+  version,
+  async snapshotPaths(config) {
+    const contractualDir = findContractualDir(config.configDir);
+    if (!contractualDir) throw new Error("No .contractual directory found");
+    const manager = new VersionManager(contractualDir);
+    const paths2 = /* @__PURE__ */ Object.create(null);
+    for (const contract of config.contracts) {
+      const path15 = manager.getSnapshotPath(contract.name);
+      if (path15) paths2[contract.name] = path15;
+    }
+    return paths2;
+  }
+};
+
 // src/github/comments.ts
 var COMMENT_MARKER = "<!-- contractual-bot -->";
 async function postOrUpdateComment(octokit, context3, prNumber, body) {
@@ -124222,7 +124353,7 @@ ${body}`;
 __name(postOrUpdateComment, "postOrUpdateComment");
 
 // src/github/commits.ts
-var core = __toESM(require_core());
+var core2 = __toESM(require_core());
 var GIT_OPTIONS = {
   encoding: "utf-8",
   stdio: ["pipe", "pipe", "pipe"]
@@ -124240,18 +124371,18 @@ ${message}`);
 __name(git, "git");
 async function commitChangeset(changeset) {
   const filePath = `.contractual/changesets/${changeset.filename}`;
-  core.debug(`Committing changeset: ${filePath}`);
+  core2.debug(`Committing changeset: ${filePath}`);
   git('config user.name "contractual[bot]"');
   git('config user.email "contractual[bot]@users.noreply.github.com"');
   fs7.mkdirSync(path9.dirname(filePath), { recursive: true });
   fs7.writeFileSync(filePath, changeset.content, "utf-8");
-  core.debug(`Wrote changeset file: ${filePath}`);
+  core2.debug(`Wrote changeset file: ${filePath}`);
   git(`add "${filePath}"`);
   const commitMessage = `chore: add changeset ${changeset.filename}`;
   git(`commit -m "${commitMessage}"`);
-  core.debug("Committed changeset");
+  core2.debug("Committed changeset");
   await pushWithRetry(3);
-  core.info(`Committed and pushed changeset: ${changeset.filename}`);
+  core2.info(`Committed and pushed changeset: ${changeset.filename}`);
 }
 __name(commitChangeset, "commitChangeset");
 async function pushWithRetry(maxAttempts) {
@@ -124262,10 +124393,10 @@ async function pushWithRetry(maxAttempts) {
       return;
     } catch (error2) {
       lastError = error2 instanceof Error ? error2 : new Error("Unknown error");
-      core.warning(`Push attempt ${attempt}/${maxAttempts} failed: ${lastError.message}`);
+      core2.warning(`Push attempt ${attempt}/${maxAttempts} failed: ${lastError.message}`);
       if (attempt < maxAttempts) {
         const delay = Math.pow(2, attempt) * 1e3;
-        core.debug(`Waiting ${delay}ms before retry...`);
+        core2.debug(`Waiting ${delay}ms before retry...`);
         await new Promise((resolve10) => setTimeout(resolve10, delay));
       }
     }
@@ -124412,54 +124543,57 @@ ${explanation}
 __name(renderAISection, "renderAISection");
 
 // src/modes/pr-check.ts
-async function runPRCheck(inputs) {
+async function runPRCheck(inputs, runtime = bundledRuntime) {
   const octokit = github.getOctokit(inputs.githubToken);
   const context3 = github.context;
   const prNumber = context3.payload.pull_request?.number;
   if (!prNumber) {
     throw new Error("This action must run on pull_request events");
   }
-  core2.info("Loading contractual config...");
-  const config = loadConfig();
-  core2.info("Running lint...");
-  const lintResults = await runLint(config);
+  core3.info("Loading contractual config...");
+  const { config, changesets: pendingChangesets } = await runtime.inspect();
+  core3.info("Running lint and diff/breaking change detection...");
+  const { lintResults, diffResults } = await runtime.check(config);
   const hasLintErrors = lintResults.some((r) => r.errors.length > 0);
-  core2.info(`Lint complete: ${lintResults.length} contract(s) checked`);
-  core2.info("Running diff/breaking change detection...");
-  const diffResults = await runDiff(config);
+  core3.info(`Lint complete: ${lintResults.length} contract(s) checked`);
   const hasBreaking = diffResults.some((r) => r.summary.breaking > 0);
   const hasChanges = diffResults.some((r) => r.changes.length > 0);
-  core2.info(`Breaking detection complete: ${hasBreaking ? "breaking changes found" : "no breaking changes"}`);
-  core2.info("Checking for existing changeset...");
+  core3.info(`Breaking detection complete: ${hasBreaking ? "breaking changes found" : "no breaking changes"}`);
+  core3.info("Checking for existing changeset...");
   const prFiles = await getPRFiles(octokit, context3, prNumber);
   const changesetsDir = path9.join(config.configDir, ".contractual/changesets");
   const changedPaths = new Set(prFiles.filter((f2) => f2.status !== "removed").map((f2) => f2.filename));
-  const changesets = (await readChangesets(changesetsDir)).filter(
+  const changesets = pendingChangesets.filter(
     (cs) => changedPaths.has(path9.relative(process.cwd(), path9.join(changesetsDir, cs.filename)).replaceAll("\\", "/"))
   );
-  const bumps = aggregateBumps(changesets);
-  const unknownContracts = Object.keys(bumps).filter((name) => !config.contracts.some((c2) => c2.name === name));
-  if (unknownContracts.length) throw new Error(`Changesets reference unknown contracts: ${unknownContracts.join(", ")}`);
   const priorities = { none: 0, patch: 1, minor: 2, major: 3 };
-  const uncovered = diffResults.filter((result) => result.changes.length > 0 && priorities[bumps[result.contract] || "none"] < priorities[result.suggestedBump]);
+  const bumps = /* @__PURE__ */ new Map();
+  for (const changeset of changesets) {
+    for (const [name, bump] of Object.entries(changeset.bumps)) {
+      if (priorities[bump] > priorities[bumps.get(name) || "none"]) bumps.set(name, bump);
+    }
+  }
+  const unknownContracts = [...bumps.keys()].filter((name) => !config.contracts.some((c2) => c2.name === name));
+  if (unknownContracts.length) throw new Error(`Changesets reference unknown contracts: ${unknownContracts.join(", ")}`);
+  const uncovered = diffResults.filter((result) => result.changes.length > 0 && priorities[bumps.get(result.contract) || "none"] < priorities[result.suggestedBump]);
   const hasChangeset = hasChanges && uncovered.length === 0;
   let changesetCreated = false;
   const isFork = context3.payload.pull_request?.head.repo?.full_name !== context3.payload.repository?.full_name;
   if (hasChanges && !hasChangeset && inputs.autoChangeset && !isFork) {
-    core2.info("Auto-generating changeset...");
+    core3.info("Auto-generating changeset...");
     try {
-      const changesetFile = generateChangeset(uncovered);
+      const changesetFile = await generateChangeset(runtime, uncovered);
       if (changesetFile) {
         await commitChangeset(changesetFile);
         changesetCreated = true;
-        core2.info(`Changeset committed: ${changesetFile.filename}`);
+        core3.info(`Changeset committed: ${changesetFile.filename}`);
       }
     } catch (error2) {
       const message = error2 instanceof Error ? error2.message : "Unknown error";
-      core2.warning(`Failed to auto-generate changeset: ${message}`);
+      core3.warning(`Failed to auto-generate changeset: ${message}`);
     }
   }
-  core2.info("Posting PR comment...");
+  core3.info("Posting PR comment...");
   const commentBody = renderPRComment({
     lintResults,
     diffResults,
@@ -124470,73 +124604,33 @@ async function runPRCheck(inputs) {
   });
   try {
     await postOrUpdateComment(octokit, context3, prNumber, commentBody);
-    core2.info("PR comment posted");
+    core3.info("PR comment posted");
   } catch (error2) {
     const message = error2 instanceof Error ? error2.message : "Unknown error";
-    core2.warning(`Failed to post PR comment: ${message}`);
+    core3.warning(`Failed to post PR comment: ${message}`);
   }
-  core2.setOutput("has-breaking", hasBreaking.toString());
-  core2.setOutput("has-changes", hasChanges.toString());
-  core2.setOutput("changeset-created", changesetCreated.toString());
+  core3.setOutput("has-breaking", hasBreaking.toString());
+  core3.setOutput("has-changes", hasChanges.toString());
+  core3.setOutput("changeset-created", changesetCreated.toString());
   if (hasLintErrors) {
-    core2.setFailed("Lint errors found. Review the PR comment for details.");
+    core3.setFailed("Lint errors found. Review the PR comment for details.");
     return;
   }
   if (hasChanges && !hasChangeset && !changesetCreated && config.changeset?.requireOnPR !== false) {
-    core2.setFailed("A changeset covering every changed contract with a sufficient version bump is required.");
+    core3.setFailed("A changeset covering every changed contract with a sufficient version bump is required.");
     return;
   }
   if (hasBreaking && inputs.failOnBreaking) {
-    core2.setFailed("Breaking changes detected. Review the PR comment for details.");
+    core3.setFailed("Breaking changes detected. Review the PR comment for details.");
   }
 }
 __name(runPRCheck, "runPRCheck");
-async function runLint(config) {
-  const results = [];
-  for (const contract of config.contracts) {
-    if (contract.lint === false) {
-      core2.debug(`Skipping lint for ${contract.name} (disabled)`);
-      continue;
-    }
-    try {
-      const linter = getLinter(contract.type, contract.lint);
-      if (!linter) {
-        throw new Error(`No linter available for ${contract.type}. Configure a custom lint command or set lint: false.`);
-      }
-      const result = await linter(contract.absolutePath);
-      results.push({
-        ...result,
-        contract: contract.name
-      });
-    } catch (error2) {
-      const message = error2 instanceof Error ? error2.message : "Linter failed";
-      results.push({
-        contract: contract.name,
-        specPath: contract.absolutePath,
-        errors: [{ path: "", message, severity: "error" }],
-        warnings: []
-      });
-    }
-  }
-  return results;
-}
-__name(runLint, "runLint");
-async function runDiff(config) {
-  for (const contract of config.contracts) {
-    if (contract.breaking !== false && !getDiffer(contract.type, contract.breaking)) {
-      throw new Error(`No differ available for ${contract.type}. Configure a custom breaking command or set breaking: false.`);
-    }
-  }
-  const { results } = await diffContracts(config, { includeEmpty: false });
-  return results;
-}
-__name(runDiff, "runDiff");
-function generateChangeset(diffResults) {
+async function generateChangeset(runtime, diffResults) {
   const resultsWithChanges = diffResults.filter((r) => r.changes.length > 0);
   if (resultsWithChanges.length === 0) {
     return null;
   }
-  return createChangeset(resultsWithChanges);
+  return runtime.createChangeset(resultsWithChanges);
 }
 __name(generateChangeset, "generateChangeset");
 async function getPRFiles(octokit, context3, prNumber) {
@@ -124550,11 +124644,11 @@ async function getPRFiles(octokit, context3, prNumber) {
 __name(getPRFiles, "getPRFiles");
 
 // src/modes/release.ts
-var core5 = __toESM(require_core());
+var core6 = __toESM(require_core());
 var github2 = __toESM(require_github());
 
 // src/github/pull-requests.ts
-var core3 = __toESM(require_core());
+var core4 = __toESM(require_core());
 var GIT_OPTIONS2 = {
   encoding: "utf-8",
   stdio: ["pipe", "pipe", "pipe"]
@@ -124582,7 +124676,7 @@ __name(hasStagedChanges, "hasStagedChanges");
 async function createOrUpdateVersionPR(octokit, context3, options) {
   const { owner, repo } = context3.repo;
   const baseBranch = options.baseBranch || getDefaultBranch(context3);
-  core3.debug(`Base branch: ${baseBranch}, Version branch: ${options.branch}`);
+  core4.debug(`Base branch: ${baseBranch}, Version branch: ${options.branch}`);
   if (options.branch === baseBranch) throw new Error("The version PR branch must differ from the base branch.");
   if (hasStagedChanges()) throw new Error("The index must be clean before creating a version PR.");
   if (!options.files.length) throw new Error("No version files were supplied.");
@@ -124595,11 +124689,11 @@ async function createOrUpdateVersionPR(octokit, context3, options) {
   git2("add", "-A", "--", ...options.files);
   if (hasStagedChanges()) {
     git2("commit", "-m", "chore: version contracts");
-    core3.debug("Committed version changes");
+    core4.debug("Committed version changes");
     git2("push", `--force-with-lease=${remoteRef}:${previousSha}`, "origin", `HEAD:${remoteRef}`);
-    core3.debug("Pushed changes");
+    core4.debug("Pushed changes");
   } else {
-    core3.info("No changes to commit");
+    core4.info("No changes to commit");
   }
   return await findOrCreatePR(octokit, owner, repo, options, baseBranch);
 }
@@ -124629,7 +124723,7 @@ async function findOrCreatePR(octokit, owner, repo, options, baseBranch) {
       body: options.body,
       title: options.title
     });
-    core3.info(`Updated existing PR #${pr2.number}`);
+    core4.info(`Updated existing PR #${pr2.number}`);
     return pr2.html_url;
   }
   const { data: pr } = await octokit.rest.pulls.create({
@@ -124640,13 +124734,13 @@ async function findOrCreatePR(octokit, owner, repo, options, baseBranch) {
     base: baseBranch,
     body: options.body
   });
-  core3.info(`Created PR #${pr.number}`);
+  core4.info(`Created PR #${pr.number}`);
   return pr.html_url;
 }
 __name(findOrCreatePR, "findOrCreatePR");
 
 // src/github/releases.ts
-var core4 = __toESM(require_core());
+var core5 = __toESM(require_core());
 var __awaiter = function(thisArg, _arguments, P2, generator) {
   function adopt(value2) {
     return value2 instanceof P2 ? value2 : new P2(function(resolve10) {
@@ -125378,28 +125472,28 @@ function exec2(commandLine, args, options) {
   });
 }
 __name(exec2, "exec");
-function formatTag(contractName, version, prefix) {
+function formatTag(contractName, version2, prefix) {
   switch (prefix) {
     case "contract":
-      return `${contractName}@${version}`;
+      return `${contractName}@${version2}`;
     case "v":
-      return `v${version}`;
+      return `v${version2}`;
     case "none":
-      return version;
+      return version2;
   }
 }
 __name(formatTag, "formatTag");
-function isPrerelease(version) {
-  return version.includes("-");
+function isPrerelease(version2) {
+  return version2.includes("-");
 }
 __name(isPrerelease, "isPrerelease");
 async function createGitTag(tagName, message, sha) {
-  core4.info(`Creating git tag: ${tagName}`);
+  core5.info(`Creating git tag: ${tagName}`);
   await exec2("git", ["config", "user.name", "contractual[bot]"]);
   await exec2("git", ["config", "user.email", "contractual[bot]@users.noreply.github.com"]);
   await exec2("git", ["tag", "-a", tagName, sha, "-m", message]);
   await exec2("git", ["push", "origin", tagName]);
-  core4.info(`Tag ${tagName} created and pushed`);
+  core5.info(`Tag ${tagName} created and pushed`);
 }
 __name(createGitTag, "createGitTag");
 async function createRelease(octokit, context3, options) {
@@ -125413,7 +125507,7 @@ async function createRelease(octokit, context3, options) {
   } catch (error2) {
     if (error2.status !== 404) throw error2;
   }
-  core4.info(`Creating GitHub Release: ${options.releaseName}`);
+  core5.info(`Creating GitHub Release: ${options.releaseName}`);
   const { data: release } = await octokit.rest.repos.createRelease({
     owner: context3.repo.owner,
     repo: context3.repo.repo,
@@ -125422,7 +125516,7 @@ async function createRelease(octokit, context3, options) {
     body: options.body,
     prerelease: options.prerelease
   });
-  core4.info(`Release created: ${release.html_url}`);
+  core5.info(`Release created: ${release.html_url}`);
   return {
     url: release.html_url,
     id: release.id
@@ -125430,7 +125524,7 @@ async function createRelease(octokit, context3, options) {
 }
 __name(createRelease, "createRelease");
 async function uploadReleaseAsset(octokit, context3, releaseId, asset) {
-  core4.info(`Uploading asset: ${asset.name}`);
+  core5.info(`Uploading asset: ${asset.name}`);
   const existing = await octokit.paginate(octokit.rest.repos.listReleaseAssets, {
     owner: context3.repo.owner,
     repo: context3.repo.repo,
@@ -125446,7 +125540,7 @@ async function uploadReleaseAsset(octokit, context3, releaseId, asset) {
     name: asset.name,
     data: fileContent
   });
-  core4.info(`Asset uploaded: ${asset.name}`);
+  core5.info(`Asset uploaded: ${asset.name}`);
 }
 __name(uploadReleaseAsset, "uploadReleaseAsset");
 async function tagExists(octokit, context3, tagName) {
@@ -125555,14 +125649,14 @@ function renderReleaseNotes(input) {
   return md;
 }
 __name(renderReleaseNotes, "renderReleaseNotes");
-function extractChangelogSection(contractName, version, changelogPath = path9.join(process.cwd(), "CHANGELOG.md")) {
+function extractChangelogSection(contractName, version2, changelogPath = path9.join(process.cwd(), "CHANGELOG.md")) {
   if (!fs7.existsSync(changelogPath)) {
     return "";
   }
   try {
     const content = fs7.readFileSync(changelogPath, "utf-8");
     const headerRegex = new RegExp(
-      `^## \\[${escapeRegex2(contractName)}\\] v${escapeRegex2(version)} - .*$`,
+      `^## \\[${escapeRegex2(contractName)}\\] v${escapeRegex2(version2)} - .*$`,
       "gm"
     );
     const match3 = headerRegex.exec(content);
@@ -125586,97 +125680,44 @@ function escapeRegex2(str) {
 __name(escapeRegex2, "escapeRegex");
 
 // src/modes/release.ts
-async function runRelease(inputs) {
+async function runRelease(inputs, runtime = bundledRuntime) {
   const octokit = github2.getOctokit(inputs.githubToken);
   const context3 = github2.context;
   const baseBranch = inputs.baseBranch || context3.payload.repository?.default_branch || "next";
   if (!["push", "workflow_dispatch"].includes(context3.eventName) || context3.ref !== `refs/heads/${baseBranch}`) {
     throw new Error(`Release mode must run on a push or manual run on ${baseBranch}.`);
   }
-  core5.info("Loading contractual config...");
-  const config = loadConfig();
+  core6.info("Loading contractual config...");
+  const inspection = await runtime.inspect();
+  const { config, changesets } = inspection;
   if (config.versioning?.mode === "fixed") throw new Error("Fixed versioning is not implemented. Use independent versioning.");
   if (inputs.tagPrefix !== "contract" && config.contracts.length > 1) {
     throw new Error("Multiple contracts require tag-prefix: contract to avoid tag collisions.");
   }
-  core5.info("Reading changesets...");
-  const changesets = await readChangesets(path9.join(config.configDir, ".contractual/changesets"));
   if (changesets.length > 0) {
-    core5.info(`Found ${changesets.length} changeset(s). Running version workflow...`);
-    await handleVersioning(octokit, context3, config, changesets, inputs);
+    core6.info(`Found ${changesets.length} changeset(s). Running version workflow...`);
+    await handleVersioning(octokit, context3, inspection, inputs, runtime);
   } else {
-    core5.info("No changesets found. Checking if this is a version merge...");
+    core6.info("No changesets found. Checking if this is a version merge...");
     const versionMergeInfo = await checkIfVersionMerge(octokit, context3, config);
     if (versionMergeInfo) {
-      core5.info("Version merge detected. Running post-release...");
-      await handlePostRelease(octokit, context3, config, versionMergeInfo, inputs);
+      core6.info("Version merge detected. Running post-release...");
+      await handlePostRelease(octokit, context3, config, versionMergeInfo, inputs, runtime);
     } else {
-      core5.info("Not a version merge. Nothing to do.");
+      core6.info("Not a version merge. Nothing to do.");
     }
   }
 }
 __name(runRelease, "runRelease");
-async function handleVersioning(octokit, context3, config, changesets, inputs) {
-  const contractualDir = findContractualDir(config.configDir);
-  if (!contractualDir) {
-    throw new Error("No .contractual directory found");
-  }
-  const aggregatedBumps = aggregateBumps(changesets);
-  const unknown = Object.keys(aggregatedBumps).filter((name) => !config.contracts.some((c2) => c2.name === name));
-  if (unknown.length) throw new Error(`Unknown contracts in changesets: ${unknown.join(", ")}. No changesets were consumed.`);
-  const versionManager = new VersionManager(contractualDir);
-  const bumpResults = [];
-  const consumedChangesets = [];
-  for (const [contractName, bumpType] of Object.entries(aggregatedBumps)) {
-    const contract = config.contracts.find((c2) => c2.name === contractName);
-    if (!contract) {
-      core5.warning(`Contract "${contractName}" not found in config, skipping.`);
-      continue;
-    }
-    let oldVersion;
-    let newVersion;
-    const shouldSyncVersion = inputs.syncVersion && contract.syncVersion !== false;
-    if (inputs.preReleaseTag) {
-      oldVersion = versionManager.getVersion(contractName) ?? "0.0.0";
-      newVersion = incrementVersionWithPreRelease(oldVersion, bumpType, inputs.preReleaseTag);
-      if (shouldSyncVersion) {
-        updateSpecVersion(contract.absolutePath, newVersion, contract.type);
-      }
-      versionManager.setVersion(contractName, newVersion, contract.absolutePath);
-    } else {
-      oldVersion = versionManager.getVersion(contractName) ?? "0.0.0";
-      newVersion = incrementVersion(oldVersion, bumpType);
-      if (shouldSyncVersion) {
-        updateSpecVersion(contract.absolutePath, newVersion, contract.type);
-      }
-      versionManager.bump(contractName, bumpType, contract.absolutePath);
-    }
-    const changes = extractContractChanges(changesets, contractName);
-    bumpResults.push({
-      contract: contractName,
-      oldVersion,
-      newVersion,
-      bumpType,
-      changes
-    });
-    const tagSuffix = inputs.preReleaseTag ? ` [${inputs.preReleaseTag}]` : "";
-    core5.info(`Bumped ${contractName}: ${oldVersion} \u2192 ${newVersion} (${bumpType})${tagSuffix}`);
-  }
+async function handleVersioning(octokit, context3, inspection, inputs, runtime) {
+  const { config } = inspection;
+  const { bumps: bumpResults, consumedChangesets, contractualDir } = await runtime.version(inspection, inputs);
   const changelogPath = path9.join(config.configDir, "CHANGELOG.md");
-  appendChangelog(changelogPath, bumpResults);
-  core5.info("Updated CHANGELOG.md");
-  const changesetsDir = path9.join(contractualDir, CHANGESETS_DIR);
-  for (const changeset of changesets) {
-    const changesetPath = path9.join(changesetsDir, changeset.filename);
-    fs7.unlinkSync(changesetPath);
-    consumedChangesets.push(changeset.filename);
-    core5.debug(`Deleted changeset: ${changeset.filename}`);
-  }
   const bumpedVersions = {};
   for (const bump of bumpResults) {
     bumpedVersions[bump.contract] = bump.newVersion;
   }
-  core5.setOutput("bumped-versions", JSON.stringify(bumpedVersions));
+  core6.setOutput("bumped-versions", JSON.stringify(bumpedVersions));
   const prBody = renderVersionPRBody({
     bumps: bumpResults,
     consumedChangesets
@@ -125689,20 +125730,16 @@ async function handleVersioning(octokit, context3, config, changesets, inputs) {
       baseBranch: inputs.baseBranch,
       files: [contractualDir, changelogPath, ...config.contracts.map((c2) => c2.absolutePath)].filter((path15) => fs7.existsSync(path15)).map((path15) => path9.relative(process.cwd(), path15))
     });
-    core5.setOutput("version-pr-url", prUrl);
-    core5.info(`Version Contracts PR: ${prUrl}`);
+    core6.setOutput("version-pr-url", prUrl);
+    core6.info(`Version Contracts PR: ${prUrl}`);
   } catch (error2) {
     const message = error2 instanceof Error ? error2.message : "Unknown error";
     throw new Error(`Failed to create Version PR: ${message}`);
   }
 }
 __name(handleVersioning, "handleVersioning");
-async function handlePostRelease(octokit, context3, config, mergeInfo, inputs) {
-  const contractualDir = findContractualDir(config.configDir);
-  if (!contractualDir) {
-    throw new Error("No .contractual directory found");
-  }
-  const versionManager = new VersionManager(contractualDir);
+async function handlePostRelease(octokit, context3, config, mergeInfo, inputs, runtime) {
+  const snapshots = await runtime.snapshotPaths(config);
   const createdTags = [];
   const releaseUrls = [];
   const failures = [];
@@ -125718,7 +125755,7 @@ async function handlePostRelease(octokit, context3, config, mergeInfo, inputs) {
       }
     } catch (error2) {
       const message = error2 instanceof Error ? error2.message : "Unknown error";
-      core5.warning(`Failed to create tag ${tagName}: ${message}`);
+      core6.warning(`Failed to create tag ${tagName}: ${message}`);
       failures.push(`${tagName}: ${message}`);
       continue;
     }
@@ -125740,7 +125777,7 @@ async function handlePostRelease(octokit, context3, config, mergeInfo, inputs) {
         });
         releaseUrls.push(release.url);
         if (inputs.attachSpecs && contract) {
-          const snapshotPath = versionManager.getSnapshotPath(contractName);
+          const snapshotPath = Object.hasOwn(snapshots, contractName) ? snapshots[contractName] : void 0;
           if (!snapshotPath || !fs7.existsSync(snapshotPath)) {
             throw new Error(`Missing release snapshot for ${contractName}`);
           }
@@ -125752,25 +125789,25 @@ async function handlePostRelease(octokit, context3, config, mergeInfo, inputs) {
                 name: assetName,
                 path: snapshotPath
               });
-              core5.info(`Attached spec: ${assetName}`);
+              core6.info(`Attached spec: ${assetName}`);
             } catch (error2) {
               const message = error2 instanceof Error ? error2.message : "Unknown error";
-              core5.warning(`Failed to attach spec ${assetName}: ${message}`);
+              core6.warning(`Failed to attach spec ${assetName}: ${message}`);
               failures.push(`${assetName}: ${message}`);
             }
           }
         }
       } catch (error2) {
         const message = error2 instanceof Error ? error2.message : "Unknown error";
-        core5.warning(`Failed to create release for ${tagName}: ${message}`);
+        core6.warning(`Failed to create release for ${tagName}: ${message}`);
         failures.push(`${tagName}: ${message}`);
       }
     }
   }
-  core5.setOutput("created-tags", JSON.stringify(createdTags));
-  core5.setOutput("release-urls", JSON.stringify(releaseUrls));
+  core6.setOutput("created-tags", JSON.stringify(createdTags));
+  core6.setOutput("release-urls", JSON.stringify(releaseUrls));
   if (failures.length) throw new Error(`Release incomplete; rerun to resume: ${failures.join("; ")}`);
-  core5.info(`Created ${createdTags.length} tag(s) and ${releaseUrls.length} release(s)`);
+  core6.info(`Created ${createdTags.length} tag(s) and ${releaseUrls.length} release(s)`);
 }
 __name(handlePostRelease, "handlePostRelease");
 function detectBumpType(oldVersion, newVersion) {
@@ -125811,7 +125848,7 @@ async function checkIfVersionMerge(octokit, context3, config) {
         }
       } catch (error2) {
         if (error2.status !== 404) throw error2;
-        core5.debug("Could not read parent versions.json - assuming first release");
+        core6.debug("Could not read parent versions.json - assuming first release");
       }
     }
     let currentVersions = {};
@@ -125829,11 +125866,11 @@ async function checkIfVersionMerge(octokit, context3, config) {
           oldVersion: previousVersion,
           newVersion: currentVersion
         });
-        core5.info(`Detected bump: ${contractName} ${previousVersion} \u2192 ${currentVersion}`);
+        core6.info(`Detected bump: ${contractName} ${previousVersion} \u2192 ${currentVersion}`);
       }
     }
     if (bumps.length === 0) {
-      core5.debug("versions.json modified but no version changes detected");
+      core6.debug("versions.json modified but no version changes detected");
       return null;
     }
     return { bumps };
@@ -125844,62 +125881,237 @@ async function checkIfVersionMerge(octokit, context3, config) {
   }
 }
 __name(checkIfVersionMerge, "checkIfVersionMerge");
+var repository = "contractual-dev/contractual";
+var signerWorkflow = `${repository}/.github/workflows/native-candidate.yml`;
+var exactVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-beta\.(0|[1-9]\d*))?$/;
+function selectNativeAsset(version2, platform2 = process.platform, arch = process.arch) {
+  if (!exactVersion.test(version2)) {
+    throw new Error("native-cli-version must be an exact release version (e.g. 1.2.3 or 1.2.3-beta.1)");
+  }
+  if (platform2 !== "linux" && platform2 !== "darwin" && platform2 !== "win32") {
+    throw new Error(`Unsupported native CLI platform: ${platform2}`);
+  }
+  if (arch !== "x64" && arch !== "arm64") {
+    throw new Error(`Unsupported native CLI architecture: ${arch}`);
+  }
+  const os3 = platform2 === "win32" ? "windows" : platform2;
+  const goarch = arch === "x64" ? "amd64" : arch;
+  return {
+    archive: `contractual_${version2}_${os3}_${goarch}.${os3 === "windows" ? "zip" : "tar.gz"}`,
+    executable: os3 === "windows" ? "contractual.exe" : "contractual"
+  };
+}
+__name(selectNativeAsset, "selectNativeAsset");
+function verifyChecksum(archivePath, assetName, checksums) {
+  const entries = checksums.split(/\r?\n/).map((line) => /^([a-fA-F0-9]{64})[ \t]+\*?([^\r\n]+)$/.exec(line));
+  const matching = entries.filter((entry) => entry?.[2] === assetName);
+  if (matching.length !== 1) throw new Error(`Expected one SHA-256 checksum for ${assetName}`);
+  const actual = crypto.createHash("sha256").update(fs7.readFileSync(archivePath)).digest("hex");
+  if (actual !== matching[0][1].toLowerCase()) throw new Error(`SHA-256 mismatch for ${assetName}`);
+}
+__name(verifyChecksum, "verifyChecksum");
+function gh(args, token) {
+  return child.execFileSync("gh", args, {
+    encoding: "utf8",
+    env: { ...process.env, GH_TOKEN: token, GH_HOST: "github.com" },
+    stdio: ["ignore", "pipe", "pipe"]
+  }).trim();
+}
+__name(gh, "gh");
+function sourceDigest(tag, token) {
+  const ref = JSON.parse(gh(["api", "--hostname", "github.com", `repos/${repository}/git/ref/tags/${tag}`], token));
+  let object = ref.object;
+  if (object?.type !== "tag" || !/^[a-f0-9]{40}$/.test(object.sha)) {
+    throw new Error(`Expected an annotated release tag: ${tag}`);
+  }
+  const annotated = JSON.parse(gh(["api", "--hostname", "github.com", `repos/${repository}/git/tags/${object.sha}`], token));
+  object = annotated.object;
+  if (!annotated.verification?.verified || object?.type !== "commit" || !/^[a-f0-9]{40}$/.test(object.sha)) {
+    throw new Error(`Release tag ${tag} must be signed and point to a commit`);
+  }
+  return object.sha;
+}
+__name(sourceDigest, "sourceDigest");
+async function download(tag, asset) {
+  const url5 = `https://github.com/${repository}/releases/download/${tag}/${asset}`;
+  const response = await fetch(url5);
+  if (!response.ok) throw new Error(`Download failed for ${asset} at ${tag}: HTTP ${response.status}`);
+  return Buffer.from(await response.arrayBuffer());
+}
+__name(download, "download");
+function extractNativeCli(archivePath, executable, destination, version2) {
+  if (executable !== "contractual" && executable !== "contractual.exe") throw new Error("Invalid native executable name");
+  const tar = process.platform === "win32" ? "tar.exe" : "tar";
+  const members = child.execFileSync(tar, ["-tf", archivePath], { encoding: "utf8" }).split(/\r?\n/);
+  if (members.filter((member) => member === executable).length !== 1) {
+    throw new Error(`Archive must contain one root ${executable} executable`);
+  }
+  fs7.mkdirSync(destination, { recursive: true });
+  child.execFileSync(tar, ["-xf", archivePath, "-C", destination, executable], { stdio: "pipe" });
+  const path15 = path9.join(destination, executable);
+  if (!fs7.lstatSync(path15).isFile()) throw new Error("Native CLI archive executable must be a regular file");
+  if (process.platform !== "win32") fs7.chmodSync(path15, 493);
+  const installedVersion = child.execFileSync(path15, ["--version"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  if (installedVersion !== version2) throw new Error(`Native CLI version mismatch: expected ${version2}, got ${installedVersion}`);
+  return path15;
+}
+__name(extractNativeCli, "extractNativeCli");
+async function installNativeCli(version2, token) {
+  const asset = selectNativeAsset(version2);
+  const tag = `v${version2}`;
+  const digest = sourceDigest(tag, token);
+  const directory = fs7.mkdtempSync(path9.join(process.env.RUNNER_TEMP || os2.tmpdir(), "contractual-native-"));
+  try {
+    const archivePath = path9.join(directory, asset.archive);
+    const [archive, manifest] = await Promise.all([download(tag, asset.archive), download(tag, "checksums.txt")]);
+    fs7.writeFileSync(archivePath, archive, { flag: "wx" });
+    verifyChecksum(archivePath, asset.archive, manifest.toString("utf8"));
+    gh([
+      "attestation",
+      "verify",
+      archivePath,
+      "--repo",
+      repository,
+      "--hostname",
+      "github.com",
+      "--signer-workflow",
+      signerWorkflow,
+      "--source-ref",
+      `refs/tags/${tag}`,
+      "--source-digest",
+      digest,
+      "--deny-self-hosted-runners"
+    ], token);
+    return extractNativeCli(archivePath, asset.executable, path9.join(directory, "bin"), version2);
+  } catch (error2) {
+    fs7.rmSync(directory, { recursive: true, force: true });
+    throw error2;
+  }
+}
+__name(installNativeCli, "installNativeCli");
+
+// src/runtime/native.ts
+var core7 = __toESM(require_core());
+var NativeRuntime = class {
+  constructor(executable, cwd = process.cwd()) {
+    this.executable = executable;
+    this.cwd = cwd;
+  }
+  executable;
+  cwd;
+  static {
+    __name(this, "NativeRuntime");
+  }
+  inspection;
+  invoke(operation, input) {
+    const result = child.spawnSync(this.executable, ["action", operation], {
+      cwd: this.cwd,
+      encoding: "utf8",
+      input: input === void 0 ? void 0 : JSON.stringify(input),
+      maxBuffer: 64 * 1024 * 1024,
+      windowsHide: true,
+      shell: false
+    });
+    if (result.error) throw new Error(`Native CLI ${operation} failed: ${result.error.message}`);
+    if (result.status !== 0) {
+      throw new Error(`Native CLI ${operation} failed (${result.signal || result.status}): ${result.stderr.trim()}`);
+    }
+    if (result.stderr.trim()) core7.warning(result.stderr.trim());
+    try {
+      return JSON.parse(result.stdout);
+    } catch {
+      throw new Error(`Native CLI ${operation} returned invalid JSON`);
+    }
+  }
+  async inspect() {
+    this.inspection = this.invoke("inspect");
+    return this.inspection;
+  }
+  async check() {
+    return this.invoke("check");
+  }
+  async createChangeset(results) {
+    const changeset = this.invoke("changeset", { results });
+    if (!/^[a-z0-9-]+\.md$/.test(changeset.filename) || typeof changeset.content !== "string") {
+      throw new Error("Native CLI returned an invalid changeset");
+    }
+    return changeset;
+  }
+  async version(_inspection, inputs) {
+    const result = this.invoke("version", {
+      preReleaseTag: inputs.preReleaseTag,
+      syncVersion: inputs.syncVersion
+    });
+    for (const bump of result.bumps) {
+      core7.info(`Bumped ${bump.contract}: ${bump.oldVersion} \u2192 ${bump.newVersion} (${bump.bumpType})`);
+    }
+    return result;
+  }
+  async snapshotPaths() {
+    if (!this.inspection) await this.inspect();
+    if (!this.inspection?.contractualDir) throw new Error("No .contractual directory found");
+    if (this.inspection.snapshotError) throw new Error(this.inspection.snapshotError);
+    return this.inspection.snapshots;
+  }
+};
 
 // src/main.ts
 function getInputs() {
-  const mode = core6.getInput("mode", { required: true });
+  const mode = core8.getInput("mode", { required: true });
   if (mode !== "pr-check" && mode !== "release") {
     throw new Error(`Invalid mode: "${mode}". Must be 'pr-check' or 'release'.`);
   }
-  const githubToken = core6.getInput("github-token");
+  const githubToken = core8.getInput("github-token");
   if (!githubToken) {
     throw new Error("github-token is required");
   }
-  const tagPrefixInput = core6.getInput("tag-prefix") || "contract";
+  const tagPrefixInput = core8.getInput("tag-prefix") || "contract";
   if (!["contract", "v", "none"].includes(tagPrefixInput)) {
     throw new Error(`Invalid tag-prefix: "${tagPrefixInput}". Must be 'contract', 'v', or 'none'.`);
   }
   return {
     mode,
     githubToken,
-    anthropicApiKey: core6.getInput("anthropic-api-key") || void 0,
-    failOnBreaking: core6.getInput("fail-on-breaking") === "true",
-    autoChangeset: core6.getInput("auto-changeset") === "true",
-    versionPrTitle: core6.getInput("version-pr-title") || "chore: version contracts",
-    versionPrBranch: core6.getInput("version-pr-branch") || "contractual/version-contracts",
-    baseBranch: core6.getInput("base-branch") || void 0,
-    preReleaseTag: core6.getInput("pre-release-tag") || void 0,
-    createReleases: core6.getInput("create-releases") !== "false",
+    nativeCliVersion: core8.getInput("native-cli-version") || void 0,
+    anthropicApiKey: core8.getInput("anthropic-api-key") || void 0,
+    failOnBreaking: core8.getInput("fail-on-breaking") === "true",
+    autoChangeset: core8.getInput("auto-changeset") === "true",
+    versionPrTitle: core8.getInput("version-pr-title") || "chore: version contracts",
+    versionPrBranch: core8.getInput("version-pr-branch") || "contractual/version-contracts",
+    baseBranch: core8.getInput("base-branch") || void 0,
+    preReleaseTag: core8.getInput("pre-release-tag") || void 0,
+    createReleases: core8.getInput("create-releases") !== "false",
     tagPrefix: tagPrefixInput,
-    attachSpecs: core6.getInput("attach-specs") !== "false",
-    syncVersion: core6.getInput("sync-version") !== "false"
+    attachSpecs: core8.getInput("attach-specs") !== "false",
+    syncVersion: core8.getInput("sync-version") !== "false"
   };
 }
 __name(getInputs, "getInputs");
 async function run() {
   try {
     const inputs = getInputs();
-    core6.debug(`Running in ${inputs.mode} mode`);
+    core8.debug(`Running in ${inputs.mode} mode`);
+    const runtime = inputs.nativeCliVersion ? new NativeRuntime(await installNativeCli(inputs.nativeCliVersion, inputs.githubToken)) : bundledRuntime;
     switch (inputs.mode) {
       case "pr-check":
-        await runPRCheck(inputs);
+        await runPRCheck(inputs, runtime);
         break;
       case "release":
-        await runRelease(inputs);
+        await runRelease(inputs, runtime);
         break;
     }
   } catch (error2) {
     if (error2 instanceof Error) {
-      core6.error(error2.stack || error2.message);
-      core6.setFailed(error2.message);
+      core8.error(error2.stack || error2.message);
+      core8.setFailed(error2.message);
     } else {
-      core6.setFailed("An unexpected error occurred");
+      core8.setFailed("An unexpected error occurred");
     }
   }
 }
 __name(run, "run");
 run().catch((error2) => {
-  core6.setFailed(`Unhandled error: ${error2 instanceof Error ? error2.message : error2}`);
+  core8.setFailed(`Unhandled error: ${error2 instanceof Error ? error2.message : error2}`);
   process.exit(1);
 });
 /*! Bundled license information:

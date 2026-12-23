@@ -101,6 +101,7 @@ export type TagPrefix = 'contract' | 'v' | 'none';
 export interface ActionInputs {
   mode: 'pr-check' | 'release';
   githubToken: string;
+  nativeCliVersion?: string;
   anthropicApiKey?: string;
   failOnBreaking: boolean;
   autoChangeset: boolean;

@@ -13,6 +13,22 @@ Requires Node 22+ for development and a GitHub runner supporting the Action's No
     github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
+## Native CLI (opt-in)
+
+The Action supports an exact native CLI release version using `native-cli-version`.
+Omit this input to use the bundled engine. Native release assets must be published
+before selecting their version. The Action chooses the Linux, macOS or Windows
+archive for the runner's amd64 or arm64 architecture, checks its SHA-256 against
+the release manifest, and verifies GitHub artifact provenance for the signed tag
+and release workflow before extracting and executing the CLI. Native mode requires
+`gh` with artifact attestation support and `tar`, both available on GitHub-hosted runners.
+
+To exercise an unpublished candidate locally, build its native executable and run
+`CONTRACTUAL_TEST_NATIVE_CLI=/absolute/path/to/contractual pnpm test`. The candidate
+suite packages the executable, checks its archive and runs the Action protocol
+against a temporary project. Published-release provenance is verified by the installer,
+and requires a signed, attested GitHub release.
+
 ## Modes
 
 ### `pr-check`
@@ -84,6 +100,7 @@ jobs:
 |-------|----------|---------|-------------|
 | `mode` | Yes | — | `pr-check` or `release` |
 | `github-token` | No | `${{ github.token }}` | Token for PR comments and commits |
+| `native-cli-version` | No | Bundled engine | Exact native release version |
 | `fail-on-breaking` | No | `true` | Fail if breaking changes detected |
 | `auto-changeset` | No | `true` | Auto-generate changeset if missing |
 | `version-pr-title` | No | `chore: version contracts` | Title of the Version PR |
