@@ -7,7 +7,7 @@ Schema contract lifecycle management for GitHub — lint, detect breaking change
 Requires Node 22+ for development and a GitHub runner supporting the Action's Node 24 runtime. Licensed under MIT. The example uses an existing development tag; stable release tags require a separate approval. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```yaml
-- uses: codotech/contractual-action@v0.1.0-dev.14
+- uses: contractual-dev/action@v0.1.0-dev.14
   with:
     mode: pr-check
     github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -57,7 +57,7 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.head_ref }}
 
-      - uses: codotech/contractual-action@v0.1.0-dev.14
+      - uses: contractual-dev/action@v0.1.0-dev.14
         with:
           mode: pr-check
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -88,7 +88,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: codotech/contractual-action@v0.1.0-dev.14
+      - uses: contractual-dev/action@v0.1.0-dev.14
         with:
           mode: release
           github-token: ${{ secrets.GITHUB_TOKEN }}
