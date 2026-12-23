@@ -31,13 +31,39 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - name: Verify committed bundle
-        run: git diff --exit-code -- dist
+        run: git diff --exit-code -- dist setup/dist
+  setup-smoke:
+    name: Setup native CLI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./setup
+        id: setup
+        with:
+          version: '0.2.0-beta.0'
+      - name: Run the CLI from PATH in a fresh project
+        shell: bash
+        env:
+          INSTALLED_VERSION: ${{ steps.setup.outputs.version }}
+          INSTALLED_PATH: ${{ steps.setup.outputs.path }}
+        run: |
+          test "$INSTALLED_VERSION" = 0.2.0-beta.0
+          test "$(command -v contractual)" = "$INSTALLED_PATH"
+          test "$(contractual --version)" = "$INSTALLED_VERSION"
+          project=$(mktemp -d)
+          cd "$project"
+          mkdir schemas
+          printf '%s\n' '{"title":"Order","description":"Order schema","type":"object","properties":{"id":{"type":"string"}},"required":["id"]}' > schemas/order.schema.json
+          contractual init --yes --initial-version 1.0.0
+          contractual lint --format json
+          contractual diff | grep -F 'no changes'
   ci:
     name: CI
     if: always()
-    needs: [verify]
+    needs: [verify, setup-smoke]
     runs-on: ubuntu-latest
     steps:
       - env:
           RESULT: ${{ needs.verify.result }}
-        run: test "$RESULT" = success
+          SETUP_RESULT: ${{ needs.setup-smoke.result }}
+        run: test "$RESULT" = success && test "$SETUP_RESULT" = success

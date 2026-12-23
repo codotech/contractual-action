@@ -59,7 +59,7 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - name: Verify the reviewed bundle
-        run: git diff --exit-code -- dist
+        run: git diff --exit-code -- dist setup/dist
       - name: Require published Contractual beta dependencies
         run: |
           for package_name in @contractual/cli @contractual/governance; do

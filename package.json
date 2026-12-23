@@ -12,7 +12,7 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "prebuild": "rimraf dist",
+    "prebuild": "rimraf dist setup/dist",
     "build": "tsup",
     "test": "vitest run",
     "test:watch": "vitest",
