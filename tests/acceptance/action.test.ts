@@ -227,23 +227,41 @@ describe('W1 • current PR feedback', () => {
     noBranchWrite();
   });
 
-  it('requests a commit for absent structural intent when omitted, then requires checks on the actual commit', async () => {
+  it('requests one commit at the checked head when auto-changeset is omitted and requires fresh checks', async () => {
     // GitHub supplies the metadata default when a caller omits the input.
     const inherited = metadata.match(/^  auto-changeset:\n(?:    .*\n)*?    default: ['"]?(true|false)/m)?.[1];
     expect(inherited).toBe('true');
+    // The checkout starts at the checked feature head. Only a requested
+    // commit followed by a push advances the live PR. The webhook stays fixed.
+    const commit = vi.fn();
+    const push = vi.fn();
     io.execSync.mockImplementation((command) => {
+      if (command === 'git rev-parse HEAD') return head;
+      if (/^git\s+commit\b/.test(command)) commit(command);
       if (/^git\s+push\b/.test(command)) {
-        pulls.get.mockResolvedValue({ data: { head: { ...pr.head, sha: amended } } });
+        push(command);
+        if (commit.mock.calls.length === 1) {
+          pulls.get.mockResolvedValue({ data: { head: { ...pr.head, sha: amended } } });
+        }
       }
       return '';
     });
     await check({ autoChangeset: inherited === 'true' });
     expect(runtime.createChangeset).toHaveBeenCalledExactlyOnceWith([compatible]);
     expect(io.writeFileSync).toHaveBeenCalledWith('.contractual/changesets/new.md', 'Add GET /refunds', 'utf-8');
+    expect(io.execSync).toHaveBeenCalledWith('git add ".contractual/changesets/new.md"', expect.anything());
+    expect(commit).toHaveBeenCalledOnce();
+    expect(io.writeFileSync).toHaveBeenCalledBefore(commit);
+    expect(commit).toHaveBeenCalledBefore(push);
     expect(pushes()).toHaveLength(1);
     expect(output('changeset-created')).toBe('true');
-    expect(output('source-sha')).toBe(head);
-    expect(issues.createComment.mock.calls[0][0].body).toMatch(/fresh check|re-?run|await.*check/i);
+    expect.soft(pulls.get).toHaveBeenCalledWith(expect.objectContaining({ ...context.repo, pull_number: 482 }));
+    expect.soft(pulls.get).toHaveBeenCalledBefore(commit);
+    // A live read alone cannot prove that the remote write targets the checked SHA.
+    expect.soft(push.mock.calls[0][0]).toContain(head);
+    expect.soft(output('source-sha')).toBe(head);
+    const feedback = [issues.createComment.mock.calls[0]?.[0].body, ...core.summary.addRaw.mock.calls.flat()];
+    expect.soft(feedback.join('\n')).toMatch(/fresh check|re-?run|await.*check/i);
   });
 
   it('checks the live head again before writing a prepared changeset', async () => {
@@ -282,7 +300,7 @@ describe('W1 • current PR feedback', () => {
     expect(report().errors).toContainEqual(expect.objectContaining({ message, remedy }));
   });
 
-  it('[control] requires a developer patch for packaging-only changes even with automatic commits enabled', async () => {
+  it('requires a developer patch for packaging-only changes even with automatic commits enabled', async () => {
     const packaging = {
       ...result([], []), packaging: [{ contract, file: 'payments-api/package.json', minimum: 'patch' }],
     };
@@ -370,10 +388,11 @@ describe('W3 • independent comparison results', () => {
   it.each([
     { bump: 'major' as const, fails: false },
     { bump: 'minor' as const, fails: true },
-  ])('[control] disabling fail-on-breaking preserves cumulative coverage with $bump intent', async ({ bump, fails }) => {
+  ])('disabling fail-on-breaking preserves cumulative coverage with $bump intent', async ({ bump, fails }) => {
     changedIntent(bump);
     runtime.check.mockResolvedValue(result([breaking], [breaking]));
     await check({ failOnBreaking: false });
+    expect.soft(output('has-pr-breaking')).toBe('true');
     expect(output('has-breaking')).toBe('true');
     expect(core.setFailed).toHaveBeenCalledTimes(fails ? 1 : 0);
     if (fails) expect(core.setFailed).toHaveBeenCalledWith(expect.stringMatching(/sufficient|major/i));
@@ -397,16 +416,23 @@ describe('W3 • independent comparison results', () => {
     expect(report().errors).toContainEqual(expect.objectContaining({ scope, file: chain[1], line: 18, chain }));
   });
 
-  it.each([true, false])('[control] obtains missing history only when authorized (allowed=$0)', async allowed => {
+  it.each([true, false])('obtains missing history only when authorized (allowed=$0)', async allowed => {
     const incomplete = {
       ...result([], []), history: { missing: [lastApproval], canFetch: allowed },
     };
-    runtime.check.mockResolvedValueOnce(incomplete).mockResolvedValue(result([compatible], [combined]));
+    runtime.check.mockResolvedValue(incomplete);
+    if (allowed) {
+      runtime.fetchHistory.mockImplementation(async () => {
+        runtime.check.mockResolvedValue(result([compatible], [combined]));
+      });
+    }
     changedIntent('major');
     await check();
     if (allowed) {
-      expect(runtime.fetchHistory).toHaveBeenCalledWith([lastApproval]);
+      expect(runtime.fetchHistory).toHaveBeenCalledExactlyOnceWith([lastApproval]);
       expect(runtime.check).toHaveBeenCalledTimes(2);
+      expect(runtime.check.mock.invocationCallOrder[0]).toBeLessThan(runtime.fetchHistory.mock.invocationCallOrder[0]);
+      expect(runtime.fetchHistory.mock.invocationCallOrder[0]).toBeLessThan(runtime.check.mock.invocationCallOrder[1]);
       expect(output('has-breaking')).toBe('true');
       expect(core.setFailed).not.toHaveBeenCalled();
     } else {
