@@ -20,8 +20,13 @@ The Action has moved to `contractual-dev/action`. Update older workflow referenc
 
 ## Native CLI
 
-Set `native-cli-version` to an exact published CLI version, without the leading
-`v`. The Action downloads the prebuilt standalone executable for Linux, macOS, or
+To install `contractual` on the runner and run your own commands, use
+[the setup Action](setup/README.md). Its `version` input selects the CLI for
+subsequent workflow steps.
+
+For the governance Action (`contractual-dev/action@v0`), set `native-cli-version`
+to an exact published CLI version without the leading `v`.
+The Action downloads the prebuilt standalone executable for Linux, macOS, or
 Windows (amd64 or arm64), verifies its SHA-256 checksum, signed release tag, and
 GitHub artifact provenance, then extracts and runs it. No CLI installation step
 or package manager is needed in the workflow.
