@@ -7,8 +7,9 @@ branding:
 
 inputs:
   version:
-    description: 'Exact published Contractual CLI version, without v (e.g. 0.2.0-beta.0)'
-    required: true
+    description: 'Exact published Contractual CLI version without the leading v. Omit to use the version tested with this Action release.'
+    required: false
+    default: '0.2.0-beta.0'
   github-token:
     description: 'GitHub token for verifying the release tag and artifact provenance'
     required: false
