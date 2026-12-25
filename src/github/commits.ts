@@ -1,83 +1,71 @@
-import * as core from '@actions/core';
-import { execSync, ExecSyncOptions } from 'child_process';
-import { writeFileSync, mkdirSync } from 'fs';
-import { dirname } from 'path';
+import { execFileSync } from 'node:child_process';
+import { lstatSync, mkdirSync, writeFileSync } from 'node:fs';
+import * as github from '@actions/github';
 import type { ChangesetToCommit } from '../types.js';
+import { isCommit } from '../modes/pr-types.js';
+import { isCurrentPR } from './pr-head.js';
 
-/** Options for git commands - capture output for debugging */
-const GIT_OPTIONS: ExecSyncOptions = {
-  encoding: 'utf-8',
-  stdio: ['pipe', 'pipe', 'pipe'],
-};
-
-/**
- * Execute a git command with error handling
- */
-function git(command: string): string {
+function git(...args: string[]): string {
   try {
-    const result = execSync(`git ${command}`, GIT_OPTIONS);
-    return typeof result === 'string' ? result.trim() : '';
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    throw new Error(`Git command failed: git ${command}\n${message}`);
+    return execFileSync('git', args, {
+      encoding: 'utf8', stdio: 'pipe', shell: false,
+      env: {
+        ...process.env, GIT_LITERAL_PATHSPECS: '1', GIT_NO_REPLACE_OBJECTS: '1',
+        GIT_AUTHOR_NAME: 'contractual[bot]', GIT_COMMITTER_NAME: 'contractual[bot]',
+        GIT_AUTHOR_EMAIL: 'contractual[bot]@users.noreply.github.com',
+        GIT_COMMITTER_EMAIL: 'contractual[bot]@users.noreply.github.com',
+      },
+    }).trim();
+  } catch {
+    // Do not expose credentials from a remote URL or git's raw stderr.
+    throw new Error(`git ${args[0]} failed. Check the checkout, branch head and write permissions.`);
   }
 }
 
-/**
- * Commit a changeset file to the current PR branch.
- * Assumes we're already on the PR branch (checkout action with ref: github.head_ref).
- */
-export async function commitChangeset(changeset: ChangesetToCommit): Promise<void> {
-  const filePath = `.contractual/changesets/${changeset.filename}`;
-
-  core.debug(`Committing changeset: ${filePath}`);
-
-  // Configure git identity
-  git('config user.name "contractual[bot]"');
-  git('config user.email "contractual[bot]@users.noreply.github.com"');
-
-  // Ensure directory exists
-  mkdirSync(dirname(filePath), { recursive: true });
-
-  // Write the changeset file
-  writeFileSync(filePath, changeset.content, 'utf-8');
-  core.debug(`Wrote changeset file: ${filePath}`);
-
-  // Stage the file
-  git(`add "${filePath}"`);
-
-  // Commit
-  const commitMessage = `chore: add changeset ${changeset.filename}`;
-  git(`commit -m "${commitMessage}"`);
-  core.debug('Committed changeset');
-
-  // Push with retry
-  await pushWithRetry(3);
-  core.info(`Committed and pushed changeset: ${changeset.filename}`);
+interface CheckedChangeset extends ChangesetToCommit {
+  directory: string;
+  octokit: ReturnType<typeof github.getOctokit>;
 }
 
-/**
- * Push with retry logic for transient failures
- */
-async function pushWithRetry(maxAttempts: number): Promise<void> {
-  let lastError: Error | null = null;
+/** Stage exactly one new file and compare-and-swap only the checked branch. */
+export async function commitChangeset({ filename, content, directory, octokit }: CheckedChangeset): Promise<void> {
+  const { context } = github;
+  const head = context.payload.pull_request?.head;
+  if (!isCommit(head?.sha) || !await isCurrentPR(octokit, context)) {
+    throw new Error('The pull request head changed. Run a fresh check.');
+  }
+  if (head.ref === context.payload.repository?.default_branch || head.ref === context.payload.pull_request?.base?.ref) {
+    throw new Error('Automatic changesets require a feature branch.');
+  }
+  const branch = 'refs/heads/' + head.ref;
+  git('check-ref-format', branch);
+  if (git('rev-parse', 'HEAD') !== head.sha) {
+    throw new Error('Check out the exact pull request head before creating a changeset.');
+  }
+  git('diff', '--cached', '--quiet');
+  if (!/^[a-zA-Z0-9_-]+\.md$/.test(filename) || !content.trim()) {
+    throw new Error('Invalid generated changeset.');
+  }
 
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    try {
-      git('push');
-      return;
-    } catch (error) {
-      lastError = error instanceof Error ? error : new Error('Unknown error');
-      core.warning(`Push attempt ${attempt}/${maxAttempts} failed: ${lastError.message}`);
-
-      if (attempt < maxAttempts) {
-        // Wait before retry (exponential backoff)
-        const delay = Math.pow(2, attempt) * 1000;
-        core.debug(`Waiting ${delay}ms before retry...`);
-        await new Promise((resolve) => setTimeout(resolve, delay));
-      }
+  let path = '';
+  for (const segment of directory.split('/')) {
+    if (!segment || segment === '.' || segment === '..' || segment.toLowerCase() === '.git' || /[:\\\0]/.test(segment)) {
+      throw new Error('Invalid changeset directory.');
     }
+    path = path ? path + '/' + segment : segment;
+    if (lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) {
+      throw new Error('Refusing to write through a changeset directory symlink.');
+    }
+    mkdirSync(path, { recursive: true });
   }
+  const file = path + '/' + filename;
+  writeFileSync(file, content, { encoding: 'utf-8', flag: 'wx' });
+  git('add', '--', file);
+  git('commit', '--only', '-m', `chore: add changeset ${filename}`, '--', file);
 
-  throw new Error(`Failed to push after ${maxAttempts} attempts: ${lastError?.message}`);
+  const [commit, ...parents] = git('rev-list', '--parents', '-n', '1', 'HEAD').split(' ');
+  if (!isCommit(commit) || parents.length !== 1 || parents[0] !== head.sha) {
+    throw new Error('The generated commit must be a direct child of the checked head.');
+  }
+  git('push', `--force-with-lease=${branch}:${head.sha}`, 'origin', `HEAD:${branch}`);
 }

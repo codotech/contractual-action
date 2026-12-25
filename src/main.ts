@@ -1,4 +1,5 @@
 import * as core from '@actions/core';
+import { redact } from './report.js';
 import { runPRCheck } from './modes/pr-check.js';
 import { runRelease } from './modes/release.js';
 import { bundledRuntime } from './runtime/bundled.js';
@@ -31,6 +32,7 @@ function getInputs(): ActionInputs {
     mode,
     githubToken,
     nativeCliVersion: core.getInput('native-cli-version') || undefined,
+    fetchHistory: core.getInput('fetch-history') === 'true',
     anthropicApiKey: core.getInput('anthropic-api-key') || undefined,
     failOnBreaking: core.getInput('fail-on-breaking') === 'true',
     autoChangeset: core.getInput('auto-changeset') === 'true',
@@ -46,14 +48,21 @@ function getInputs(): ActionInputs {
 }
 
 async function run(): Promise<void> {
+  let inputs: ActionInputs | undefined;
   try {
-    const inputs = getInputs();
+    inputs = getInputs();
+    core.setSecret(inputs.githubToken);
+    if (inputs.anthropicApiKey) core.setSecret(inputs.anthropicApiKey);
 
     core.debug(`Running in ${inputs.mode} mode`);
 
-    // Existing workflows use the bundled engine until a native release is approved.
+    // Existing workflows can continue to use the bundled engine.
     const runtime = inputs.nativeCliVersion
-      ? new NativeRuntime(await installNativeCli(inputs.nativeCliVersion, inputs.githubToken))
+      ? new NativeRuntime(
+          await installNativeCli(inputs.nativeCliVersion, inputs.githubToken),
+          process.cwd(),
+          inputs.fetchHistory,
+        )
       : bundledRuntime;
 
     switch (inputs.mode) {
@@ -65,12 +74,8 @@ async function run(): Promise<void> {
         break;
     }
   } catch (error) {
-    if (error instanceof Error) {
-      core.error(error.stack || error.message);
-      core.setFailed(error.message);
-    } else {
-      core.setFailed('An unexpected error occurred');
-    }
+    const message = error instanceof Error ? error.message : 'An unexpected error occurred';
+    core.setFailed(inputs ? redact(inputs, message) : message);
   }
 }
 

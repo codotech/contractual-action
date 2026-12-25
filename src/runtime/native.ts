@@ -1,5 +1,7 @@
 import * as core from '@actions/core';
-import { spawnSync } from 'node:child_process';
+import { context } from '@actions/github';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { isCommit } from '../modes/pr-types.js';
 import type { ActionInputs, ChangesetToCommit, DiffResult } from '../types.js';
 import type { CheckResult, ContractualRuntime, Inspection, VersionResult } from './contractual.js';
 
@@ -13,7 +15,11 @@ interface NativeInspection extends Inspection {
 export class NativeRuntime implements ContractualRuntime {
   private inspection?: NativeInspection;
 
-  constructor(private readonly executable: string, private readonly cwd = process.cwd()) {}
+  constructor(
+    private readonly executable: string,
+    private readonly cwd = process.cwd(),
+    private readonly allowHistoryFetch = false,
+  ) {}
 
   private invoke<T>(operation: string, input?: unknown): T {
     const result = spawnSync(this.executable, ['action', operation], {
@@ -42,7 +48,43 @@ export class NativeRuntime implements ContractualRuntime {
   }
 
   async check(): Promise<CheckResult> {
-    return this.invoke<CheckResult>('check');
+    const pr = context.payload.pull_request;
+    // The original protocol ignores stdin for check. Never derive a PR verdict
+    // from its snapshot diff. Only the CLI can resolve both baselines.
+    const revisions = context.eventName === 'pull_request' && pr &&
+      isCommit(pr.base?.sha) && isCommit(pr.head?.sha) && isCommit(context.sha)
+      ? { baseSha: pr.base.sha, headSha: pr.head.sha, proposedMergeSha: context.sha }
+      : undefined;
+    const result = this.invoke<CheckResult>('check', revisions);
+    if (result.history && !this.allowHistoryFetch) result.history.canFetch = false;
+    return result;
+  }
+
+  async fetchHistory(missing: string[]): Promise<void> {
+    if (!this.allowHistoryFetch || context.eventName !== 'pull_request') {
+      throw new Error('History retrieval is disabled. Check out the full history with fetch-depth: 0.');
+    }
+    if (!missing.length || !missing.every(isCommit)) {
+      throw new Error('The native checker must identify missing history with full commit IDs.');
+    }
+
+    // Use the workflow repository, never a remote or ref from the PR. Fetch
+    // objects only, leaving the checkout, local refs and tags unchanged.
+    const { owner, repo } = context.repo;
+    const url = new URL(`/${owner}/${repo}.git`, context.serverUrl);
+    if (url.protocol !== 'https:' || url.origin !== new URL(context.serverUrl).origin) {
+      throw new Error('History retrieval requires the GitHub repository HTTPS URL.');
+    }
+    const options = { cwd: this.cwd, encoding: 'utf8' as const, stdio: 'pipe' as const };
+    try {
+      const shallow = execFileSync('git', ['rev-parse', '--is-shallow-repository'], options).trim() === 'true';
+      execFileSync('git', [
+        '-c', 'http.followRedirects=false', 'fetch', '--no-tags', '--no-recurse-submodules',
+        '--no-write-fetch-head', ...(shallow ? ['--unshallow'] : []), url.href, ...new Set(missing),
+      ], { ...options, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
+    } catch {
+      throw new Error('Cannot fetch comparison history. Grant contents: read and check out with fetch-depth: 0.');
+    }
   }
 
   async createChangeset(results: DiffResult[]): Promise<ChangesetToCommit> {
@@ -53,10 +95,13 @@ export class NativeRuntime implements ContractualRuntime {
     return changeset;
   }
 
-  async version(_inspection: Inspection, inputs: ActionInputs): Promise<VersionResult> {
+  async version(inspection: Inspection, inputs: ActionInputs): Promise<VersionResult> {
     const result = this.invoke<VersionResult>('version', {
       preReleaseTag: inputs.preReleaseTag,
       syncVersion: inputs.syncVersion,
+      // Older executables reject unknown fields. Only an engine providing
+      // association evidence on inspect participates in source attribution.
+      sources: inspection.associations ? inspection.sources : undefined,
     });
     for (const bump of result.bumps) {
       core.info(`Bumped ${bump.contract}: ${bump.oldVersion} → ${bump.newVersion} (${bump.bumpType})`);

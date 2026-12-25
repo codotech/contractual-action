@@ -1,6 +1,7 @@
 import * as core from '@actions/core';
 import * as github from '@actions/github';
 import { execFileSync, ExecFileSyncOptionsWithStringEncoding } from 'node:child_process';
+import { validSha } from './approvals.js';
 import type { VersionPROptions } from '../types.js';
 
 /** Options for git commands */
@@ -34,6 +35,22 @@ function hasStagedChanges(): boolean {
   }
 }
 
+// The lease on the proposal branch cannot detect that a newer base commit
+// has already generated its own proposal. Check the authorized ref separately.
+export async function verifyProposalBase(
+  octokit: ReturnType<typeof github.getOctokit>,
+  context: typeof github.context,
+  revision: 'HEAD' | 'HEAD^' = 'HEAD',
+): Promise<void> {
+  if (!validSha(context.sha) || git('rev-parse', revision) !== context.sha) {
+    throw new Error('The local proposal base does not match the release event SHA.');
+  }
+  const { data } = await octokit.rest.git.getRef({ ...context.repo, ref: context.ref.slice('refs/'.length) });
+  if (data.ref !== context.ref || data.object.type !== 'commit' || data.object.sha !== context.sha) {
+    throw new Error('Stale proposal. The authorized base branch no longer matches the release event SHA.');
+  }
+}
+
 /**
  * Create or update the Version Contracts PR.
  * - Creates a branch from the checked-out base
@@ -45,7 +62,6 @@ export async function createOrUpdateVersionPR(
   context: typeof github.context,
   options: VersionPROptions
 ): Promise<string> {
-  const { owner, repo } = context.repo;
   const baseBranch = options.baseBranch || getDefaultBranch(context);
 
   core.debug(`Base branch: ${baseBranch}, Version branch: ${options.branch}`);
@@ -67,11 +83,13 @@ export async function createOrUpdateVersionPR(
   git('add', '-A', '--', ...options.files);
 
   // Only commit if there are changes
-  if (hasStagedChanges()) {
+  const generated = hasStagedChanges();
+  if (generated) {
     git('commit', '-m', 'chore: version contracts');
     core.debug('Committed version changes');
 
-    // Push changes
+    // The generated commit must descend directly from the event commit.
+    await verifyProposalBase(octokit, context, 'HEAD^');
     git('push', `--force-with-lease=${remoteRef}:${previousSha}`, 'origin', `HEAD:${remoteRef}`);
     core.debug('Pushed changes');
   } else {
@@ -79,7 +97,7 @@ export async function createOrUpdateVersionPR(
   }
 
   // Find or create PR
-  return await findOrCreatePR(octokit, owner, repo, options, baseBranch);
+  return await findOrCreatePR(octokit, context, options, baseBranch, generated);
 }
 
 /**
@@ -96,11 +114,12 @@ function getDefaultBranch(context: typeof github.context): string {
 // Find existing PR or create a new one.
 async function findOrCreatePR(
   octokit: ReturnType<typeof github.getOctokit>,
-  owner: string,
-  repo: string,
+  context: typeof github.context,
   options: VersionPROptions,
-  baseBranch: string
+  baseBranch: string,
+  generated: boolean,
 ): Promise<string> {
+  const { owner, repo } = context.repo;
   // Find existing PR
   const { data: prs } = await octokit.rest.pulls.list({
     owner,
@@ -110,6 +129,8 @@ async function findOrCreatePR(
     state: 'open',
   });
 
+  // The base can advance again while the list request is in flight.
+  await verifyProposalBase(octokit, context, generated ? 'HEAD^' : 'HEAD');
   if (prs.length > 0) {
     // Update existing PR body
     const pr = prs[0];
