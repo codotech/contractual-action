@@ -28,6 +28,7 @@ const io = vi.hoisted(() => ({
     summary: { addRaw: vi.fn(), addHeading: vi.fn(), addTable: vi.fn(), write: vi.fn() },
   },
   rest: {
+    users: { getAuthenticated: vi.fn() },
     issues: { listComments: vi.fn(), createComment: vi.fn(), updateComment: vi.fn() },
     pulls: { listFiles: vi.fn(), get: vi.fn(), create: vi.fn(), list: vi.fn(), update: vi.fn(), merge: vi.fn() },
     git: { getRef: vi.fn(), createRef: vi.fn(), updateRef: vi.fn() },
@@ -46,6 +47,7 @@ vi.mock('@actions/github', () => ({
 vi.mock('@actions/exec', () => ({ exec: io.exec }));
 vi.mock('node:child_process', () => ({ execFileSync: io.execFileSync, execSync: io.execSync }));
 vi.mock('node:fs', () => ({
+  lstatSync: () => ({ isSymbolicLink: () => false }),
   existsSync: io.existsSync, readFileSync: io.readFileSync, mkdirSync: vi.fn(),
   writeFileSync: io.writeFileSync, promises: { writeFile: io.writeFile },
 }));
@@ -54,6 +56,7 @@ vi.mock('../../src/runtime/bundled.js', () => ({ bundledRuntime: undefined }));
 
 const { context, core, rest: { issues, pulls, git, repos } } = io;
 const { pull_request: pr } = context.payload;
+const bot = { login: 'github-actions[bot]', type: 'Bot' };
 const configDir = process.cwd();
 const contract = 'payments-api';
 const amendedMerge = '4edc852'.padEnd(40, '7');
@@ -209,7 +212,7 @@ describe('W1 • current PR feedback', () => {
     core.setOutput.mockClear();
     context.sha = amendedMerge;
     currentHead(amended);
-    issues.listComments.mockResolvedValue({ data: [{ id: 73, body: original }] });
+    issues.listComments.mockResolvedValue({ data: [{ id: 73, user: bot, body: original }] });
     runtime.inspect.mockResolvedValue(inspection(previous, intent('minor')));
     io.paginate.mockResolvedValue([{ filename: '.contractual/changesets/refunds.md', status: 'added' }]);
     runtime.check.mockResolvedValue(result([compatible], [combined], amended));
@@ -221,7 +224,7 @@ describe('W1 • current PR feedback', () => {
     expect.soft(repaired).toMatch(/checks? passed|✅.*covered/i);
     expect.soft(repaired).toContain('GET /legacy-payments');
 
-    issues.listComments.mockResolvedValue({ data: [{ id: 73, body: repaired }] });
+    issues.listComments.mockResolvedValue({ data: [{ id: 73, user: bot, body: repaired }] });
     context.sha = proposedMerge;
     pr.head.sha = head; // queued event remains old, pulls.get still points at amended
     runtime.inspect.mockResolvedValue(inspection(previous));
@@ -241,8 +244,10 @@ describe('W1 • current PR feedback', () => {
     // commit followed by a push advances the live PR. The webhook stays fixed.
     const commit = vi.fn();
     const push = vi.fn();
-    io.execSync.mockImplementation((command) => {
-      if (command === 'git rev-parse HEAD') return head;
+    io.execFileSync.mockImplementation((exe, args) => {
+      const command = [exe, ...args].join(' ');
+      if (command === 'git rev-parse HEAD') return commit.mock.calls.length ? amended : head;
+      if (command === 'git rev-list --parents -n 1 HEAD' && commit.mock.calls.length === 1) return amended + ' ' + head;
       if (/^git\s+commit\b/.test(command)) commit(command);
       if (/^git\s+push\b/.test(command)) {
         push(command);
@@ -254,8 +259,9 @@ describe('W1 • current PR feedback', () => {
     });
     await check({ autoChangeset: inherited === 'true' });
     expect(runtime.createChangeset).toHaveBeenCalledExactlyOnceWith([compatible]);
-    expect(io.writeFileSync).toHaveBeenCalledWith('.contractual/changesets/new.md', 'Add GET /refunds', 'utf-8');
-    expect(io.execSync).toHaveBeenCalledWith('git add ".contractual/changesets/new.md"', expect.anything());
+    expect(io.writeFileSync).toHaveBeenCalledWith('.contractual/changesets/new.md', 'Add GET /refunds',
+      expect.objectContaining({ encoding: 'utf-8', flag: 'wx' }));
+    expect(io.execFileSync).toHaveBeenCalledWith('git', ['add', '--', '.contractual/changesets/new.md'], expect.anything());
     expect(commit).toHaveBeenCalledOnce();
     expect(io.writeFileSync).toHaveBeenCalledBefore(commit);
     expect(commit).toHaveBeenCalledBefore(push);
@@ -269,8 +275,8 @@ describe('W1 • current PR feedback', () => {
     const args = command.split(/\s+/);
     expect.soft(args, 'push the new commit to the feature branch').toContain('HEAD:' + branch);
     const lease = args.includes('--force-with-lease=' + branch + ':' + head);
-    const checkedParent = io.execSync.mock.calls.some(([cmd], index) =>
-      cmd === 'git rev-parse HEAD' && io.execSync.mock.invocationCallOrder[index] < commit.mock.invocationCallOrder[0]
+    const checkedParent = io.execFileSync.mock.calls.some(([exe, argv], index) =>
+      [exe, ...argv].join(' ') === 'git rev-parse HEAD' && io.execFileSync.mock.invocationCallOrder[index] < commit.mock.invocationCallOrder[0]
     );
     const fastForward = checkedParent && !args.some(arg => /^(-f|--force|\+)/.test(arg));
     expect.soft(lease || fastForward, 'protect the checked feature head ' + head).toBe(true);
@@ -290,9 +296,19 @@ describe('W1 • current PR feedback', () => {
     expect.soft(output('changeset-created')).toBe('false');
   });
 
+  it('leaves a copied comment marker owned by someone else untouched', async () => {
+    issues.listComments.mockResolvedValue({ data: [
+      { id: 52, user: { login: 'contributor', id: 5, type: 'User' }, body: '<!-- contractual-bot -->\nForged check' },
+    ] });
+    io.rest.users.getAuthenticated.mockResolvedValue({ data: { id: 9, login: 'maintainer' } });
+    await check();
+    expect(issues.updateComment).not.toHaveBeenCalled();
+    expect(issues.createComment).toHaveBeenCalledOnce();
+  });
+
   it('clears stale findings on an existing comment but leaves an unrelated PR quiet', async () => {
     runtime.check.mockResolvedValue(result([], []));
-    issues.listComments.mockResolvedValueOnce({ data: [{ id: 73, body: '<!-- contractual-bot -->\nStale break' }] });
+    issues.listComments.mockResolvedValueOnce({ data: [{ id: 73, user: bot, body: '<!-- contractual-bot -->\nStale break' }] });
     await check();
     expect(output('has-changes')).toBe('false');
     expect(issues.updateComment).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
