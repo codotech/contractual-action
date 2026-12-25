@@ -19,7 +19,10 @@ const io = vi.hoisted(() => ({
     runId: 0, runAttempt: 0, serverUrl: 'https://github.com',
     payload: {
       repository: { full_name: '', default_branch: 'main' },
-      pull_request: { number: 482, head: { sha: '', ref: '', repo: { full_name: '' } } },
+      pull_request: {
+        number: 482, base: { ref: 'main', sha: '3'.repeat(40) },
+        head: { sha: '', ref: '', repo: { full_name: '' } },
+      },
     },
   },
   core: {
@@ -55,7 +58,8 @@ vi.mock('node:fs/promises', () => ({ writeFile: io.writeFile, mkdir: vi.fn() }))
 vi.mock('../../src/runtime/bundled.js', () => ({ bundledRuntime: undefined }));
 
 const { context, core, rest: { issues, pulls, git, repos } } = io;
-const { pull_request: pr } = context.payload;
+const prPayload = context.payload;
+const { pull_request: pr } = prPayload;
 const bot = { login: 'github-actions[bot]', type: 'Bot' };
 const configDir = process.cwd();
 const contract = 'payments-api';
@@ -162,9 +166,15 @@ function noBranchWrite() {
   expect(runtime.createChangeset).not.toHaveBeenCalled();
   noPush();
 }
+function liveHead(sha: string) {
+  pulls.get.mockResolvedValue({ data: { base: { ...pr.base }, head: { ...pr.head, sha } } });
+}
 function currentHead(sha: string) {
   pr.head.sha = sha;
-  pulls.get.mockResolvedValue({ data: { head: { ...pr.head } } });
+  liveHead(sha);
+}
+function checkoutRevision() {
+  return context.eventName === 'pull_request' ? pr.head.sha : context.sha;
 }
 function changedIntent(bump: BumpType, body = 'Add GET /refunds') {
   runtime.inspect.mockResolvedValue(inspection(intent(bump, 'refunds.md', body)));
@@ -173,7 +183,7 @@ function changedIntent(bump: BumpType, body = 'Add GET /refunds') {
 beforeEach(() => {
   vi.resetAllMocks();
   Object.assign(context, {
-    eventName: 'pull_request', sha: proposedMerge, ref: 'refs/pull/482/merge',
+    eventName: 'pull_request', sha: proposedMerge, ref: 'refs/pull/482/merge', payload: prPayload,
     runId: run.runId, runAttempt: run.attempt,
   });
   context.payload.repository.full_name = repository;
@@ -190,6 +200,8 @@ beforeEach(() => {
   runtime.createChangeset.mockResolvedValue({ filename: 'new.md', content: 'Add GET /refunds' });
   runtime.snapshotPaths.mockResolvedValue({});
   io.execSync.mockReturnValue('');
+  io.execFileSync.mockImplementation((exe, [command, ref]) =>
+    exe === 'git' && command === 'rev-parse' && ref === 'HEAD' ? checkoutRevision() : '');
   io.existsSync.mockReturnValue(true);
   io.readFileSync.mockReturnValue('');
 });
@@ -252,7 +264,7 @@ describe('W1 • current PR feedback', () => {
       if (/^git\s+push\b/.test(command)) {
         push(command);
         if (commit.mock.calls.length === 1) {
-          pulls.get.mockResolvedValue({ data: { head: { ...pr.head, sha: amended } } });
+          liveHead(amended);
         }
       }
       return '';
@@ -287,7 +299,7 @@ describe('W1 • current PR feedback', () => {
 
   it('checks the live head again before writing a prepared changeset', async () => {
     runtime.createChangeset.mockImplementation(async () => {
-      pulls.get.mockResolvedValue({ data: { head: { ...pr.head, sha: amended } } });
+      liveHead(amended);
       return { filename: 'new.md', content: 'Add GET /refunds' };
     });
     await check({ autoChangeset: true });
@@ -492,10 +504,22 @@ function proposal() {
     ],
     consumedChangesets: ['refunds.md', 'guide.md'], contractualDir: configDir + '/.contractual',
   });
+  // The trusted base is checked out before versioning. Neither tree has a group approval.
+  const missing = Object.assign(new Error('not found'), { status: 404 });
+  repos.getCommit.mockImplementation(async () => ({
+    data: { sha: context.sha, parents: [{ sha: '2'.repeat(40) }] },
+  }));
+  repos.getContent.mockRejectedValue(missing);
+  git.getRef.mockImplementation(async ({ ref }) => {
+    if (ref !== 'heads/main') throw missing;
+    return { data: { ref: 'refs/heads/main', object: { type: 'commit', sha: context.sha } } };
+  });
+  io.existsSync.mockImplementation(path => !path.endsWith('/.contractual/release.json'));
   // A clean index, then a staged diff. No command runs.
   let staged = false;
   const remote = { versionHead: '' };
-  io.execFileSync.mockImplementation((_exe, [command]) => {
+  io.execFileSync.mockImplementation((_exe, [command, ref]) => {
+    if (command === 'rev-parse' && (ref === 'HEAD' || ref === 'HEAD^')) return checkoutRevision();
     if (command === 'ls-remote') return remote.versionHead;
     if (command === 'add') staged = true;
     if (command === 'commit') staged = false;
@@ -507,7 +531,11 @@ function proposal() {
   return remote;
 }
 function release(sha = approvalSha) {
-  Object.assign(context, { eventName: 'push', ref: 'refs/heads/main', sha });
+  const ref = 'refs/heads/main';
+  Object.assign(context, {
+    eventName: 'push', ref, sha,
+    payload: { repository: prPayload.repository, ref, after: sha, head_commit: { id: sha } },
+  });
   return runRelease({ ...inputs, mode: 'release' }, runtime);
 }
 function approvedRecord(introduced = true) {
@@ -566,7 +594,7 @@ describe('W4 • version review and approval', () => {
     expect(io.exec).not.toHaveBeenCalled();
     noPublication();
 
-    Object.assign(context, { eventName: 'pull_request', ref: 'refs/pull/486/merge', sha: proposedMerge });
+    Object.assign(context, { eventName: 'pull_request', ref: 'refs/pull/486/merge', sha: proposedMerge, payload: prPayload });
     pr.number = versionPR.number;
     pr.head.ref = inputs.versionPrBranch;
     currentHead(amended);
