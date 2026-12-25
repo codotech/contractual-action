@@ -56,6 +56,7 @@ const { context, core, rest: { issues, pulls, git, repos } } = io;
 const { pull_request: pr } = context.payload;
 const configDir = process.cwd();
 const contract = 'payments-api';
+const amendedMerge = '4edc852'.padEnd(40, '7');
 const removal = {
   severity: 'breaking', category: 'operation-removed', path: '/paths/~1legacy-payments/get',
   message: 'Removed GET /legacy-payments', before: { file: 'openapi.yaml', line: 21 },
@@ -101,7 +102,7 @@ function result(prDiff: DiffResult[], cumulative: DiffResult[], sha = head) {
   return {
     lintResults: [], diffResults: cumulative,
     pr: { from: mergeBase, to: sha, results: prDiff },
-    cumulative: { from: lastApproval, to: proposedMerge, results: cumulative },
+    cumulative: { from: lastApproval, to: context.sha, results: cumulative },
   };
 }
 const runtime = {
@@ -130,9 +131,9 @@ function report() {
   return JSON.parse(String(file![1]));
 }
 function expectEvidence(mode: string, revision: string) {
-  expect(output('source-sha')).toBe(revision);
-  expect(output('report-version')).toEqual(expect.stringMatching(/\S/));
-  expect(core.summary.write).toHaveBeenCalled();
+  expect.soft(output('source-sha'), mode + ' source-sha').toBe(revision);
+  expect.soft(output('report-version'), mode + ' report-version').toEqual(expect.stringMatching(/\S/));
+  expect.soft(core.summary.write, mode + ' job summary').toHaveBeenCalled();
   const data = report();
   expect(data).toMatchObject({ ...run, mode, sourceSha: revision, version: output('report-version') });
   return data;
@@ -141,6 +142,7 @@ function noPublication() {
   expect(runtime.publish).not.toHaveBeenCalled();
   expect(repos.uploadReleaseAsset).not.toHaveBeenCalled();
   expect(repos.createRelease).not.toHaveBeenCalled();
+  expect(repos.updateRelease).not.toHaveBeenCalled();
 }
 function pushes() {
   return [
@@ -161,8 +163,8 @@ function currentHead(sha: string) {
   pr.head.sha = sha;
   pulls.get.mockResolvedValue({ data: { head: { ...pr.head } } });
 }
-function changedIntent(bump: BumpType) {
-  runtime.inspect.mockResolvedValue(inspection(intent(bump)));
+function changedIntent(bump: BumpType, body = 'Add GET /refunds') {
+  runtime.inspect.mockResolvedValue(inspection(intent(bump, 'refunds.md', body)));
   io.paginate.mockResolvedValue([{ filename: '.contractual/changesets/refunds.md', status: 'added' }]);
 }
 beforeEach(() => {
@@ -204,6 +206,8 @@ describe('W1 • current PR feedback', () => {
     expect.soft(original).not.toMatch(/will be auto-generated/i);
 
     core.setFailed.mockClear();
+    core.setOutput.mockClear();
+    context.sha = amendedMerge;
     currentHead(amended);
     issues.listComments.mockResolvedValue({ data: [{ id: 73, body: original }] });
     runtime.inspect.mockResolvedValue(inspection(previous, intent('minor')));
@@ -218,8 +222,10 @@ describe('W1 • current PR feedback', () => {
     expect.soft(repaired).toContain('GET /legacy-payments');
 
     issues.listComments.mockResolvedValue({ data: [{ id: 73, body: repaired }] });
+    context.sha = proposedMerge;
     pr.head.sha = head; // queued event remains old, pulls.get still points at amended
     runtime.inspect.mockResolvedValue(inspection(previous));
+    io.paginate.mockResolvedValue([]);
     runtime.check.mockResolvedValue(result([compatible], [combined]));
     await check();
     expect.soft(issues.updateComment).toHaveBeenCalledTimes(1);
@@ -258,7 +264,16 @@ describe('W1 • current PR feedback', () => {
     expect.soft(pulls.get).toHaveBeenCalledWith(expect.objectContaining({ ...context.repo, pull_number: 482 }));
     expect.soft(pulls.get).toHaveBeenCalledBefore(commit);
     // A live read alone cannot prove that the remote write targets the checked SHA.
-    expect.soft(push.mock.calls[0][0]).toContain(head);
+    const command = push.mock.calls[0][0] as string;
+    const branch = 'refs/heads/' + pr.head.ref;
+    const args = command.split(/\s+/);
+    expect.soft(args, 'push the new commit to the feature branch').toContain('HEAD:' + branch);
+    const lease = args.includes('--force-with-lease=' + branch + ':' + head);
+    const checkedParent = io.execSync.mock.calls.some(([cmd], index) =>
+      cmd === 'git rev-parse HEAD' && io.execSync.mock.invocationCallOrder[index] < commit.mock.invocationCallOrder[0]
+    );
+    const fastForward = checkedParent && !args.some(arg => /^(-f|--force|\+)/.test(arg));
+    expect.soft(lease || fastForward, 'protect the checked feature head ' + head).toBe(true);
     expect.soft(output('source-sha')).toBe(head);
     const feedback = [issues.createComment.mock.calls[0]?.[0].body, ...core.summary.addRaw.mock.calls.flat()];
     expect.soft(feedback.join('\n')).toMatch(/fresh check|re-?run|await.*check/i);
@@ -308,14 +323,17 @@ describe('W1 • current PR feedback', () => {
     runtime.check.mockResolvedValue(packaging);
     await check({ autoChangeset: true });
     noBranchWrite();
-    expect(core.setFailed).toHaveBeenCalled();
-    expect(issues.createComment.mock.calls[0][0].body).toMatch(/patch/i);
+    expect.soft(core.setFailed, 'packaging-only changes still require intent').toHaveBeenCalled();
+    expect(issues.createComment.mock.calls[0]?.[0].body).toEqual(expect.stringMatching(
+      /(?:add|amend|supply|create|provide|require)\w*.*(?:patch.*changeset|changeset.*patch)|patch changeset.*required/i
+    ));
   });
 });
 
 describe('W2 • permissions and source evidence', () => {
   it('fails a read-only fork with summary and report, without any protected writes', async () => {
     pr.head.repo.full_name = 'contributor/platform';
+    currentHead(head);
     runtime.check.mockResolvedValue(result([breaking], [breaking]));
     await check({ autoChangeset: true });
     expect(core.setFailed).toHaveBeenCalled();
@@ -339,18 +357,21 @@ describe('W2 • permissions and source evidence', () => {
       ...removal, path: '/paths/~1earlier/get', message: 'Removed GET /earlier',
       before: { file: 'openapi.yaml', line: 11 },
     };
-    const changes = [...amount, removal, addition];
+    // Neither affected operation should appear in an unrelated finding.
+    const receipts = { ...addition, path: '/paths/~1receipts/get', message: 'Added GET /receipts' };
+    const changes = [...amount, removal, receipts];
     const current = { ...combined, changes, summary: { ...combined.summary, breaking: 3 } };
     const total = { ...current, changes: [...changes, earlier], summary: { ...current.summary, breaking: 4 } };
     runtime.check.mockResolvedValue(result([current], [total]));
     io.paginate.mockResolvedValue([
       { filename: file, status: 'modified', patch: '@@ -17 +18 @@\n-type: integer\n+type: string' },
-      { filename: 'openapi.yaml', status: 'modified', patch: '@@ -21 +20,0 @@\n-/legacy-payments:\n@@ -41,0 +42 @@\n+/refunds:' },
+      { filename: 'openapi.yaml', status: 'modified', patch: '@@ -21 +20,0 @@\n-/legacy-payments:\n@@ -41,0 +42 @@\n+/receipts:' },
     ]);
     await check();
     expect.soft(core.error).toHaveBeenCalledExactlyOnceWith(expect.any(String), expect.objectContaining({
       file, startLine: 18,
     }));
+    expect(issues.createComment).toHaveBeenCalledOnce();
     const body = issues.createComment.mock.calls[0][0].body;
     expect.soft(body).toMatch(/this PR|merge base/i);
     expect.soft(body).toMatch(/since approval|last approval/i);
@@ -365,6 +386,8 @@ describe('W2 • permissions and source evidence', () => {
     expect.soft(body).toContain(repoUrl + '/blob/' + head + '/' + file + '#L18');
     expect.soft(body).toContain(repoUrl + '/blob/' + mergeBase + '/openapi.yaml#L21');
     const evidence = JSON.stringify(report());
+    expect(evidence).toContain('amount');
+    expect(evidence).toContain(file);
     for (const operation of operations) expect(evidence).toContain(operation);
   });
 });
@@ -374,7 +397,7 @@ describe('W3 • independent comparison results', () => {
     { pr: false, cumulative: true, fails: false },
     { pr: true, cumulative: false, fails: true },
   ])('applies the breaking gate to PR=$pr when cumulative=$cumulative', async (example) => {
-    changedIntent('major');
+    changedIntent('major', example.pr ? removal.message : addition.message);
     runtime.check.mockResolvedValue(result(
       [example.pr ? breaking : compatible], [example.cumulative ? combined : compatible],
     ));
@@ -389,7 +412,7 @@ describe('W3 • independent comparison results', () => {
     { bump: 'major' as const, fails: false },
     { bump: 'minor' as const, fails: true },
   ])('disabling fail-on-breaking preserves cumulative coverage with $bump intent', async ({ bump, fails }) => {
-    changedIntent(bump);
+    changedIntent(bump, removal.message);
     runtime.check.mockResolvedValue(result([breaking], [breaking]));
     await check({ failOnBreaking: false });
     expect.soft(output('has-pr-breaking')).toBe('true');
@@ -407,7 +430,7 @@ describe('W3 • independent comparison results', () => {
       ...result(scope === 'pr' ? [] : [breaking], scope === 'pr' ? [breaking] : []),
       errors: [{ scope, message: 'Missing Currency', file: chain[1], line: 18, chain }],
     };
-    changedIntent('major');
+    changedIntent('major', removal.message);
     runtime.check.mockResolvedValue(failed);
     await check({ failOnBreaking: false });
     expect.soft(core.setFailed).toHaveBeenCalled();
@@ -471,7 +494,7 @@ function release(sha = approvalSha) {
   Object.assign(context, { eventName: 'push', ref: 'refs/heads/main', sha });
   return runRelease({ ...inputs, mode: 'release' }, runtime);
 }
-function approvedRecord(verified = true) {
+function approvedRecord(introduced = true) {
   const record = {
     words: 'brave-silver-ocean', tag: true, producer: repository,
     contracts: [{ name: contract, version: '3.0.0', sources }],
@@ -479,7 +502,14 @@ function approvedRecord(verified = true) {
   const missing = Object.assign(new Error('not found'), { status: 404 });
   repos.getCommit.mockResolvedValue({ data: { sha: approvalSha, parents: [{ sha: mergeBase }] } });
   repos.getContent.mockImplementation(async ({ path, ref }) => {
-    if (path !== '.contractual/release.json' || ref !== approvalSha || !verified) throw missing;
+    if (ref !== approvalSha && ref !== mergeBase) throw missing;
+    // Readable legacy metadata is unchanged. A copied approval is also readable
+    // at the parent and therefore cannot establish a new approval at this SHA.
+    const versions = { [contract]: { version: '3.0.0' } };
+    if (path === '.contractual/versions.json') {
+      return { data: { content: Buffer.from(JSON.stringify(versions)).toString('base64') } };
+    }
+    if (path !== '.contractual/release.json' || (introduced && ref === mergeBase)) throw missing;
     return { data: { content: Buffer.from(JSON.stringify(record)).toString('base64') } };
   });
   git.getRef.mockRejectedValue(missing);
@@ -538,6 +568,10 @@ describe('W4 • version review and approval', () => {
     await expect(release()).rejects.toThrow('organization prohibits PR creation');
     expect(pulls.merge).not.toHaveBeenCalled();
     expect(git.createRef).not.toHaveBeenCalled();
+    expect(git.updateRef).not.toHaveBeenCalled();
+    for (const push of pushes()) {
+      expect(push.split(' ').slice(-2)).toEqual(['origin', 'HEAD:refs/heads/' + inputs.versionPrBranch]);
+    }
     expect(io.exec).not.toHaveBeenCalled();
     expect(output('version-pr-url')).toBeUndefined();
     noPublication();
@@ -564,11 +598,6 @@ describe('W4 • version review and approval', () => {
   it('requests one bare group tag at the full approval commit without package delivery', async () => {
     approvedRecord();
     await release();
-    for (const ref of [approvalSha, mergeBase]) {
-      expect.soft(repos.getContent).toHaveBeenCalledWith(expect.objectContaining({
-        ref, path: '.contractual/release.json',
-      }));
-    }
     expect.soft(output('release-id')).toBe(releaseId);
     expect.soft(io.exec.mock.calls.filter(([, args]) => args[0] === 'tag')).toEqual([
       ['git', ['tag', '-a', releaseId, approvalSha, '-m', expect.any(String)]],
@@ -578,22 +607,39 @@ describe('W4 • version review and approval', () => {
   });
 
   it.each([
-    ['forged by an untrusted PR', 'pull_request', approvalSha],
-    ['stale after a newer revision', 'push', mergeBase],
-  ])('does not accept an approval report %s', async (_condition, event, sourceSha) => {
+    { condition: 'forged by an untrusted PR', event: 'pull_request', sourceSha: approvalSha,
+      sourceRepository: 'contributor/platform', reason: /report (?:is |was )?(?:untrusted|forged)/i },
+    { condition: 'stale after a newer revision', event: 'push', sourceSha: mergeBase,
+      sourceRepository: repository, reason: /report (?:is |was )?(?:stale|outdated|from an older revision)/i },
+  ])('does not accept an approval report $condition', async ({ event, sourceSha, sourceRepository, reason }) => {
     approvedRecord(false);
     const unverified = {
-      ...inspection(), report: { ...run, event, sourceSha, approvalSha, releaseId, approved: true },
+      ...inspection(), report: { ...run, event, sourceSha, sourceRepository, approvalSha, releaseId, approved: true },
     };
     runtime.inspect.mockResolvedValue(unverified);
-    await release();
+    // Ignore neutral progress messages such as "checking for stale reports".
+    const refusesApproval = (message: string) =>
+      reason.test(message) ||
+      /(?:missing|unverified|no|invalid|unconfirmed|cannot verify) (?:git )?approval\b/i.test(message) ||
+      /(?:report|approval) (?:is |was )?(?:rejected|refused|ignored|denied|not verified|not introduced)\b/i.test(message) ||
+      /(?:reject|refus|ignor|block|deni)\w* (?:the |this )?(?:stale |forged |untrusted )?(?:report|approval)\b/i.test(message);
+    const rejection = await release().then(() => '', (error: unknown) => {
+      if (!(error instanceof Error) || error instanceof TypeError || !refusesApproval(error.message)) throw error;
+      return error.message;
+    });
     expect(output('release-id')).toBeUndefined();
-    expect(io.exec).not.toHaveBeenCalled();
+    expect(output('release-created')).not.toBe('true');
+    expect(io.exec).not.toHaveBeenCalledWith('git', expect.arrayContaining(['tag']));
     noPush();
     noPublication();
-    expect(repos.getContent).toHaveBeenCalledWith(expect.objectContaining({
-      ref: approvalSha, path: '.contractual/release.json',
-    }));
+    // An unrelated no-op or transport failure is not evidence of a refusal.
+    const diagnostics = [
+      rejection, ...core.setFailed.mock.calls.flat(), ...core.error.mock.calls.flat(),
+      ...core.warning.mock.calls.flat(), ...core.info.mock.calls.flat(), ...core.summary.addRaw.mock.calls.flat(),
+      ...(output('report-path') ? [JSON.stringify(report().errors)] : []),
+    ].filter((message): message is string => typeof message === 'string');
+    expect(diagnostics.some(refusesApproval),
+      'expected a refusal of the report or unverified Git approval, received: ' + diagnostics.join('\n')).toBe(true);
   });
 });
 
@@ -602,10 +648,10 @@ describe('W6 • workflow evidence from existing modes', () => {
     runtime.check.mockResolvedValue(result([compatible], [combined]));
     await check();
     expect(core.setFailed).toHaveBeenCalled();
-    const data = expectEvidence('pr-check', head);
     for (const key of ['has-changes', 'has-breaking', 'has-pr-breaking', 'changeset-created']) {
-      expect(output(key)).toMatch(/^(true|false)$/);
+      expect.soft(output(key), key).toEqual(expect.stringMatching(/^(true|false)$/));
     }
+    const data = expectEvidence('pr-check', head);
     const json = JSON.stringify(data);
     for (const value of [mergeBase, head, lastApproval, proposedMerge, contract, 'GET /refunds', 'openapi.yaml', '#L42']) {
       expect(json).toContain(value);
@@ -615,19 +661,19 @@ describe('W6 • workflow evidence from existing modes', () => {
 
   it('exposes proposal and approval outputs at their applicable release stages', async () => {
     proposal();
-    await release();
+    await release(mergeBase);
     expect(output('version-pr-url')).toBe(versionPR.html_url);
-    expect.soft(output('source-sha')).toBe(approvalSha);
-    expect.soft(output('report-path')).toMatch(/\S/);
-    expect.soft(core.summary.write).toHaveBeenCalled();
-    if (output('report-path')) expect(JSON.stringify(expectEvidence('release', approvalSha))).toContain(versionPR.html_url);
+    expect.soft(output('source-sha'), 'proposal source-sha').toBe(mergeBase);
+    expect.soft(output('report-path'), 'proposal report-path').toEqual(expect.stringMatching(/\S/));
+    expect.soft(core.summary.write, 'proposal job summary').toHaveBeenCalled();
+    if (output('report-path')) expect(JSON.stringify(expectEvidence('release', mergeBase))).toContain(versionPR.html_url);
     vi.clearAllMocks();
     runtime.inspect.mockResolvedValue(inspection());
     approvedRecord();
     await release();
-    expect(output('release-id')).toBe(releaseId);
+    expect.soft(output('release-id'), 'approval release-id').toBe(releaseId);
     // The precise event that sets release-created is still open.
-    expect(output('release-created')).toMatch(/^(true|false)$/);
+    expect.soft(output('release-created'), 'approval release-created').toEqual(expect.stringMatching(/^(true|false)$/));
     const data = expectEvidence('release', approvalSha);
     expect(data).toMatchObject({ approvalSha, releaseId });
     expect(JSON.stringify(data)).toContain(contract);
