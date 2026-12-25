@@ -60,6 +60,17 @@ CLI supplying that evidence. Use a full checkout. If a compatible checker report
 missing commits and permits retrieval, `fetch-history: 'true'` allows one fetch
 from the workflow repository and another check using the same event revisions.
 
+### Publication decisions in development
+
+The internal Publish logic selects verified approvals, separates registry access
+from GitHub permissions, and prepares reports and GitHub updates. It relies on
+the introducing Git commit, the reviewed package list and independent checks
+of the exact archive bytes. A report alone cannot authorize a delivery.
+
+There is no runnable `publish` mode yet. Delivery requires a CLI release that
+can verify approved inputs and publish packages, plus separate registry and
+GitHub finalization jobs in a trusted workflow.
+
 ## Modes
 
 ### `pr-check`

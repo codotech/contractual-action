@@ -120031,8 +120031,12 @@ var core8 = __toESM(require_core());
 var core = __toESM(require_core());
 var import_github = __toESM(require_github());
 var reportVersion = "1";
-function redact(inputs, text) {
-  for (const secret of [inputs.githubToken, inputs.anthropicApiKey]) {
+function reportPath(mode) {
+  return path9.join(process.env.RUNNER_TEMP || os2.tmpdir(), `contractual-${mode}-${crypto.randomUUID()}.json`);
+}
+__name(reportPath, "reportPath");
+function redact(inputs, text, secrets = []) {
+  for (const secret of [inputs.githubToken, inputs.anthropicApiKey, ...secrets]) {
     if (secret) text = text.replaceAll(secret, "***");
   }
   return text.replace(/(https?:\/\/)[^\s/]+@/gi, "$1***@").replace(/(\b(?:authorization:\s*(?:basic|bearer)|_authToken\s*=)\s*)\S+/gi, "$1***");
@@ -120052,7 +120056,7 @@ async function writeReport(inputs, sourceSha, evidence, summary2) {
     attempt: import_github.context.runAttempt,
     sourceSha
   };
-  const path15 = path9.join(process.env.RUNNER_TEMP || os2.tmpdir(), `contractual-${inputs.mode}-${crypto.randomUUID()}.json`);
+  const path15 = reportPath(inputs.mode);
   const json = JSON.stringify(report, (_4, value2) => typeof value2 === "string" ? redact(inputs, value2) : value2, 2);
   await promises.writeFile(path15, json + "\n", { encoding: "utf8", mode: 384, flag: "wx" });
   core.setOutput("report-version", reportVersion);

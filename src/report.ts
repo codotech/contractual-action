@@ -6,11 +6,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ActionInputs } from './types.js';
 
-const reportVersion = '1';
+export const reportVersion = '1';
+
+export function reportPath(mode: ActionInputs['mode'] | 'publish'): string {
+  return join(process.env.RUNNER_TEMP || tmpdir(), `contractual-${mode}-${randomUUID()}.json`);
+}
 
 /** Runner log masking does not extend to comments, summaries or files. */
-export function redact(inputs: ActionInputs, text: string): string {
-  for (const secret of [inputs.githubToken, inputs.anthropicApiKey]) {
+export function redact(
+  inputs: Partial<Pick<ActionInputs, 'githubToken' | 'anthropicApiKey'>>, text: string, secrets: string[] = [],
+): string {
+  for (const secret of [inputs.githubToken, inputs.anthropicApiKey, ...secrets]) {
     if (secret) text = text.replaceAll(secret, '***');
   }
   return text
@@ -39,7 +45,7 @@ export async function writeReport(
     attempt: context.runAttempt,
     sourceSha,
   };
-  const path = join(process.env.RUNNER_TEMP || tmpdir(), `contractual-${inputs.mode}-${randomUUID()}.json`);
+  const path = reportPath(inputs.mode);
   const json = JSON.stringify(report, (_, value) => typeof value === 'string' ? redact(inputs, value) : value, 2);
   await writeFile(path, json + '\n', { encoding: 'utf8', mode: 0o600, flag: 'wx' });
   core.setOutput('report-version', reportVersion);
