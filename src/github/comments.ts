@@ -1,46 +1,46 @@
-import * as github from '@actions/github';
+import type * as github from '@actions/github';
+import { isCurrentPR } from './pr-head.js';
 
-/** Marker to identify our comments for updates */
 const COMMENT_MARKER = '<!-- contractual-bot -->';
 
-/**
- * Post or update a PR comment with our marker.
- * If a comment with our marker exists, update it. Otherwise, create new.
- */
+/** Only edit a marked bot comment, or one owned by the supplied personal token. */
 export async function postOrUpdateComment(
   octokit: ReturnType<typeof github.getOctokit>,
   context: typeof github.context,
   prNumber: number,
-  body: string
+  body: string,
+  create = true,
 ): Promise<void> {
-  const markedBody = `${COMMENT_MARKER}\n${body}`;
+  const { issues, users } = octokit.rest;
+  let existing;
+  let userId: number | undefined;
+  for (let page = 1; !existing; page++) {
+    const { data } = await issues.listComments({ ...context.repo, issue_number: prNumber, per_page: 100, page });
+    for (const comment of data) {
+      if (!comment.body?.startsWith(COMMENT_MARKER) || !comment.user) continue;
+      if (comment.user.type !== 'Bot' || comment.user.login !== 'github-actions[bot]') {
+        // Installation tokens cannot call /user. Never infer identity from a copied marker.
+        userId ??= await users.getAuthenticated().then(({ data }) => data.id).catch(() => 0);
+        if (!userId || comment.user.id !== userId) continue;
+      }
+      existing = comment;
+      break;
+    }
+    if (data.length < 100) break;
+  }
+  if (!existing && !create) return;
 
-  // Find existing comment with our marker
-  const { data: comments } = await octokit.rest.issues.listComments({
-    owner: context.repo.owner,
-    repo: context.repo.repo,
-    issue_number: prNumber,
-  });
+  const previous = existing?.body?.split('\n', 2)[1]?.match(/^<!-- contractual-run (\d+) (\d+) -->$/);
+  if (previous && (Number(previous[1]) > context.runId ||
+      (Number(previous[1]) === context.runId && Number(previous[2]) > context.runAttempt))) return;
 
-  const existing = comments.find(
-    (c: { body?: string }) => c.body?.includes(COMMENT_MARKER)
-  );
-
+  if (!await isCurrentPR(octokit, context)) return;
+  const run = `<!-- contractual-run ${context.runId} ${context.runAttempt} -->`;
+  const marked = `${COMMENT_MARKER}\n${run}\n${body}`;
+  const text = marked.length <= 65000 ? marked : marked.slice(0, 64900) + '\n\nSee the workflow report for the remaining findings.';
   if (existing) {
-    // Update existing comment
-    await octokit.rest.issues.updateComment({
-      owner: context.repo.owner,
-      repo: context.repo.repo,
-      comment_id: existing.id,
-      body: markedBody,
-    });
+    await issues.updateComment({ ...context.repo, comment_id: existing.id, body: text });
   } else {
-    // Create new comment
-    await octokit.rest.issues.createComment({
-      owner: context.repo.owner,
-      repo: context.repo.repo,
-      issue_number: prNumber,
-      body: markedBody,
-    });
+    await issues.createComment({ ...context.repo, issue_number: prNumber, body: text });
   }
 }

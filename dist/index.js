@@ -6,11 +6,12 @@ var path9 = require('path');
 var url = require('url');
 var tty = require('tty');
 var module$1 = require('module');
+var crypto = require('crypto');
 var promises = require('fs/promises');
 var os2 = require('os');
+var util = require('util');
 var events = require('events');
 var timers = require('timers');
-var crypto = require('crypto');
 
 var _documentCurrentScript = typeof document !== 'undefined' ? document.currentScript : null;
 function _interopDefault (e) { return e && e.__esModule ? e : { default: e }; }
@@ -478,7 +479,7 @@ var require_tunnel = __commonJS({
         connectOptions.headers = connectOptions.headers || {};
         connectOptions.headers["Proxy-Authorization"] = "Basic " + new Buffer(connectOptions.proxyAuth).toString("base64");
       }
-      debug6("making CONNECT request");
+      debug5("making CONNECT request");
       var connectReq = self.request(connectOptions);
       connectReq.useChunkedEncodingByDefault = false;
       connectReq.once("response", onResponse);
@@ -500,7 +501,7 @@ var require_tunnel = __commonJS({
         connectReq.removeAllListeners();
         socket.removeAllListeners();
         if (res.statusCode !== 200) {
-          debug6(
+          debug5(
             "tunneling socket could not be established, statusCode=%d",
             res.statusCode
           );
@@ -512,7 +513,7 @@ var require_tunnel = __commonJS({
           return;
         }
         if (head.length > 0) {
-          debug6("got illegal response body from proxy");
+          debug5("got illegal response body from proxy");
           socket.destroy();
           var error2 = new Error("got illegal response body from proxy");
           error2.code = "ECONNRESET";
@@ -520,14 +521,14 @@ var require_tunnel = __commonJS({
           self.removeSocket(placeholder);
           return;
         }
-        debug6("tunneling connection has established");
+        debug5("tunneling connection has established");
         self.sockets[self.sockets.indexOf(placeholder)] = socket;
         return cb(socket);
       }
       __name(onConnect, "onConnect");
       function onError(cause) {
         connectReq.removeAllListeners();
-        debug6(
+        debug5(
           "tunneling socket could not be established, cause=%s\n",
           cause.message,
           cause.stack
@@ -593,9 +594,9 @@ var require_tunnel = __commonJS({
       return target;
     }
     __name(mergeOptions, "mergeOptions");
-    var debug6;
+    var debug5;
     if (process.env.NODE_DEBUG && /\btunnel\b/.test(process.env.NODE_DEBUG)) {
-      debug6 = /* @__PURE__ */ __name(function() {
+      debug5 = /* @__PURE__ */ __name(function() {
         var args = Array.prototype.slice.call(arguments);
         if (typeof args[0] === "string") {
           args[0] = "TUNNEL: " + args[0];
@@ -605,10 +606,10 @@ var require_tunnel = __commonJS({
         console.error.apply(console, args);
       }, "debug");
     } else {
-      debug6 = /* @__PURE__ */ __name(function() {
+      debug5 = /* @__PURE__ */ __name(function() {
       }, "debug");
     }
-    exports$1.debug = debug6;
+    exports$1.debug = debug5;
   }
 });
 
@@ -1960,36 +1961,36 @@ var require_diagnostics = __commonJS({
       const debuglog = fetchDebuglog.enabled ? fetchDebuglog : undiciDebugLog;
       diagnosticsChannel.channel("undici:client:beforeConnect").subscribe((evt) => {
         const {
-          connectParams: { version: version2, protocol, port, host }
+          connectParams: { version: version3, protocol, port, host }
         } = evt;
         debuglog(
           "connecting to %s using %s%s",
           `${host}${port ? `:${port}` : ""}`,
           protocol,
-          version2
+          version3
         );
       });
       diagnosticsChannel.channel("undici:client:connected").subscribe((evt) => {
         const {
-          connectParams: { version: version2, protocol, port, host }
+          connectParams: { version: version3, protocol, port, host }
         } = evt;
         debuglog(
           "connected to %s using %s%s",
           `${host}${port ? `:${port}` : ""}`,
           protocol,
-          version2
+          version3
         );
       });
       diagnosticsChannel.channel("undici:client:connectError").subscribe((evt) => {
         const {
-          connectParams: { version: version2, protocol, port, host },
+          connectParams: { version: version3, protocol, port, host },
           error: error2
         } = evt;
         debuglog(
           "connection to %s using %s%s errored - %s",
           `${host}${port ? `:${port}` : ""}`,
           protocol,
-          version2,
+          version3,
           error2.message
         );
       });
@@ -2038,31 +2039,31 @@ var require_diagnostics = __commonJS({
         const debuglog = undiciDebugLog.enabled ? undiciDebugLog : websocketDebuglog;
         diagnosticsChannel.channel("undici:client:beforeConnect").subscribe((evt) => {
           const {
-            connectParams: { version: version2, protocol, port, host }
+            connectParams: { version: version3, protocol, port, host }
           } = evt;
           debuglog(
             "connecting to %s%s using %s%s",
             host,
             port ? `:${port}` : "",
             protocol,
-            version2
+            version3
           );
         });
         diagnosticsChannel.channel("undici:client:connected").subscribe((evt) => {
           const {
-            connectParams: { version: version2, protocol, port, host }
+            connectParams: { version: version3, protocol, port, host }
           } = evt;
           debuglog(
             "connected to %s%s using %s%s",
             host,
             port ? `:${port}` : "",
             protocol,
-            version2
+            version3
           );
         });
         diagnosticsChannel.channel("undici:client:connectError").subscribe((evt) => {
           const {
-            connectParams: { version: version2, protocol, port, host },
+            connectParams: { version: version3, protocol, port, host },
             error: error2
           } = evt;
           debuglog(
@@ -2070,7 +2071,7 @@ var require_diagnostics = __commonJS({
             host,
             port ? `:${port}` : "",
             protocol,
-            version2,
+            version3,
             error2.message
           );
         });
@@ -4161,18 +4162,18 @@ var require_webidl = __commonJS({
     webidl.errors.exception = function(message) {
       return new TypeError(`${message.header}: ${message.message}`);
     };
-    webidl.errors.conversionFailed = function(context3) {
-      const plural = context3.types.length === 1 ? "" : " one of";
-      const message = `${context3.argument} could not be converted to${plural}: ${context3.types.join(", ")}.`;
+    webidl.errors.conversionFailed = function(context4) {
+      const plural = context4.types.length === 1 ? "" : " one of";
+      const message = `${context4.argument} could not be converted to${plural}: ${context4.types.join(", ")}.`;
       return webidl.errors.exception({
-        header: context3.prefix,
+        header: context4.prefix,
         message
       });
     };
-    webidl.errors.invalidArgument = function(context3) {
+    webidl.errors.invalidArgument = function(context4) {
       return webidl.errors.exception({
-        header: context3.prefix,
-        message: `"${context3.value}" is an invalid ${context3.type}.`
+        header: context4.prefix,
+        message: `"${context4.value}" is an invalid ${context4.type}.`
       });
     };
     webidl.brandCheck = function(V2, I2, opts) {
@@ -10551,17 +10552,17 @@ var require_api_request = __commonJS({
           }
         }
       }
-      onConnect(abort, context3) {
+      onConnect(abort, context4) {
         if (this.reason) {
           abort(this.reason);
           return;
         }
         assert(this.callback);
         this.abort = abort;
-        this.context = context3;
+        this.context = context4;
       }
       onHeaders(statusCode, rawHeaders, resume, statusMessage) {
-        const { callback, opaque, abort, context: context3, responseHeaders, highWaterMark } = this;
+        const { callback, opaque, abort, context: context4, responseHeaders, highWaterMark } = this;
         const headers = responseHeaders === "raw" ? util.parseRawHeaders(rawHeaders) : util.parseHeaders(rawHeaders);
         if (statusCode < 200) {
           if (this.onInfo) {
@@ -10598,7 +10599,7 @@ var require_api_request = __commonJS({
               trailers: this.trailers,
               opaque,
               body: res,
-              context: context3
+              context: context4
             });
           }
         }
@@ -10773,17 +10774,17 @@ var require_api_stream = __commonJS({
         }
         addSignal(this, signal);
       }
-      onConnect(abort, context3) {
+      onConnect(abort, context4) {
         if (this.reason) {
           abort(this.reason);
           return;
         }
         assert(this.callback);
         this.abort = abort;
-        this.context = context3;
+        this.context = context4;
       }
       onHeaders(statusCode, rawHeaders, resume, statusMessage) {
-        const { factory, opaque, context: context3, callback, responseHeaders } = this;
+        const { factory, opaque, context: context4, callback, responseHeaders } = this;
         const headers = responseHeaders === "raw" ? util.parseRawHeaders(rawHeaders) : util.parseHeaders(rawHeaders);
         if (statusCode < 200) {
           if (this.onInfo) {
@@ -10811,7 +10812,7 @@ var require_api_stream = __commonJS({
             statusCode,
             headers,
             opaque,
-            context: context3
+            context: context4
           });
           if (!res || typeof res.write !== "function" || typeof res.end !== "function" || typeof res.on !== "function") {
             throw new InvalidReturnValueError("expected Writable");
@@ -11012,7 +11013,7 @@ var require_api_pipeline = __commonJS({
         this.res = null;
         addSignal(this, signal);
       }
-      onConnect(abort, context3) {
+      onConnect(abort, context4) {
         const { ret, res } = this;
         if (this.reason) {
           abort(this.reason);
@@ -11021,10 +11022,10 @@ var require_api_pipeline = __commonJS({
         assert(!res, "pipeline cannot be retried");
         assert(!ret.destroyed);
         this.abort = abort;
-        this.context = context3;
+        this.context = context4;
       }
       onHeaders(statusCode, rawHeaders, resume) {
-        const { opaque, handler, context: context3 } = this;
+        const { opaque, handler, context: context4 } = this;
         if (statusCode < 200) {
           if (this.onInfo) {
             const headers = this.responseHeaders === "raw" ? util.parseRawHeaders(rawHeaders) : util.parseHeaders(rawHeaders);
@@ -11042,7 +11043,7 @@ var require_api_pipeline = __commonJS({
             headers,
             opaque,
             body: this.res,
-            context: context3
+            context: context4
           });
         } catch (err) {
           this.res.on("error", util.nop);
@@ -11129,7 +11130,7 @@ var require_api_upgrade = __commonJS({
         this.context = null;
         addSignal(this, signal);
       }
-      onConnect(abort, context3) {
+      onConnect(abort, context4) {
         if (this.reason) {
           abort(this.reason);
           return;
@@ -11143,7 +11144,7 @@ var require_api_upgrade = __commonJS({
       }
       onUpgrade(statusCode, rawHeaders, socket) {
         assert(statusCode === 101);
-        const { callback, opaque, context: context3 } = this;
+        const { callback, opaque, context: context4 } = this;
         removeSignal(this);
         this.callback = null;
         const headers = this.responseHeaders === "raw" ? util.parseRawHeaders(rawHeaders) : util.parseHeaders(rawHeaders);
@@ -11151,7 +11152,7 @@ var require_api_upgrade = __commonJS({
           headers,
           socket,
           opaque,
-          context: context3
+          context: context4
         });
       }
       onError(err) {
@@ -11223,20 +11224,20 @@ var require_api_connect = __commonJS({
         this.abort = null;
         addSignal(this, signal);
       }
-      onConnect(abort, context3) {
+      onConnect(abort, context4) {
         if (this.reason) {
           abort(this.reason);
           return;
         }
         assert(this.callback);
         this.abort = abort;
-        this.context = context3;
+        this.context = context4;
       }
       onHeaders() {
         throw new SocketError("bad connect", null);
       }
       onUpgrade(statusCode, rawHeaders, socket) {
-        const { callback, opaque, context: context3 } = this;
+        const { callback, opaque, context: context4 } = this;
         removeSignal(this);
         this.callback = null;
         let headers = rawHeaders;
@@ -11248,7 +11249,7 @@ var require_api_connect = __commonJS({
           headers,
           socket,
           opaque,
-          context: context3
+          context: context4
         });
       }
       onError(err) {
@@ -20306,12 +20307,12 @@ var require_lib = __commonJS({
             throw new Error("Client has already been disposed.");
           }
           const parsedUrl = new URL(requestUrl);
-          let info8 = this._prepareRequest(verb, parsedUrl, headers);
+          let info6 = this._prepareRequest(verb, parsedUrl, headers);
           const maxTries = this._allowRetries && RetryableHttpVerbs.includes(verb) ? this._maxRetries + 1 : 1;
           let numTries = 0;
           let response;
           do {
-            response = yield this.requestRaw(info8, data);
+            response = yield this.requestRaw(info6, data);
             if (response && response.message && response.message.statusCode === HttpCodes.Unauthorized) {
               let authenticationHandler;
               for (const handler of this.handlers) {
@@ -20321,7 +20322,7 @@ var require_lib = __commonJS({
                 }
               }
               if (authenticationHandler) {
-                return authenticationHandler.handleAuthentication(this, info8, data);
+                return authenticationHandler.handleAuthentication(this, info6, data);
               } else {
                 return response;
               }
@@ -20344,8 +20345,8 @@ var require_lib = __commonJS({
                   }
                 }
               }
-              info8 = this._prepareRequest(verb, parsedRedirectUrl, headers);
-              response = yield this.requestRaw(info8, data);
+              info6 = this._prepareRequest(verb, parsedRedirectUrl, headers);
+              response = yield this.requestRaw(info6, data);
               redirectsRemaining--;
             }
             if (!response.message.statusCode || !HttpResponseRetryCodes.includes(response.message.statusCode)) {
@@ -20374,7 +20375,7 @@ var require_lib = __commonJS({
        * @param info
        * @param data
        */
-      requestRaw(info8, data) {
+      requestRaw(info6, data) {
         return __awaiter5(this, void 0, void 0, function* () {
           return new Promise((resolve10, reject) => {
             function callbackForResult(err, res) {
@@ -20387,7 +20388,7 @@ var require_lib = __commonJS({
               }
             }
             __name(callbackForResult, "callbackForResult");
-            this.requestRawWithCallback(info8, data, callbackForResult);
+            this.requestRawWithCallback(info6, data, callbackForResult);
           });
         });
       }
@@ -20397,12 +20398,12 @@ var require_lib = __commonJS({
        * @param data
        * @param onResult
        */
-      requestRawWithCallback(info8, data, onResult) {
+      requestRawWithCallback(info6, data, onResult) {
         if (typeof data === "string") {
-          if (!info8.options.headers) {
-            info8.options.headers = {};
+          if (!info6.options.headers) {
+            info6.options.headers = {};
           }
-          info8.options.headers["Content-Length"] = Buffer.byteLength(data, "utf8");
+          info6.options.headers["Content-Length"] = Buffer.byteLength(data, "utf8");
         }
         let callbackCalled = false;
         function handleResult(err, res) {
@@ -20412,7 +20413,7 @@ var require_lib = __commonJS({
           }
         }
         __name(handleResult, "handleResult");
-        const req = info8.httpModule.request(info8.options, (msg) => {
+        const req = info6.httpModule.request(info6.options, (msg) => {
           const res = new HttpClientResponse(msg);
           handleResult(void 0, res);
         });
@@ -20424,7 +20425,7 @@ var require_lib = __commonJS({
           if (socket) {
             socket.end();
           }
-          handleResult(new Error(`Request timeout: ${info8.options.path}`));
+          handleResult(new Error(`Request timeout: ${info6.options.path}`));
         });
         req.on("error", function(err) {
           handleResult(err);
@@ -20460,27 +20461,27 @@ var require_lib = __commonJS({
         return this._getProxyAgentDispatcher(parsedUrl, proxyUrl);
       }
       _prepareRequest(method, requestUrl, headers) {
-        const info8 = {};
-        info8.parsedUrl = requestUrl;
-        const usingSsl = info8.parsedUrl.protocol === "https:";
-        info8.httpModule = usingSsl ? https : http;
+        const info6 = {};
+        info6.parsedUrl = requestUrl;
+        const usingSsl = info6.parsedUrl.protocol === "https:";
+        info6.httpModule = usingSsl ? https : http;
         const defaultPort = usingSsl ? 443 : 80;
-        info8.options = {};
-        info8.options.host = info8.parsedUrl.hostname;
-        info8.options.port = info8.parsedUrl.port ? parseInt(info8.parsedUrl.port) : defaultPort;
-        info8.options.path = (info8.parsedUrl.pathname || "") + (info8.parsedUrl.search || "");
-        info8.options.method = method;
-        info8.options.headers = this._mergeHeaders(headers);
+        info6.options = {};
+        info6.options.host = info6.parsedUrl.hostname;
+        info6.options.port = info6.parsedUrl.port ? parseInt(info6.parsedUrl.port) : defaultPort;
+        info6.options.path = (info6.parsedUrl.pathname || "") + (info6.parsedUrl.search || "");
+        info6.options.method = method;
+        info6.options.headers = this._mergeHeaders(headers);
         if (this.userAgent != null) {
-          info8.options.headers["user-agent"] = this.userAgent;
+          info6.options.headers["user-agent"] = this.userAgent;
         }
-        info8.options.agent = this._getAgent(info8.parsedUrl);
+        info6.options.agent = this._getAgent(info6.parsedUrl);
         if (this.handlers) {
           for (const handler of this.handlers) {
-            handler.prepareRequest(info8.options);
+            handler.prepareRequest(info6.options);
           }
         }
-        return info8;
+        return info6;
       }
       _mergeHeaders(headers) {
         if (this.requestOptions && this.requestOptions.headers) {
@@ -20889,7 +20890,7 @@ var require_summary = __commonJS({
     exports$1.summary = exports$1.markdownSummary = exports$1.SUMMARY_DOCS_URL = exports$1.SUMMARY_ENV_VAR = void 0;
     var os_1 = __require("os");
     var fs_1 = __require("fs");
-    var { access, appendFile, writeFile } = fs_1.promises;
+    var { access, appendFile, writeFile: writeFile2 } = fs_1.promises;
     exports$1.SUMMARY_ENV_VAR = "GITHUB_STEP_SUMMARY";
     exports$1.SUMMARY_DOCS_URL = "https://docs.github.com/actions/using-workflows/workflow-commands-for-github-actions#adding-a-job-summary";
     var Summary = class {
@@ -20950,7 +20951,7 @@ var require_summary = __commonJS({
         return __awaiter5(this, void 0, void 0, function* () {
           const overwrite = !!(options === null || options === void 0 ? void 0 : options.overwrite);
           const filePath = yield this.filePath();
-          const writeFunc = overwrite ? writeFile : appendFile;
+          const writeFunc = overwrite ? writeFile2 : appendFile;
           yield writeFunc(filePath, this._buffer, { encoding: "utf8" });
           return this.emptyBuffer();
         });
@@ -22321,7 +22322,7 @@ var require_platform = __commonJS({
     var os_1 = __importDefault(__require("os"));
     var exec3 = __importStar(require_exec());
     var getWindowsInfo = /* @__PURE__ */ __name(() => __awaiter5(void 0, void 0, void 0, function* () {
-      const { stdout: version2 } = yield exec3.getExecOutput('powershell -command "(Get-CimInstance -ClassName Win32_OperatingSystem).Version"', void 0, {
+      const { stdout: version3 } = yield exec3.getExecOutput('powershell -command "(Get-CimInstance -ClassName Win32_OperatingSystem).Version"', void 0, {
         silent: true
       });
       const { stdout: name } = yield exec3.getExecOutput('powershell -command "(Get-CimInstance -ClassName Win32_OperatingSystem).Caption"', void 0, {
@@ -22329,7 +22330,7 @@ var require_platform = __commonJS({
       });
       return {
         name: name.trim(),
-        version: version2.trim()
+        version: version3.trim()
       };
     }), "getWindowsInfo");
     var getMacOsInfo = /* @__PURE__ */ __name(() => __awaiter5(void 0, void 0, void 0, function* () {
@@ -22337,21 +22338,21 @@ var require_platform = __commonJS({
       const { stdout } = yield exec3.getExecOutput("sw_vers", void 0, {
         silent: true
       });
-      const version2 = (_b = (_a = stdout.match(/ProductVersion:\s*(.+)/)) === null || _a === void 0 ? void 0 : _a[1]) !== null && _b !== void 0 ? _b : "";
+      const version3 = (_b = (_a = stdout.match(/ProductVersion:\s*(.+)/)) === null || _a === void 0 ? void 0 : _a[1]) !== null && _b !== void 0 ? _b : "";
       const name = (_d = (_c = stdout.match(/ProductName:\s*(.+)/)) === null || _c === void 0 ? void 0 : _c[1]) !== null && _d !== void 0 ? _d : "";
       return {
         name,
-        version: version2
+        version: version3
       };
     }), "getMacOsInfo");
     var getLinuxInfo = /* @__PURE__ */ __name(() => __awaiter5(void 0, void 0, void 0, function* () {
       const { stdout } = yield exec3.getExecOutput("lsb_release", ["-i", "-r", "-s"], {
         silent: true
       });
-      const [name, version2] = stdout.trim().split("\n");
+      const [name, version3] = stdout.trim().split("\n");
       return {
         name,
-        version: version2
+        version: version3
       };
     }), "getLinuxInfo");
     exports$1.platform = os_1.default.platform();
@@ -22460,11 +22461,11 @@ var require_core = __commonJS({
     }
     __name(exportVariable, "exportVariable");
     exports$1.exportVariable = exportVariable;
-    function setSecret(secret) {
+    function setSecret2(secret) {
       (0, command_1.issueCommand)("add-mask", {}, secret);
     }
-    __name(setSecret, "setSecret");
-    exports$1.setSecret = setSecret;
+    __name(setSecret2, "setSecret");
+    exports$1.setSecret = setSecret2;
     function addPath(inputPath) {
       const filePath = process.env["GITHUB_PATH"] || "";
       if (filePath) {
@@ -22510,7 +22511,7 @@ Support boolean input list: \`true | True | TRUE | false | False | FALSE\``);
     }
     __name(getBooleanInput, "getBooleanInput");
     exports$1.getBooleanInput = getBooleanInput;
-    function setOutput3(name, value2) {
+    function setOutput4(name, value2) {
       const filePath = process.env["GITHUB_OUTPUT"] || "";
       if (filePath) {
         return (0, file_command_1.issueFileCommand)("OUTPUT", (0, file_command_1.prepareKeyValueMessage)(name, value2));
@@ -22518,8 +22519,8 @@ Support boolean input list: \`true | True | TRUE | false | False | FALSE\``);
       process.stdout.write(os3.EOL);
       (0, command_1.issueCommand)("set-output", { name }, (0, utils_1.toCommandValue)(value2));
     }
-    __name(setOutput3, "setOutput");
-    exports$1.setOutput = setOutput3;
+    __name(setOutput4, "setOutput");
+    exports$1.setOutput = setOutput4;
     function setCommandEcho(enabled) {
       (0, command_1.issue)("echo", enabled ? "on" : "off");
     }
@@ -22536,11 +22537,11 @@ Support boolean input list: \`true | True | TRUE | false | False | FALSE\``);
     }
     __name(isDebug, "isDebug");
     exports$1.isDebug = isDebug;
-    function debug6(message) {
+    function debug5(message) {
       (0, command_1.issueCommand)("debug", {}, message);
     }
-    __name(debug6, "debug");
-    exports$1.debug = debug6;
+    __name(debug5, "debug");
+    exports$1.debug = debug5;
     function error2(message, properties = {}) {
       (0, command_1.issueCommand)("error", (0, utils_1.toCommandProperties)(properties), message instanceof Error ? message.toString() : message);
     }
@@ -22556,11 +22557,11 @@ Support boolean input list: \`true | True | TRUE | false | False | FALSE\``);
     }
     __name(notice, "notice");
     exports$1.notice = notice;
-    function info8(message) {
+    function info6(message) {
       process.stdout.write(message + os3.EOL);
     }
-    __name(info8, "info");
-    exports$1.info = info8;
+    __name(info6, "info");
+    exports$1.info = info6;
     function startGroup(name) {
       (0, command_1.issue)("group", name);
     }
@@ -23137,8 +23138,8 @@ var require_dist_node2 = __commonJS({
       return operator === ";" || operator === "&" || operator === "?";
     }
     __name(isKeyOperator, "isKeyOperator");
-    function getValues(context3, operator, key, modifier) {
-      var value2 = context3[key], result = [];
+    function getValues(context4, operator, key, modifier) {
+      var value2 = context4[key], result = [];
       if (isDefined2(value2) && value2 !== "") {
         if (typeof value2 === "string" || typeof value2 === "number" || typeof value2 === "boolean") {
           value2 = value2.toString();
@@ -23204,11 +23205,11 @@ var require_dist_node2 = __commonJS({
       };
     }
     __name(parseUrl, "parseUrl");
-    function expand(template, context3) {
+    function expand(template, context4) {
       var operators = ["+", "#", ".", "/", ";", "?", "&"];
       template = template.replace(
         /\{([^\{\}]+)\}|([^\{\}]+)/g,
-        function(_4, expression, literal) {
+        function(_4, expression, literal2) {
           if (expression) {
             let operator = "";
             const values = [];
@@ -23218,7 +23219,7 @@ var require_dist_node2 = __commonJS({
             }
             expression.split(/,/g).forEach(function(variable) {
               var tmp = /([^:\*]*)(?::(\d+)|(\*))?/.exec(variable);
-              values.push(getValues(context3, operator, tmp[1], tmp[2] || tmp[3]));
+              values.push(getValues(context4, operator, tmp[1], tmp[2] || tmp[3]));
             });
             if (operator && operator !== "+") {
               var separator = ",";
@@ -23232,7 +23233,7 @@ var require_dist_node2 = __commonJS({
               return values.join(",");
             }
           } else {
-            return encodeReserved(literal);
+            return encodeReserved(literal2);
           }
         }
       );
@@ -27073,13 +27074,13 @@ var require_directives = __commonJS({
               onError(0, "%YAML directive should contain exactly one part");
               return false;
             }
-            const [version2] = parts;
-            if (version2 === "1.1" || version2 === "1.2") {
-              this.yaml.version = version2;
+            const [version3] = parts;
+            if (version3 === "1.1" || version3 === "1.2") {
+              this.yaml.version = version3;
               return true;
             } else {
-              const isValid = /^\d+\.\d+$/.test(version2);
-              onError(6, `Unsupported YAML version ${version2}`, isValid);
+              const isValid = /^\d+\.\d+$/.test(version3);
+              onError(6, `Unsupported YAML version ${version3}`, isValid);
               return false;
             }
           }
@@ -28042,9 +28043,9 @@ ${indent}`) + "'";
         return quotedString(value2, ctx);
       }
       const indent = ctx.indent || (ctx.forceBlockIndent || containsDocumentMarker(value2) ? "  " : "");
-      const literal = blockQuote === "literal" ? true : blockQuote === "folded" || type === Scalar.Scalar.BLOCK_FOLDED ? false : type === Scalar.Scalar.BLOCK_LITERAL ? true : !lineLengthOverLimit(value2, lineWidth, indent.length);
+      const literal2 = blockQuote === "literal" ? true : blockQuote === "folded" || type === Scalar.Scalar.BLOCK_FOLDED ? false : type === Scalar.Scalar.BLOCK_LITERAL ? true : !lineLengthOverLimit(value2, lineWidth, indent.length);
       if (!value2)
-        return literal ? "|\n" : ">\n";
+        return literal2 ? "|\n" : ">\n";
       let chomp;
       let endStart;
       for (endStart = value2.length; endStart > 0; --endStart) {
@@ -28093,7 +28094,7 @@ ${indent}`) + "'";
         if (onComment)
           onComment();
       }
-      if (!literal) {
+      if (!literal2) {
         const foldedValue = value2.replace(/\n+/g, "\n$&").replace(/(?:^|\n)([\t ].*)(?:([\n\t ]*)\n(?![\n\t ]))?/g, "$1$2").replace(/\n+/g, `$&${indent}`);
         let literalFallback = false;
         const foldOptions = getFoldOptions(ctx, true);
@@ -28445,11 +28446,11 @@ ${ctx.indent}`;
 var require_log = __commonJS({
   "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/log.js"(exports$1) {
     var node_process = __require("process");
-    function debug6(logLevel, ...messages) {
+    function debug5(logLevel, ...messages) {
       if (logLevel === "debug")
         console.log(...messages);
     }
-    __name(debug6, "debug");
+    __name(debug5, "debug");
     function warn(logLevel, warning6) {
       if (logLevel === "debug" || logLevel === "warn") {
         if (typeof node_process.emitWarning === "function")
@@ -28459,7 +28460,7 @@ var require_log = __commonJS({
       }
     }
     __name(warn, "warn");
-    exports$1.debug = debug6;
+    exports$1.debug = debug5;
     exports$1.warn = warn;
   }
 });
@@ -30222,14 +30223,14 @@ var require_Document = __commonJS({
           version: "1.2"
         }, options);
         this.options = opt;
-        let { version: version2 } = opt;
+        let { version: version3 } = opt;
         if (options?._directives) {
           this.directives = options._directives.atDocument();
           if (this.directives.yaml.explicit)
-            version2 = this.directives.yaml.version;
+            version3 = this.directives.yaml.version;
         } else
-          this.directives = new directives.Directives({ version: version2 });
-        this.setSchema(version2, options);
+          this.directives = new directives.Directives({ version: version3 });
+        this.setSchema(version3, options);
         this.contents = value2 === void 0 ? null : this.createNode(value2, _replacer, options);
       }
       /**
@@ -30409,11 +30410,11 @@ var require_Document = __commonJS({
        *
        * Overrides all previously set schema options.
        */
-      setSchema(version2, options = {}) {
-        if (typeof version2 === "number")
-          version2 = String(version2);
+      setSchema(version3, options = {}) {
+        if (typeof version3 === "number")
+          version3 = String(version3);
         let opt;
-        switch (version2) {
+        switch (version3) {
           case "1.1":
             if (this.directives)
               this.directives.yaml.version = "1.1";
@@ -30424,9 +30425,9 @@ var require_Document = __commonJS({
           case "1.2":
           case "next":
             if (this.directives)
-              this.directives.yaml.version = version2;
+              this.directives.yaml.version = version3;
             else
-              this.directives = new directives.Directives({ version: version2 });
+              this.directives = new directives.Directives({ version: version3 });
             opt = { resolveKnownTags: true, schema: "core" };
             break;
           case null:
@@ -30435,7 +30436,7 @@ var require_Document = __commonJS({
             opt = null;
             break;
           default: {
-            const sv = JSON.stringify(version2);
+            const sv = JSON.stringify(version3);
             throw new Error(`Expected '1.1', '1.2' or null as first argument, but found: ${sv}`);
           }
         }
@@ -32153,15 +32154,15 @@ var require_cst_scalar = __commonJS({
       return null;
     }
     __name(resolveAsScalar, "resolveAsScalar");
-    function createScalarToken(value2, context3) {
-      const { implicitKey = false, indent, inFlow = false, offset = -1, type = "PLAIN" } = context3;
+    function createScalarToken(value2, context4) {
+      const { implicitKey = false, indent, inFlow = false, offset = -1, type = "PLAIN" } = context4;
       const source = stringifyString.stringifyString({ type, value: value2 }, {
         implicitKey,
         indent: indent > 0 ? " ".repeat(indent) : "",
         inFlow,
         options: { blockQuote: true, lineWidth: -1 }
       });
-      const end = context3.end ?? [
+      const end = context4.end ?? [
         { type: "newline", offset: -1, indent, source: "\n" }
       ];
       switch (source[0]) {
@@ -32186,8 +32187,8 @@ var require_cst_scalar = __commonJS({
       }
     }
     __name(createScalarToken, "createScalarToken");
-    function setScalarValue(token, value2, context3 = {}) {
-      let { afterKey = false, implicitKey = false, inFlow = false, type } = context3;
+    function setScalarValue(token, value2, context4 = {}) {
+      let { afterKey = false, implicitKey = false, inFlow = false, type } = context4;
       let indent = "indent" in token ? token.indent : null;
       if (afterKey && typeof indent === "number")
         indent += 2;
@@ -34723,7 +34724,7 @@ var require_to_regex_range = __commonJS({
         stop = countZeros(max + 1, zeros) - 1;
       }
       stops = [...stops];
-      stops.sort(compare2);
+      stops.sort(compare3);
       return stops;
     }
     __name(splitToRanges, "splitToRanges");
@@ -34800,10 +34801,10 @@ var require_to_regex_range = __commonJS({
       return arr;
     }
     __name(zip, "zip");
-    function compare2(a2, b2) {
+    function compare3(a2, b2) {
       return a2 > b2 ? 1 : b2 > a2 ? -1 : 0;
     }
-    __name(compare2, "compare");
+    __name(compare3, "compare");
     function contains(arr, key, val) {
       return arr.some((ele) => ele[key] === val);
     }
@@ -36557,15 +36558,15 @@ var require_parse3 = __commonJS({
         extglobs.push(token);
       }, "extglobOpen");
       const extglobClose = /* @__PURE__ */ __name((token) => {
-        const literal = input.slice(token.startIndex, state.index + 1);
+        const literal2 = input.slice(token.startIndex, state.index + 1);
         const body = input.slice(token.startIndex + 2, state.index);
         const analysis = analyzeRepeatedExtglob(body, opts);
         if ((token.type === "plus" || token.type === "star") && analysis.risky) {
           const safeOutput = analysis.safeOutput ? (token.output ? "" : ONE_CHAR) + (opts.capture ? `(${analysis.safeOutput})` : analysis.safeOutput) : void 0;
           const open2 = tokens[token.tokensIndex];
           open2.type = "text";
-          open2.value = literal;
-          open2.output = safeOutput || utils.escapeRegex(literal);
+          open2.value = literal2;
+          open2.output = safeOutput || utils.escapeRegex(literal2);
           for (let i2 = token.tokensIndex + 1; i2 < tokens.length; i2++) {
             tokens[i2].value = "";
             tokens[i2].output = "";
@@ -38567,11 +38568,11 @@ var require_reusify = __commonJS({
 var require_queue = __commonJS({
   "node_modules/.pnpm/fastq@1.20.3/node_modules/fastq/queue.js"(exports$1, module3) {
     var reusify = require_reusify();
-    function fastqueue(context3, worker, _concurrency) {
-      if (typeof context3 === "function") {
+    function fastqueue(context4, worker, _concurrency) {
+      if (typeof context4 === "function") {
         _concurrency = worker;
-        worker = context3;
-        context3 = null;
+        worker = context4;
+        context4 = null;
       }
       if (!(_concurrency >= 1)) {
         throw new Error("fastqueue concurrency must be equal to or greater than 1");
@@ -38656,7 +38657,7 @@ var require_queue = __commonJS({
       }
       function push(value2, done) {
         var current = cache.get();
-        current.context = context3;
+        current.context = context4;
         current.release = release;
         current.value = value2;
         current.callback = done || noop;
@@ -38672,12 +38673,12 @@ var require_queue = __commonJS({
           }
         } else {
           _running++;
-          worker.call(context3, current.value, current.worked);
+          worker.call(context4, current.value, current.worked);
         }
       }
       function unshift(value2, done) {
         var current = cache.get();
-        current.context = context3;
+        current.context = context4;
         current.release = release;
         current.value = value2;
         current.callback = done || noop;
@@ -38693,7 +38694,7 @@ var require_queue = __commonJS({
           }
         } else {
           _running++;
-          worker.call(context3, current.value, current.worked);
+          worker.call(context4, current.value, current.worked);
         }
       }
       function release(holder) {
@@ -38708,7 +38709,7 @@ var require_queue = __commonJS({
             }
             queueHead = next.next;
             next.next = null;
-            worker.call(context3, next.value, next.worked);
+            worker.call(context4, next.value, next.worked);
             if (queueTail === null) {
               self.empty();
             }
@@ -38739,7 +38740,7 @@ var require_queue = __commonJS({
           var callback = current.callback;
           var errorHandler2 = current.errorHandler;
           var val = current.value;
-          var context4 = current.context;
+          var context5 = current.context;
           current.value = null;
           current.callback = noop;
           current.errorHandler = null;
@@ -38747,7 +38748,7 @@ var require_queue = __commonJS({
           if (errorHandler2) {
             errorHandler2(new Error("abort"), val);
           }
-          callback.call(context4, new Error("abort"));
+          callback.call(context5, new Error("abort"));
           cache.release(current);
           current = next;
         }
@@ -38783,11 +38784,11 @@ var require_queue = __commonJS({
       }, "worked");
     }
     __name(Task, "Task");
-    function queueAsPromised(context3, worker, _concurrency) {
-      if (typeof context3 === "function") {
+    function queueAsPromised(context4, worker, _concurrency) {
+      if (typeof context4 === "function") {
         _concurrency = worker;
-        worker = context3;
-        context3 = null;
+        worker = context4;
+        context4 = null;
       }
       function asyncWrapper(arg, cb) {
         worker.call(this, arg).then(function(res) {
@@ -38795,7 +38796,7 @@ var require_queue = __commonJS({
         }, cb);
       }
       __name(asyncWrapper, "asyncWrapper");
-      var queue = fastqueue(context3, asyncWrapper, _concurrency);
+      var queue = fastqueue(context4, asyncWrapper, _concurrency);
       var pushCb = queue.push;
       var unshiftCb = queue.unshift;
       queue.push = push;
@@ -39467,7 +39468,7 @@ var require_partial = __commonJS({
       match(filepath) {
         const parts = filepath.split("/");
         const levels = parts.length;
-        const patterns = this._storage.filter((info8) => !info8.complete || info8.segments.length > levels);
+        const patterns = this._storage.filter((info6) => !info6.complete || info6.segments.length > levels);
         for (const pattern of patterns) {
           const section = pattern.sections[0];
           if (!pattern.complete && levels > section.length) {
@@ -41972,7 +41973,7 @@ var require_code2 = __commonJS({
     }
     __name(schemaProperties, "schemaProperties");
     exports$1.schemaProperties = schemaProperties;
-    function callValidateCode({ schemaCode, data, it: { gen, topSchemaRef, schemaPath, errorPath }, it: it2 }, func, context3, passSchema) {
+    function callValidateCode({ schemaCode, data, it: { gen, topSchemaRef, schemaPath, errorPath }, it: it2 }, func, context4, passSchema) {
       const dataAndSchema = passSchema ? (0, codegen_1._)`${schemaCode}, ${data}, ${topSchemaRef}${schemaPath}` : data;
       const valCxt = [
         [names_1.default.instancePath, (0, codegen_1.strConcat)(names_1.default.instancePath, errorPath)],
@@ -41983,7 +41984,7 @@ var require_code2 = __commonJS({
       if (it2.opts.dynamicRef)
         valCxt.push([names_1.default.dynamicAnchors, names_1.default.dynamicAnchors]);
       const args = (0, codegen_1._)`${dataAndSchema}, ${gen.object(...valCxt)}`;
-      return context3 !== codegen_1.nil ? (0, codegen_1._)`${func}.call(${context3}, ${args})` : (0, codegen_1._)`${func}(${args})`;
+      return context4 !== codegen_1.nil ? (0, codegen_1._)`${func}.call(${context4}, ${args})` : (0, codegen_1._)`${func}(${args})`;
     }
     __name(callValidateCode, "callValidateCode");
     exports$1.callValidateCode = callValidateCode;
@@ -47304,8 +47305,8 @@ var require_formats = __commonJS({
   "node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/formats.js"(exports$1) {
     Object.defineProperty(exports$1, "__esModule", { value: true });
     exports$1.formatNames = exports$1.fastFormats = exports$1.fullFormats = void 0;
-    function fmtDef(validate, compare2) {
-      return { validate, compare: compare2 };
+    function fmtDef(validate, compare3) {
+      return { validate, compare: compare3 };
     }
     __name(fmtDef, "fmtDef");
     exports$1.fullFormats = {
@@ -47796,14 +47797,14 @@ function normalizeJsonDiffOutput(parsed) {
       }
     }
   }
-  const summary = {
+  const summary2 = {
     breaking: changes.filter((c2) => c2.severity === "breaking").length,
     nonBreaking: changes.filter((c2) => c2.severity === "non-breaking").length,
     patch: changes.filter((c2) => c2.severity === "patch").length,
     unknown: changes.filter((c2) => c2.severity === "unknown").length
   };
-  const suggestedBump = summary.breaking > 0 ? "major" : summary.nonBreaking > 0 ? "minor" : summary.patch > 0 ? "patch" : "none";
-  return { contract: "", changes, summary, suggestedBump };
+  const suggestedBump = summary2.breaking > 0 ? "major" : summary2.nonBreaking > 0 ? "minor" : summary2.patch > 0 ? "patch" : "none";
+  return { contract: "", changes, summary: summary2, suggestedBump };
 }
 function normalizeChange(item) {
   if (typeof item !== "object" || item === null) {
@@ -47861,14 +47862,14 @@ function parseLineDiffOutput(output) {
       message: line.trim()
     });
   }
-  const summary = {
+  const summary2 = {
     breaking: changes.filter((c2) => c2.severity === "breaking").length,
     nonBreaking: 0,
     patch: 0,
     unknown: changes.filter((c2) => c2.severity === "unknown").length
   };
-  const suggestedBump = summary.breaking > 0 ? "major" : "none";
-  return { contract: "", changes, summary, suggestedBump };
+  const suggestedBump = summary2.breaking > 0 ? "major" : "none";
+  return { contract: "", changes, summary: summary2, suggestedBump };
 }
 var init_runner = __esm({
   "node_modules/.pnpm/@contractual+governance@0.1.0-beta.5/node_modules/@contractual/governance/dist/runner.js"() {
@@ -49359,9 +49360,9 @@ var require_parse4 = __commonJS({
           safeChars.push(...chars);
           continue;
         }
-        const literal = normalizeSimpleBranch(branch);
-        if (literal && literal.length === 1) {
-          safeChars.push(literal);
+        const literal2 = normalizeSimpleBranch(branch);
+        if (literal2 && literal2.length === 1) {
+          safeChars.push(literal2);
           continue;
         }
         combinable = false;
@@ -49513,15 +49514,15 @@ var require_parse4 = __commonJS({
         extglobs.push(token);
       }, "extglobOpen");
       const extglobClose = /* @__PURE__ */ __name((token) => {
-        const literal = input.slice(token.startIndex, state.index + 1);
+        const literal2 = input.slice(token.startIndex, state.index + 1);
         const body = input.slice(token.startIndex + 2, state.index);
         const analysis = analyzeRepeatedExtglob(body, opts);
         if ((token.type === "plus" || token.type === "star") && analysis.risky) {
           const safeOutput = analysis.safeOutput ? (token.output ? "" : ONE_CHAR) + (opts.capture ? `(${analysis.safeOutput})` : analysis.safeOutput) : void 0;
           const open2 = tokens[token.tokensIndex];
           open2.type = "text";
-          open2.value = literal;
-          open2.output = safeOutput || utils.escapeRegex(literal);
+          open2.value = literal2;
+          open2.output = safeOutput || utils.escapeRegex(literal2);
           for (let i2 = token.tokensIndex + 1; i2 < tokens.length; i2++) {
             tokens[i2].value = "";
             tokens[i2].output = "";
@@ -57273,14 +57274,14 @@ var init_schema_constraint_changed = __esm({
     __name(judgeKeyword, "judgeKeyword");
     __name(judgeBound, "judgeBound");
     SchemaConstraintChanged = /* @__PURE__ */ __name(() => ({
-      Schema(change, context3) {
+      Schema(change, context4) {
         if (change.kind !== "modified")
-          return judgeSubschema(change, context3);
+          return judgeSubschema(change, context4);
         const side = [LOWER, UPPER].find(({ inclusive, exclusive }) => change.property === inclusive || change.property === exclusive);
         if (side)
-          judgeBound(change, side, context3);
+          judgeBound(change, side, context4);
         else
-          judgeKeyword(change, context3);
+          judgeKeyword(change, context4);
       },
       SchemaList: judgeSubschema,
       SchemaMap: judgeSubschema,
@@ -59592,7 +59593,7 @@ var require_code4 = __commonJS({
     }
     __name(schemaProperties, "schemaProperties");
     exports$1.schemaProperties = schemaProperties;
-    function callValidateCode({ schemaCode, data, it: { gen, topSchemaRef, schemaPath, errorPath }, it: it2 }, func, context3, passSchema) {
+    function callValidateCode({ schemaCode, data, it: { gen, topSchemaRef, schemaPath, errorPath }, it: it2 }, func, context4, passSchema) {
       const dataAndSchema = passSchema ? (0, codegen_1._)`${schemaCode}, ${data}, ${topSchemaRef}${schemaPath}` : data;
       const valCxt = [
         [names_1.default.instancePath, (0, codegen_1.strConcat)(names_1.default.instancePath, errorPath)],
@@ -59604,7 +59605,7 @@ var require_code4 = __commonJS({
       if (it2.opts.dynamicRef)
         valCxt.push([names_1.default.dynamicAnchors, names_1.default.dynamicAnchors]);
       const args = (0, codegen_1._)`${dataAndSchema}, ${gen.object(...valCxt)}`;
-      return context3 !== codegen_1.nil ? (0, codegen_1._)`${func}.call(${context3}, ${args})` : (0, codegen_1._)`${func}(${args})`;
+      return context4 !== codegen_1.nil ? (0, codegen_1._)`${func}.call(${context4}, ${args})` : (0, codegen_1._)`${func}(${args})`;
     }
     __name(callValidateCode, "callValidateCode");
     exports$1.callValidateCode = callValidateCode;
@@ -64543,9 +64544,9 @@ function createScorecardLevelsItems(nodeTypes) {
   };
 }
 function createConfigTypes(extraSchemas, config) {
-  const nodeNames = specVersions.flatMap((version2) => {
-    const baseTypes = getTypes(version2);
-    const types = config ? config.extendTypes(baseTypes, version2) : baseTypes;
+  const nodeNames = specVersions.flatMap((version3) => {
+    const baseTypes = getTypes(version3);
+    const types = config ? config.extendTypes(baseTypes, version3) : baseTypes;
     return Object.keys(types);
   });
   const { ctx: nodeTypes } = getNodeTypesFromJSONSchema("rootRedoclyConfigSchema", extraSchemas);
@@ -69870,8 +69871,8 @@ var require_formats2 = __commonJS({
   "node_modules/.pnpm/ajv-formats@3.0.1_@redocly+ajv@8.18.3/node_modules/ajv-formats/dist/formats.js"(exports$1) {
     Object.defineProperty(exports$1, "__esModule", { value: true });
     exports$1.formatNames = exports$1.fastFormats = exports$1.fullFormats = void 0;
-    function fmtDef(validate, compare2) {
-      return { validate, compare: compare2 };
+    function fmtDef(validate, compare3) {
+      return { validate, compare: compare3 };
     }
     __name(fmtDef, "fmtDef");
     exports$1.fullFormats = {
@@ -70703,11 +70704,11 @@ var init_asserts = __esm({
           location: baseLocation.key()
         }).filter(isTruthy);
       }, "required"),
-      contains: /* @__PURE__ */ __name((value2, words, { baseLocation }) => {
+      contains: /* @__PURE__ */ __name((value2, words2, { baseLocation }) => {
         if (typeof value2 === "undefined" || isPlainObject(value2))
           return [];
         const list = Array.isArray(value2) ? value2 : [value2];
-        return words.map((word) => !list.includes(word) && {
+        return words2.map((word) => !list.includes(word) && {
           message: `${word} should be in the list`,
           location: baseLocation
         }).filter(isTruthy);
@@ -70903,8 +70904,8 @@ function groupAssertionRules(config, plugins) {
       const assertion = rule;
       if (plugins) {
         registerCustomAssertions(plugins, assertion);
-        for (const context3 of assertion.where || []) {
-          registerCustomAssertions(plugins, context3);
+        for (const context4 of assertion.where || []) {
+          registerCustomAssertions(plugins, context4);
         }
       }
       assertions2.push({
@@ -71130,48 +71131,48 @@ var init_config = __esm({
         } : problem;
       }
       // oxlint-disable-next-line sonarjs/cognitive-complexity
-      extendTypes(types, version2) {
+      extendTypes(types, version3) {
         let extendedTypes = types;
         for (const plugin of this.plugins) {
           if (plugin.typeExtension !== void 0) {
-            switch (version2) {
+            switch (version3) {
               case "oas3_0":
               case "oas3_1":
               case "oas3_2":
                 if (!plugin.typeExtension.oas3)
                   continue;
-                extendedTypes = plugin.typeExtension.oas3(extendedTypes, version2);
+                extendedTypes = plugin.typeExtension.oas3(extendedTypes, version3);
                 break;
               case "oas2":
                 if (!plugin.typeExtension.oas2)
                   continue;
-                extendedTypes = plugin.typeExtension.oas2(extendedTypes, version2);
+                extendedTypes = plugin.typeExtension.oas2(extendedTypes, version3);
                 break;
               case "async2":
                 if (!plugin.typeExtension.async2)
                   continue;
-                extendedTypes = plugin.typeExtension.async2(extendedTypes, version2);
+                extendedTypes = plugin.typeExtension.async2(extendedTypes, version3);
                 break;
               case "async3":
                 if (!plugin.typeExtension.async3)
                   continue;
-                extendedTypes = plugin.typeExtension.async3(extendedTypes, version2);
+                extendedTypes = plugin.typeExtension.async3(extendedTypes, version3);
                 break;
               case "arazzo1":
               case "arazzo1_1":
                 if (!plugin.typeExtension.arazzo1)
                   continue;
-                extendedTypes = plugin.typeExtension.arazzo1(extendedTypes, version2);
+                extendedTypes = plugin.typeExtension.arazzo1(extendedTypes, version3);
                 break;
               case "overlay1":
                 if (!plugin.typeExtension.overlay1)
                   continue;
-                extendedTypes = plugin.typeExtension.overlay1(extendedTypes, version2);
+                extendedTypes = plugin.typeExtension.overlay1(extendedTypes, version3);
                 break;
               case "openrpc1":
                 if (!plugin.typeExtension.openrpc1)
                   continue;
-                extendedTypes = plugin.typeExtension.openrpc1(extendedTypes, version2);
+                extendedTypes = plugin.typeExtension.openrpc1(extendedTypes, version3);
                 break;
               case "graphql":
                 break;
@@ -71240,8 +71241,8 @@ var init_config = __esm({
           return [];
         return this.plugins.map((plugin) => plugin.diff?.[family]).filter(isDefined);
       }
-      getRulesForSpecVersion(version2) {
-        switch (version2) {
+      getRulesForSpecVersion(version3) {
+        switch (version3) {
           case "oas3": {
             const oas3Rules2 = [];
             this.plugins.forEach((p2) => p2.preprocessors?.oas3 && oas3Rules2.push(p2.preprocessors.oas3));
@@ -71310,11 +71311,11 @@ var init_config = __esm({
       }
       skipRules(rules9) {
         for (const ruleId of rules9 || []) {
-          for (const version2 of specVersions) {
-            if (this.rules[version2][ruleId]) {
-              this.rules[version2][ruleId] = "off";
-            } else if (Array.isArray(this.rules[version2].assertions)) {
-              for (const configurableRule of this.rules[version2].assertions) {
+          for (const version3 of specVersions) {
+            if (this.rules[version3][ruleId]) {
+              this.rules[version3][ruleId] = "off";
+            } else if (Array.isArray(this.rules[version3].assertions)) {
+              for (const configurableRule of this.rules[version3].assertions) {
                 if (configurableRule.assertionId === ruleId) {
                   configurableRule.severity = "off";
                 }
@@ -71325,18 +71326,18 @@ var init_config = __esm({
       }
       skipPreprocessors(preprocessors8) {
         for (const preprocessorId of preprocessors8 || []) {
-          for (const version2 of specVersions) {
-            if (this.preprocessors[version2][preprocessorId]) {
-              this.preprocessors[version2][preprocessorId] = "off";
+          for (const version3 of specVersions) {
+            if (this.preprocessors[version3][preprocessorId]) {
+              this.preprocessors[version3][preprocessorId] = "off";
             }
           }
         }
       }
       skipDecorators(decorators8) {
         for (const decoratorId of decorators8 || []) {
-          for (const version2 of specVersions) {
-            if (this.decorators[version2][decoratorId]) {
-              this.decorators[version2][decoratorId] = "off";
+          for (const version3 of specVersions) {
+            if (this.decorators[version3][decoratorId]) {
+              this.decorators[version3][decoratorId] = "off";
             }
           }
         }
@@ -71683,11 +71684,11 @@ var init_info_description_override = __esm({
     InfoDescriptionOverride = /* @__PURE__ */ __name(({ filePath }) => {
       return {
         Info: {
-          leave(info8, { report, location, config }) {
+          leave(info6, { report, location, config }) {
             if (!filePath)
               throw new Error(`Parameter "filePath" is not provided for "info-description-override" rule`);
             try {
-              info8.description = readFileAsStringSync(resolveRelativePath(filePath, config?.configPath));
+              info6.description = readFileAsStringSync(resolveRelativePath(filePath, config?.configPath));
             } catch (e2) {
               report({
                 message: `Failed to read markdown override file for "info.description".
@@ -71710,12 +71711,12 @@ var init_info_override = __esm({
     InfoOverride = /* @__PURE__ */ __name((newInfo) => {
       return {
         Info: {
-          leave(info8) {
+          leave(info6) {
             if (!isPlainObject(newInfo)) {
               throw new Error(`"info-override" decorator should be called with an object`);
             }
             const { severity: _4, ...rest } = newInfo;
-            Object.assign(info8, rest);
+            Object.assign(info6, rest);
           }
         }
       };
@@ -72404,9 +72405,9 @@ function buildVisitorObject(assertion, subjectVisitor) {
   }
   let currentVisitorLevel = {};
   const visitor = currentVisitorLevel;
-  const context3 = assertion.where;
-  for (let index = 0; index < context3.length; index++) {
-    const assertionDefinitionNode = context3[index];
+  const context4 = assertion.where;
+  for (let index = 0; index < context4.length; index++) {
+    const assertionDefinitionNode = context4[index];
     const wherePath = `${assertion.assertionId} -> where -> [${index}]`;
     if (!isString(assertionDefinitionNode.subject?.type)) {
       throw new Error(`${wherePath}: 'type' (String) is required`);
@@ -72420,7 +72421,7 @@ function buildVisitorObject(assertion, subjectVisitor) {
     const nodeVisitor = {
       ...(locatorPredicates.length || assertsToApply.length) && { skip: skipFunction }
     };
-    if (assertionDefinitionNode.subject.type === assertion.subject.type && index === context3.length - 1) {
+    if (assertionDefinitionNode.subject.type === assertion.subject.type && index === context4.length - 1) {
       targetVisitor[assertion.subject.type] = {
         enter: subjectVisitor,
         ...nodeVisitor.skip && { skip: nodeVisitor.skip } || targetVisitorSkipFunction && {
@@ -73543,13 +73544,13 @@ var init_no_x_security_both_scheme_and_scheme_name = __esm({
       __name(validate, "validate");
       return {
         Workflow: {
-          enter(workflow, context3) {
-            validate(workflow?.["x-security"], context3);
+          enter(workflow, context4) {
+            validate(workflow?.["x-security"], context4);
           }
         },
         Step: {
-          enter(step, context3) {
-            validate(step?.["x-security"], context3);
+          enter(step, context4) {
+            validate(step?.["x-security"], context4);
           }
         }
       };
@@ -73929,13 +73930,13 @@ var init_x_security_scheme_required_values = __esm({
     XSecuritySchemaRequiredValues = /* @__PURE__ */ __name(() => {
       return {
         Step: {
-          enter(step, context3) {
-            validateSecuritySchemas(step?.["x-security"], context3);
+          enter(step, context4) {
+            validateSecuritySchemas(step?.["x-security"], context4);
           }
         },
         Workflow: {
-          enter(workflow, context3) {
-            validateSecuritySchemas(workflow?.["x-security"], context3);
+          enter(workflow, context4) {
+            validateSecuritySchemas(workflow?.["x-security"], context4);
           }
         }
       };
@@ -78067,8 +78068,8 @@ var init_info_contact = __esm({
     init_utils3();
     InfoContact = /* @__PURE__ */ __name(() => {
       return {
-        Info(info8, { report, location }) {
-          if (!info8.contact) {
+        Info(info6, { report, location }) {
+          if (!info6.contact) {
             report({
               message: missingRequiredField("Info", "contact"),
               location: location.child("contact").key(),
@@ -78090,22 +78091,22 @@ var init_overlay2 = __esm({
 });
 
 // node_modules/.pnpm/@redocly+openapi-core@2.88.0/node_modules/@redocly/openapi-core/lib/detect-spec.js
-function getMajorSpecVersion(version2) {
-  if (version2.startsWith("oas3")) {
+function getMajorSpecVersion(version3) {
+  if (version3.startsWith("oas3")) {
     return "oas3";
-  } else if (version2 === "oas2") {
+  } else if (version3 === "oas2") {
     return "oas2";
-  } else if (version2 === "async2") {
+  } else if (version3 === "async2") {
     return "async2";
-  } else if (version2 === "async3") {
+  } else if (version3 === "async3") {
     return "async3";
-  } else if (version2 === "arazzo1" || version2 === "arazzo1_1") {
+  } else if (version3 === "arazzo1" || version3 === "arazzo1_1") {
     return "arazzo1";
-  } else if (version2 === "overlay1") {
+  } else if (version3 === "overlay1") {
     return "overlay1";
-  } else if (version2 === "openrpc1") {
+  } else if (version3 === "openrpc1") {
     return "openrpc1";
-  } else if (version2 === "graphql") {
+  } else if (version3 === "graphql") {
     return "graphql";
   } else {
     return "oas3";
@@ -79145,8 +79146,8 @@ var require_version = __commonJS({
       value: true
     });
     exports$1.versionInfo = exports$1.version = void 0;
-    var version2 = "16.15.0";
-    exports$1.version = version2;
+    var version3 = "16.15.0";
+    exports$1.version = version3;
     var versionInfo = Object.freeze({
       major: 16,
       minor: 15,
@@ -83495,24 +83496,24 @@ var require_printer = __commonJS({
     __name(render, "render");
     var printDocASTReducer = {
       Name: /* @__PURE__ */ __name((node) => new PrintBuffer(node.value), "Name"),
-      Variable: /* @__PURE__ */ __name((node) => join14(["$", node.name]), "Variable"),
+      Variable: /* @__PURE__ */ __name((node) => join15(["$", node.name]), "Variable"),
       // Document
-      Document: /* @__PURE__ */ __name((node) => join14(node.definitions, "\n\n"), "Document"),
+      Document: /* @__PURE__ */ __name((node) => join15(node.definitions, "\n\n"), "Document"),
       OperationDefinition(node) {
-        const varDefs = hasMultilineItems(node.variableDefinitions) ? wrap2("(\n", join14(node.variableDefinitions, "\n"), "\n)") : wrap2("(", join14(node.variableDefinitions, ", "), ")");
-        const prefix = join14([
+        const varDefs = hasMultilineItems(node.variableDefinitions) ? wrap2("(\n", join15(node.variableDefinitions, "\n"), "\n)") : wrap2("(", join15(node.variableDefinitions, ", "), ")");
+        const prefix = join15([
           wrap2("", node.description, "\n"),
-          join14(
+          join15(
             [
               node.operation,
-              join14([node.name, varDefs]),
-              join14(node.directives, " ")
+              join15([node.name, varDefs]),
+              join15(node.directives, " ")
             ],
             " "
           )
         ]);
-        return join14([
-          node.operation === "query" && prefix.length === node.operation.length ? "" : join14([prefix, " "]),
+        return join15([
+          node.operation === "query" && prefix.length === node.operation.length ? "" : join15([prefix, " "]),
           node.selectionSet
         ]);
       },
@@ -83522,28 +83523,28 @@ var require_printer = __commonJS({
         defaultValue,
         directives,
         description
-      }) => join14([
+      }) => join15([
         wrap2("", description, "\n"),
         variable,
         ": ",
         type,
         wrap2(" = ", defaultValue),
-        wrap2(" ", join14(directives, " "))
+        wrap2(" ", join15(directives, " "))
       ]), "VariableDefinition"),
       SelectionSet: /* @__PURE__ */ __name(({ selections }) => block(selections), "SelectionSet"),
       Field({ alias, name, arguments: args, directives, selectionSet }) {
-        const prefix = join14([wrap2("", alias, ": "), name], "");
-        return join14([
+        const prefix = join15([wrap2("", alias, ": "), name], "");
+        return join15([
           wrappedLineAndArgs(prefix, args),
-          wrap2(" ", join14(directives, " ")),
+          wrap2(" ", join15(directives, " ")),
           wrap2(" ", selectionSet)
         ]);
       },
-      Argument: /* @__PURE__ */ __name(({ name, value: value2 }) => join14([name, ": ", value2]), "Argument"),
+      Argument: /* @__PURE__ */ __name(({ name, value: value2 }) => join15([name, ": ", value2]), "Argument"),
       // Fragments
-      FragmentSpread: /* @__PURE__ */ __name(({ name, directives }) => join14(["...", name, wrap2(" ", join14(directives, " "))]), "FragmentSpread"),
-      InlineFragment: /* @__PURE__ */ __name(({ typeCondition, directives, selectionSet }) => join14(
-        ["...", wrap2("on ", typeCondition), join14(directives, " "), selectionSet],
+      FragmentSpread: /* @__PURE__ */ __name(({ name, directives }) => join15(["...", name, wrap2(" ", join15(directives, " "))]), "FragmentSpread"),
+      InlineFragment: /* @__PURE__ */ __name(({ typeCondition, directives, selectionSet }) => join15(
+        ["...", wrap2("on ", typeCondition), join15(directives, " "), selectionSet],
         " "
       ), "InlineFragment"),
       FragmentDefinition: /* @__PURE__ */ __name(({
@@ -83553,17 +83554,17 @@ var require_printer = __commonJS({
         directives,
         selectionSet,
         description
-      }) => join14([
+      }) => join15([
         wrap2("", description, "\n"),
         // Note: fragment variable definitions are experimental and may be changed
         // or removed in the future.
         "fragment ",
         name,
-        wrap2("(", join14(variableDefinitions, ", "), ")"),
+        wrap2("(", join15(variableDefinitions, ", "), ")"),
         " on ",
         typeCondition,
         " ",
-        wrap2("", join14(directives, " "), " "),
+        wrap2("", join15(directives, " "), " "),
         selectionSet
       ]), "FragmentDefinition"),
       // Value
@@ -83576,24 +83577,24 @@ var require_printer = __commonJS({
       BooleanValue: /* @__PURE__ */ __name(({ value: value2 }) => new PrintBuffer(value2 ? "true" : "false"), "BooleanValue"),
       NullValue: /* @__PURE__ */ __name(() => new PrintBuffer("null"), "NullValue"),
       EnumValue: /* @__PURE__ */ __name(({ value: value2 }) => new PrintBuffer(value2), "EnumValue"),
-      ListValue: /* @__PURE__ */ __name(({ values }) => join14(["[", join14(values, ", "), "]"]), "ListValue"),
-      ObjectValue: /* @__PURE__ */ __name(({ fields }) => join14(["{", join14(fields, ", "), "}"]), "ObjectValue"),
-      ObjectField: /* @__PURE__ */ __name(({ name, value: value2 }) => join14([name, ": ", value2]), "ObjectField"),
+      ListValue: /* @__PURE__ */ __name(({ values }) => join15(["[", join15(values, ", "), "]"]), "ListValue"),
+      ObjectValue: /* @__PURE__ */ __name(({ fields }) => join15(["{", join15(fields, ", "), "}"]), "ObjectValue"),
+      ObjectField: /* @__PURE__ */ __name(({ name, value: value2 }) => join15([name, ": ", value2]), "ObjectField"),
       // Directive
-      Directive: /* @__PURE__ */ __name(({ name, arguments: args }) => join14(["@", name, wrap2("(", join14(args, ", "), ")")]), "Directive"),
+      Directive: /* @__PURE__ */ __name(({ name, arguments: args }) => join15(["@", name, wrap2("(", join15(args, ", "), ")")]), "Directive"),
       // Type
       NamedType: /* @__PURE__ */ __name(({ name }) => name, "NamedType"),
-      ListType: /* @__PURE__ */ __name(({ type }) => join14(["[", type, "]"]), "ListType"),
-      NonNullType: /* @__PURE__ */ __name(({ type }) => join14([type, "!"]), "NonNullType"),
+      ListType: /* @__PURE__ */ __name(({ type }) => join15(["[", type, "]"]), "ListType"),
+      NonNullType: /* @__PURE__ */ __name(({ type }) => join15([type, "!"]), "NonNullType"),
       // Type System Definitions
-      SchemaDefinition: /* @__PURE__ */ __name(({ description, directives, operationTypes }) => join14([
+      SchemaDefinition: /* @__PURE__ */ __name(({ description, directives, operationTypes }) => join15([
         wrap2("", description, "\n"),
-        join14(["schema", join14(directives, " "), block(operationTypes)], " ")
+        join15(["schema", join15(directives, " "), block(operationTypes)], " ")
       ]), "SchemaDefinition"),
-      OperationTypeDefinition: /* @__PURE__ */ __name(({ operation, type }) => join14([operation, ": ", type]), "OperationTypeDefinition"),
-      ScalarTypeDefinition: /* @__PURE__ */ __name(({ description, name, directives }) => join14([
+      OperationTypeDefinition: /* @__PURE__ */ __name(({ operation, type }) => join15([operation, ": ", type]), "OperationTypeDefinition"),
+      ScalarTypeDefinition: /* @__PURE__ */ __name(({ description, name, directives }) => join15([
         wrap2("", description, "\n"),
-        join14(["scalar", name, join14(directives, " ")], " ")
+        join15(["scalar", name, join15(directives, " ")], " ")
       ]), "ScalarTypeDefinition"),
       ObjectTypeDefinition: /* @__PURE__ */ __name(({
         description,
@@ -83601,26 +83602,26 @@ var require_printer = __commonJS({
         interfaces,
         directives,
         fields
-      }) => join14([
+      }) => join15([
         wrap2("", description, "\n"),
-        join14(
+        join15(
           [
             "type",
             name,
-            wrap2("implements ", join14(interfaces, " & ")),
-            join14(directives, " "),
+            wrap2("implements ", join15(interfaces, " & ")),
+            join15(directives, " "),
             block(fields)
           ],
           " "
         )
       ]), "ObjectTypeDefinition"),
-      FieldDefinition: /* @__PURE__ */ __name(({ description, name, arguments: args, type, directives }) => join14([
+      FieldDefinition: /* @__PURE__ */ __name(({ description, name, arguments: args, type, directives }) => join15([
         wrap2("", description, "\n"),
         name,
-        hasMultilineItems(args) ? wrap2("(\n", join14(args, "\n").indent(), "\n)") : wrap2("(", join14(args, ", "), ")"),
+        hasMultilineItems(args) ? wrap2("(\n", join15(args, "\n").indent(), "\n)") : wrap2("(", join15(args, ", "), ")"),
         ": ",
         type,
-        wrap2(" ", join14(directives, " "))
+        wrap2(" ", join15(directives, " "))
       ]), "FieldDefinition"),
       InputValueDefinition: /* @__PURE__ */ __name(({
         description,
@@ -83628,13 +83629,13 @@ var require_printer = __commonJS({
         type,
         defaultValue,
         directives
-      }) => join14([
+      }) => join15([
         wrap2("", description, "\n"),
         name,
         ": ",
         type,
         wrap2(" = ", defaultValue),
-        wrap2(" ", join14(directives, " "))
+        wrap2(" ", join15(directives, " "))
       ]), "InputValueDefinition"),
       InterfaceTypeDefinition: /* @__PURE__ */ __name(({
         description,
@@ -83642,37 +83643,37 @@ var require_printer = __commonJS({
         interfaces,
         directives,
         fields
-      }) => join14([
+      }) => join15([
         wrap2("", description, "\n"),
-        join14(
+        join15(
           [
             "interface",
             name,
-            wrap2("implements ", join14(interfaces, " & ")),
-            join14(directives, " "),
+            wrap2("implements ", join15(interfaces, " & ")),
+            join15(directives, " "),
             block(fields)
           ],
           " "
         )
       ]), "InterfaceTypeDefinition"),
-      UnionTypeDefinition: /* @__PURE__ */ __name(({ description, name, directives, types }) => join14([
+      UnionTypeDefinition: /* @__PURE__ */ __name(({ description, name, directives, types }) => join15([
         wrap2("", description, "\n"),
-        join14(
-          ["union", name, join14(directives, " "), wrap2("= ", join14(types, " | "))],
+        join15(
+          ["union", name, join15(directives, " "), wrap2("= ", join15(types, " | "))],
           " "
         )
       ]), "UnionTypeDefinition"),
-      EnumTypeDefinition: /* @__PURE__ */ __name(({ description, name, directives, values }) => join14([
+      EnumTypeDefinition: /* @__PURE__ */ __name(({ description, name, directives, values }) => join15([
         wrap2("", description, "\n"),
-        join14(["enum", name, join14(directives, " "), block(values)], " ")
+        join15(["enum", name, join15(directives, " "), block(values)], " ")
       ]), "EnumTypeDefinition"),
-      EnumValueDefinition: /* @__PURE__ */ __name(({ description, name, directives }) => join14([
+      EnumValueDefinition: /* @__PURE__ */ __name(({ description, name, directives }) => join15([
         wrap2("", description, "\n"),
-        join14([name, join14(directives, " ")], " ")
+        join15([name, join15(directives, " ")], " ")
       ]), "EnumValueDefinition"),
-      InputObjectTypeDefinition: /* @__PURE__ */ __name(({ description, name, directives, fields }) => join14([
+      InputObjectTypeDefinition: /* @__PURE__ */ __name(({ description, name, directives, fields }) => join15([
         wrap2("", description, "\n"),
-        join14(["input", name, join14(directives, " "), block(fields)], " ")
+        join15(["input", name, join15(directives, " "), block(fields)], " ")
       ]), "InputObjectTypeDefinition"),
       DirectiveDefinition: /* @__PURE__ */ __name(({
         description,
@@ -83681,58 +83682,58 @@ var require_printer = __commonJS({
         directives,
         repeatable,
         locations
-      }) => join14([
+      }) => join15([
         wrap2("", description, "\n"),
         "directive @",
         name,
-        hasMultilineItems(args) ? wrap2("(\n", join14(args, "\n").indent(), "\n)") : wrap2("(", join14(args, ", "), ")"),
-        wrap2(" ", join14(directives, " ")),
+        hasMultilineItems(args) ? wrap2("(\n", join15(args, "\n").indent(), "\n)") : wrap2("(", join15(args, ", "), ")"),
+        wrap2(" ", join15(directives, " ")),
         repeatable ? " repeatable" : "",
         " on ",
-        join14(locations, " | ")
+        join15(locations, " | ")
       ]), "DirectiveDefinition"),
-      SchemaExtension: /* @__PURE__ */ __name(({ directives, operationTypes }) => join14(["extend schema", join14(directives, " "), block(operationTypes)], " "), "SchemaExtension"),
-      ScalarTypeExtension: /* @__PURE__ */ __name(({ name, directives }) => join14(["extend scalar", name, join14(directives, " ")], " "), "ScalarTypeExtension"),
-      ObjectTypeExtension: /* @__PURE__ */ __name(({ name, interfaces, directives, fields }) => join14(
+      SchemaExtension: /* @__PURE__ */ __name(({ directives, operationTypes }) => join15(["extend schema", join15(directives, " "), block(operationTypes)], " "), "SchemaExtension"),
+      ScalarTypeExtension: /* @__PURE__ */ __name(({ name, directives }) => join15(["extend scalar", name, join15(directives, " ")], " "), "ScalarTypeExtension"),
+      ObjectTypeExtension: /* @__PURE__ */ __name(({ name, interfaces, directives, fields }) => join15(
         [
           "extend type",
           name,
-          wrap2("implements ", join14(interfaces, " & ")),
-          join14(directives, " "),
+          wrap2("implements ", join15(interfaces, " & ")),
+          join15(directives, " "),
           block(fields)
         ],
         " "
       ), "ObjectTypeExtension"),
-      InterfaceTypeExtension: /* @__PURE__ */ __name(({ name, interfaces, directives, fields }) => join14(
+      InterfaceTypeExtension: /* @__PURE__ */ __name(({ name, interfaces, directives, fields }) => join15(
         [
           "extend interface",
           name,
-          wrap2("implements ", join14(interfaces, " & ")),
-          join14(directives, " "),
+          wrap2("implements ", join15(interfaces, " & ")),
+          join15(directives, " "),
           block(fields)
         ],
         " "
       ), "InterfaceTypeExtension"),
-      UnionTypeExtension: /* @__PURE__ */ __name(({ name, directives, types }) => join14(
+      UnionTypeExtension: /* @__PURE__ */ __name(({ name, directives, types }) => join15(
         [
           "extend union",
           name,
-          join14(directives, " "),
-          wrap2("= ", join14(types, " | "))
+          join15(directives, " "),
+          wrap2("= ", join15(types, " | "))
         ],
         " "
       ), "UnionTypeExtension"),
-      EnumTypeExtension: /* @__PURE__ */ __name(({ name, directives, values }) => join14(["extend enum", name, join14(directives, " "), block(values)], " "), "EnumTypeExtension"),
-      InputObjectTypeExtension: /* @__PURE__ */ __name(({ name, directives, fields }) => join14(["extend input", name, join14(directives, " "), block(fields)], " "), "InputObjectTypeExtension"),
-      DirectiveExtension: /* @__PURE__ */ __name(({ name, directives }) => join14([join14(["extend directive @", name]), join14(directives, " ")], " "), "DirectiveExtension"),
+      EnumTypeExtension: /* @__PURE__ */ __name(({ name, directives, values }) => join15(["extend enum", name, join15(directives, " "), block(values)], " "), "EnumTypeExtension"),
+      InputObjectTypeExtension: /* @__PURE__ */ __name(({ name, directives, fields }) => join15(["extend input", name, join15(directives, " "), block(fields)], " "), "InputObjectTypeExtension"),
+      DirectiveExtension: /* @__PURE__ */ __name(({ name, directives }) => join15([join15(["extend directive @", name]), join15(directives, " ")], " "), "DirectiveExtension"),
       // Schema Coordinates
       TypeCoordinate: /* @__PURE__ */ __name(({ name }) => name, "TypeCoordinate"),
-      MemberCoordinate: /* @__PURE__ */ __name(({ name, memberName }) => join14([name, wrap2(".", memberName)]), "MemberCoordinate"),
-      ArgumentCoordinate: /* @__PURE__ */ __name(({ name, fieldName, argumentName }) => join14([name, wrap2(".", fieldName), wrap2("(", argumentName, ":)")]), "ArgumentCoordinate"),
-      DirectiveCoordinate: /* @__PURE__ */ __name(({ name }) => join14(["@", name]), "DirectiveCoordinate"),
-      DirectiveArgumentCoordinate: /* @__PURE__ */ __name(({ name, argumentName }) => join14(["@", name, wrap2("(", argumentName, ":)")]), "DirectiveArgumentCoordinate")
+      MemberCoordinate: /* @__PURE__ */ __name(({ name, memberName }) => join15([name, wrap2(".", memberName)]), "MemberCoordinate"),
+      ArgumentCoordinate: /* @__PURE__ */ __name(({ name, fieldName, argumentName }) => join15([name, wrap2(".", fieldName), wrap2("(", argumentName, ":)")]), "ArgumentCoordinate"),
+      DirectiveCoordinate: /* @__PURE__ */ __name(({ name }) => join15(["@", name]), "DirectiveCoordinate"),
+      DirectiveArgumentCoordinate: /* @__PURE__ */ __name(({ name, argumentName }) => join15(["@", name, wrap2("(", argumentName, ":)")]), "DirectiveArgumentCoordinate")
     };
-    function join14(maybeArray, separator = "") {
+    function join15(maybeArray, separator = "") {
       if (maybeArray == null || maybeArray.length === 0) {
         return EMPTY;
       }
@@ -83752,7 +83753,7 @@ var require_printer = __commonJS({
       }
       return result;
     }
-    __name(join14, "join");
+    __name(join15, "join");
     function joinedLength(array, separator) {
       let length2 = 0;
       for (const item of array) {
@@ -83764,7 +83765,7 @@ var require_printer = __commonJS({
     }
     __name(joinedLength, "joinedLength");
     function block(array) {
-      return wrap2("{\n", join14(array, "\n").indent(), "\n}");
+      return wrap2("{\n", join15(array, "\n").indent(), "\n}");
     }
     __name(block, "block");
     function wrap2(start, maybeBuffer, end = "") {
@@ -83780,9 +83781,9 @@ var require_printer = __commonJS({
       if (args == null || args.length === 0) {
         return prefix;
       }
-      return join14([
+      return join15([
         prefix,
-        prefix.length + joinedLength(args, ", ") + 2 > MAX_LINE_LENGTH2 ? wrap2("(\n", join14(args, "\n").indent(), "\n)") : wrap2("(", join14(args, ", "), ")")
+        prefix.length + joinedLength(args, ", ") + 2 > MAX_LINE_LENGTH2 ? wrap2("(\n", join15(args, "\n").indent(), "\n)") : wrap2("(", join15(args, ", "), ")")
       ]);
     }
     __name(wrappedLineAndArgs, "wrappedLineAndArgs");
@@ -87989,11 +87990,11 @@ var require_validate3 = __commonJS({
       if (schema.__validationErrors) {
         return schema.__validationErrors;
       }
-      const context3 = new SchemaValidationContext(schema);
-      validateRootTypes(context3);
-      validateDirectives(context3);
-      validateTypes(context3);
-      const errors = context3.getErrors();
+      const context4 = new SchemaValidationContext(schema);
+      validateRootTypes(context4);
+      validateDirectives(context4);
+      validateTypes(context4);
+      const errors = context4.getErrors();
       schema.__validationErrors = errors;
       return errors;
     }
@@ -88025,14 +88026,14 @@ var require_validate3 = __commonJS({
         return this._errors;
       }
     };
-    function validateRootTypes(context3) {
-      const schema = context3.schema;
+    function validateRootTypes(context4) {
+      const schema = context4.schema;
       const queryType = schema.getQueryType();
       if (!queryType) {
-        context3.reportError("Query root type must be provided.", schema.astNode);
+        context4.reportError("Query root type must be provided.", schema.astNode);
       } else if (!(0, _definition.isObjectType)(queryType)) {
         var _getOperationTypeNode;
-        context3.reportError(
+        context4.reportError(
           `Query root type must be Object type, it cannot be ${(0, _inspect.inspect)(queryType)}.`,
           (_getOperationTypeNode = getOperationTypeNode(
             schema,
@@ -88043,7 +88044,7 @@ var require_validate3 = __commonJS({
       const mutationType = schema.getMutationType();
       if (mutationType && !(0, _definition.isObjectType)(mutationType)) {
         var _getOperationTypeNode2;
-        context3.reportError(
+        context4.reportError(
           `Mutation root type must be Object type if provided, it cannot be ${(0, _inspect.inspect)(mutationType)}.`,
           (_getOperationTypeNode2 = getOperationTypeNode(
             schema,
@@ -88054,7 +88055,7 @@ var require_validate3 = __commonJS({
       const subscriptionType = schema.getSubscriptionType();
       if (subscriptionType && !(0, _definition.isObjectType)(subscriptionType)) {
         var _getOperationTypeNode3;
-        context3.reportError(
+        context4.reportError(
           `Subscription root type must be Object type if provided, it cannot be ${(0, _inspect.inspect)(subscriptionType)}.`,
           (_getOperationTypeNode3 = getOperationTypeNode(
             schema,
@@ -88078,33 +88079,33 @@ var require_validate3 = __commonJS({
       ).find((operationNode) => operationNode.operation === operation)) === null || _flatMap$find === void 0 ? void 0 : _flatMap$find.type;
     }
     __name(getOperationTypeNode, "getOperationTypeNode");
-    function validateDirectives(context3) {
-      for (const directive of context3.schema.getDirectives()) {
+    function validateDirectives(context4) {
+      for (const directive of context4.schema.getDirectives()) {
         if (!(0, _directives.isDirective)(directive)) {
-          context3.reportError(
+          context4.reportError(
             `Expected directive but got: ${(0, _inspect.inspect)(directive)}.`,
             directive === null || directive === void 0 ? void 0 : directive.astNode
           );
           continue;
         }
-        validateName(context3, directive);
+        validateName(context4, directive);
         if (directive.locations.length === 0) {
-          context3.reportError(
+          context4.reportError(
             `Directive @${directive.name} must include 1 or more locations.`,
             directive.astNode
           );
         }
         for (const arg of directive.args) {
-          validateName(context3, arg);
+          validateName(context4, arg);
           if (!(0, _definition.isInputType)(arg.type)) {
-            context3.reportError(
+            context4.reportError(
               `The type of @${directive.name}(${arg.name}:) must be Input Type but got: ${(0, _inspect.inspect)(arg.type)}.`,
               arg.astNode
             );
           }
           if ((0, _definition.isRequiredArgument)(arg) && arg.deprecationReason != null) {
             var _arg$astNode;
-            context3.reportError(
+            context4.reportError(
               `Required argument @${directive.name}(${arg.name}:) cannot be deprecated.`,
               [
                 getDeprecatedDirectiveNode(arg.astNode),
@@ -88116,76 +88117,76 @@ var require_validate3 = __commonJS({
       }
     }
     __name(validateDirectives, "validateDirectives");
-    function validateName(context3, node) {
+    function validateName(context4, node) {
       if (node.name.startsWith("__")) {
-        context3.reportError(
+        context4.reportError(
           `Name "${node.name}" must not begin with "__", which is reserved by GraphQL introspection.`,
           node.astNode
         );
       }
     }
     __name(validateName, "validateName");
-    function validateTypes(context3) {
-      const validateInputObjectCircularRefs = createInputObjectCircularRefsValidator(context3);
-      const typeMap = context3.schema.getTypeMap();
+    function validateTypes(context4) {
+      const validateInputObjectCircularRefs = createInputObjectCircularRefsValidator(context4);
+      const typeMap = context4.schema.getTypeMap();
       for (const type of Object.values(typeMap)) {
         if (!(0, _definition.isNamedType)(type)) {
-          context3.reportError(
+          context4.reportError(
             `Expected GraphQL named type but got: ${(0, _inspect.inspect)(type)}.`,
             type.astNode
           );
           continue;
         }
         if (!(0, _introspection.isIntrospectionType)(type)) {
-          validateName(context3, type);
+          validateName(context4, type);
         }
         if ((0, _definition.isObjectType)(type)) {
-          validateFields(context3, type);
-          validateInterfaces(context3, type);
+          validateFields(context4, type);
+          validateInterfaces(context4, type);
         } else if ((0, _definition.isInterfaceType)(type)) {
-          validateFields(context3, type);
-          validateInterfaces(context3, type);
+          validateFields(context4, type);
+          validateInterfaces(context4, type);
         } else if ((0, _definition.isUnionType)(type)) {
-          validateUnionMembers(context3, type);
+          validateUnionMembers(context4, type);
         } else if ((0, _definition.isEnumType)(type)) {
-          validateEnumValues(context3, type);
+          validateEnumValues(context4, type);
         } else if ((0, _definition.isInputObjectType)(type)) {
-          validateInputFields(context3, type);
+          validateInputFields(context4, type);
           validateInputObjectCircularRefs(type);
         }
       }
     }
     __name(validateTypes, "validateTypes");
-    function validateFields(context3, type) {
+    function validateFields(context4, type) {
       const fields = Object.values(type.getFields());
       if (fields.length === 0) {
-        context3.reportError(`Type ${type.name} must define one or more fields.`, [
+        context4.reportError(`Type ${type.name} must define one or more fields.`, [
           type.astNode,
           ...type.extensionASTNodes
         ]);
       }
       for (const field of fields) {
-        validateName(context3, field);
+        validateName(context4, field);
         if (!(0, _definition.isOutputType)(field.type)) {
           var _field$astNode;
-          context3.reportError(
+          context4.reportError(
             `The type of ${type.name}.${field.name} must be Output Type but got: ${(0, _inspect.inspect)(field.type)}.`,
             (_field$astNode = field.astNode) === null || _field$astNode === void 0 ? void 0 : _field$astNode.type
           );
         }
         for (const arg of field.args) {
           const argName = arg.name;
-          validateName(context3, arg);
+          validateName(context4, arg);
           if (!(0, _definition.isInputType)(arg.type)) {
             var _arg$astNode2;
-            context3.reportError(
+            context4.reportError(
               `The type of ${type.name}.${field.name}(${argName}:) must be Input Type but got: ${(0, _inspect.inspect)(arg.type)}.`,
               (_arg$astNode2 = arg.astNode) === null || _arg$astNode2 === void 0 ? void 0 : _arg$astNode2.type
             );
           }
           if ((0, _definition.isRequiredArgument)(arg) && arg.deprecationReason != null) {
             var _arg$astNode3;
-            context3.reportError(
+            context4.reportError(
               `Required argument ${type.name}.${field.name}(${argName}:) cannot be deprecated.`,
               [
                 getDeprecatedDirectiveNode(arg.astNode),
@@ -88197,11 +88198,11 @@ var require_validate3 = __commonJS({
       }
     }
     __name(validateFields, "validateFields");
-    function validateInterfaces(context3, type) {
+    function validateInterfaces(context4, type) {
       const ifaceTypeNames = /* @__PURE__ */ Object.create(null);
       for (const iface of type.getInterfaces()) {
         if (!(0, _definition.isInterfaceType)(iface)) {
-          context3.reportError(
+          context4.reportError(
             `Type ${(0, _inspect.inspect)(
               type
             )} must only implement Interface types, it cannot implement ${(0, _inspect.inspect)(iface)}.`,
@@ -88210,44 +88211,44 @@ var require_validate3 = __commonJS({
           continue;
         }
         if (type === iface) {
-          context3.reportError(
+          context4.reportError(
             `Type ${type.name} cannot implement itself because it would create a circular reference.`,
             getAllImplementsInterfaceNodes(type, iface)
           );
           continue;
         }
         if (ifaceTypeNames[iface.name]) {
-          context3.reportError(
+          context4.reportError(
             `Type ${type.name} can only implement ${iface.name} once.`,
             getAllImplementsInterfaceNodes(type, iface)
           );
           continue;
         }
         ifaceTypeNames[iface.name] = true;
-        validateTypeImplementsAncestors(context3, type, iface);
-        validateTypeImplementsInterface(context3, type, iface);
+        validateTypeImplementsAncestors(context4, type, iface);
+        validateTypeImplementsInterface(context4, type, iface);
       }
     }
     __name(validateInterfaces, "validateInterfaces");
-    function validateTypeImplementsInterface(context3, type, iface) {
+    function validateTypeImplementsInterface(context4, type, iface) {
       const typeFieldMap = type.getFields();
       for (const ifaceField of Object.values(iface.getFields())) {
         const fieldName = ifaceField.name;
         const typeField = typeFieldMap[fieldName];
         if (!typeField) {
-          context3.reportError(
+          context4.reportError(
             `Interface field ${iface.name}.${fieldName} expected but ${type.name} does not provide it.`,
             [ifaceField.astNode, type.astNode, ...type.extensionASTNodes]
           );
           continue;
         }
         if (!(0, _typeComparators.isTypeSubTypeOf)(
-          context3.schema,
+          context4.schema,
           typeField.type,
           ifaceField.type
         )) {
           var _ifaceField$astNode, _typeField$astNode;
-          context3.reportError(
+          context4.reportError(
             `Interface field ${iface.name}.${fieldName} expects type ${(0, _inspect.inspect)(ifaceField.type)} but ${type.name}.${fieldName} is type ${(0, _inspect.inspect)(typeField.type)}.`,
             [
               (_ifaceField$astNode = ifaceField.astNode) === null || _ifaceField$astNode === void 0 ? void 0 : _ifaceField$astNode.type,
@@ -88259,7 +88260,7 @@ var require_validate3 = __commonJS({
           const argName = ifaceArg.name;
           const typeArg = typeField.args.find((arg) => arg.name === argName);
           if (!typeArg) {
-            context3.reportError(
+            context4.reportError(
               `Interface field argument ${iface.name}.${fieldName}(${argName}:) expected but ${type.name}.${fieldName} does not provide it.`,
               [ifaceArg.astNode, typeField.astNode]
             );
@@ -88267,7 +88268,7 @@ var require_validate3 = __commonJS({
           }
           if (!(0, _typeComparators.isEqualType)(ifaceArg.type, typeArg.type)) {
             var _ifaceArg$astNode, _typeArg$astNode;
-            context3.reportError(
+            context4.reportError(
               `Interface field argument ${iface.name}.${fieldName}(${argName}:) expects type ${(0, _inspect.inspect)(ifaceArg.type)} but ${type.name}.${fieldName}(${argName}:) is type ${(0, _inspect.inspect)(typeArg.type)}.`,
               [
                 (_ifaceArg$astNode = ifaceArg.astNode) === null || _ifaceArg$astNode === void 0 ? void 0 : _ifaceArg$astNode.type,
@@ -88280,7 +88281,7 @@ var require_validate3 = __commonJS({
           const argName = typeArg.name;
           const ifaceArg = ifaceField.args.find((arg) => arg.name === argName);
           if (!ifaceArg && (0, _definition.isRequiredArgument)(typeArg)) {
-            context3.reportError(
+            context4.reportError(
               `Object field ${type.name}.${fieldName} includes required argument ${argName} that is missing from the Interface field ${iface.name}.${fieldName}.`,
               [typeArg.astNode, ifaceField.astNode]
             );
@@ -88289,11 +88290,11 @@ var require_validate3 = __commonJS({
       }
     }
     __name(validateTypeImplementsInterface, "validateTypeImplementsInterface");
-    function validateTypeImplementsAncestors(context3, type, iface) {
+    function validateTypeImplementsAncestors(context4, type, iface) {
       const ifaceInterfaces = type.getInterfaces();
       for (const transitive of iface.getInterfaces()) {
         if (!ifaceInterfaces.includes(transitive)) {
-          context3.reportError(
+          context4.reportError(
             transitive === type ? `Type ${type.name} cannot implement ${iface.name} because it would create a circular reference.` : `Type ${type.name} must implement ${transitive.name} because it is implemented by ${iface.name}.`,
             [
               ...getAllImplementsInterfaceNodes(iface, transitive),
@@ -88304,10 +88305,10 @@ var require_validate3 = __commonJS({
       }
     }
     __name(validateTypeImplementsAncestors, "validateTypeImplementsAncestors");
-    function validateUnionMembers(context3, union) {
+    function validateUnionMembers(context4, union) {
       const memberTypes = union.getTypes();
       if (memberTypes.length === 0) {
-        context3.reportError(
+        context4.reportError(
           `Union type ${union.name} must define one or more member types.`,
           [union.astNode, ...union.extensionASTNodes]
         );
@@ -88315,7 +88316,7 @@ var require_validate3 = __commonJS({
       const includedTypeNames = /* @__PURE__ */ Object.create(null);
       for (const memberType of memberTypes) {
         if (includedTypeNames[memberType.name]) {
-          context3.reportError(
+          context4.reportError(
             `Union type ${union.name} can only include type ${memberType.name} once.`,
             getUnionMemberTypeNodes(union, memberType.name)
           );
@@ -88323,7 +88324,7 @@ var require_validate3 = __commonJS({
         }
         includedTypeNames[memberType.name] = true;
         if (!(0, _definition.isObjectType)(memberType)) {
-          context3.reportError(
+          context4.reportError(
             `Union type ${union.name} can only include Object types, it cannot include ${(0, _inspect.inspect)(memberType)}.`,
             getUnionMemberTypeNodes(union, String(memberType))
           );
@@ -88331,39 +88332,39 @@ var require_validate3 = __commonJS({
       }
     }
     __name(validateUnionMembers, "validateUnionMembers");
-    function validateEnumValues(context3, enumType) {
+    function validateEnumValues(context4, enumType) {
       const enumValues = enumType.getValues();
       if (enumValues.length === 0) {
-        context3.reportError(
+        context4.reportError(
           `Enum type ${enumType.name} must define one or more values.`,
           [enumType.astNode, ...enumType.extensionASTNodes]
         );
       }
       for (const enumValue of enumValues) {
-        validateName(context3, enumValue);
+        validateName(context4, enumValue);
       }
     }
     __name(validateEnumValues, "validateEnumValues");
-    function validateInputFields(context3, inputObj) {
+    function validateInputFields(context4, inputObj) {
       const fields = Object.values(inputObj.getFields());
       if (fields.length === 0) {
-        context3.reportError(
+        context4.reportError(
           `Input Object type ${inputObj.name} must define one or more fields.`,
           [inputObj.astNode, ...inputObj.extensionASTNodes]
         );
       }
       for (const field of fields) {
-        validateName(context3, field);
+        validateName(context4, field);
         if (!(0, _definition.isInputType)(field.type)) {
           var _field$astNode2;
-          context3.reportError(
+          context4.reportError(
             `The type of ${inputObj.name}.${field.name} must be Input Type but got: ${(0, _inspect.inspect)(field.type)}.`,
             (_field$astNode2 = field.astNode) === null || _field$astNode2 === void 0 ? void 0 : _field$astNode2.type
           );
         }
         if ((0, _definition.isRequiredInputField)(field) && field.deprecationReason != null) {
           var _field$astNode3;
-          context3.reportError(
+          context4.reportError(
             `Required input field ${inputObj.name}.${field.name} cannot be deprecated.`,
             [
               getDeprecatedDirectiveNode(field.astNode),
@@ -88372,28 +88373,28 @@ var require_validate3 = __commonJS({
           );
         }
         if (inputObj.isOneOf) {
-          validateOneOfInputObjectField(inputObj, field, context3);
+          validateOneOfInputObjectField(inputObj, field, context4);
         }
       }
     }
     __name(validateInputFields, "validateInputFields");
-    function validateOneOfInputObjectField(type, field, context3) {
+    function validateOneOfInputObjectField(type, field, context4) {
       if ((0, _definition.isNonNullType)(field.type)) {
         var _field$astNode4;
-        context3.reportError(
+        context4.reportError(
           `OneOf input field ${type.name}.${field.name} must be nullable.`,
           (_field$astNode4 = field.astNode) === null || _field$astNode4 === void 0 ? void 0 : _field$astNode4.type
         );
       }
       if (field.defaultValue !== void 0) {
-        context3.reportError(
+        context4.reportError(
           `OneOf input field ${type.name}.${field.name} cannot have a default value.`,
           field.astNode
         );
       }
     }
     __name(validateOneOfInputObjectField, "validateOneOfInputObjectField");
-    function createInputObjectCircularRefsValidator(context3) {
+    function createInputObjectCircularRefsValidator(context4) {
       const visitedTypes = /* @__PURE__ */ Object.create(null);
       const fieldPath = [];
       const fieldPathIndexByTypeName = /* @__PURE__ */ Object.create(null);
@@ -88415,7 +88416,7 @@ var require_validate3 = __commonJS({
             } else {
               const cyclePath = fieldPath.slice(cycleIndex);
               const pathStr = cyclePath.map((fieldObj) => fieldObj.name).join(".");
-              context3.reportError(
+              context4.reportError(
                 `Cannot reference Input Object "${fieldType.name}" within itself through a series of non-null fields: "${pathStr}".`,
                 cyclePath.map((fieldObj) => fieldObj.astNode)
               );
@@ -89461,13 +89462,13 @@ var require_ExecutableDefinitionsRule = __commonJS({
     var _GraphQLError = require_GraphQLError();
     var _kinds = require_kinds();
     var _predicates = require_predicates();
-    function ExecutableDefinitionsRule(context3) {
+    function ExecutableDefinitionsRule(context4) {
       return {
         Document(node) {
           for (const definition of node.definitions) {
             if (!(0, _predicates.isExecutableDefinitionNode)(definition)) {
               const defName = definition.kind === _kinds.Kind.SCHEMA_DEFINITION || definition.kind === _kinds.Kind.SCHEMA_EXTENSION ? "schema" : '"' + definition.name.value + '"';
-              context3.reportError(
+              context4.reportError(
                 new _GraphQLError.GraphQLError(
                   `The ${defName} definition is not executable.`,
                   {
@@ -89497,25 +89498,25 @@ var require_FieldsOnCorrectTypeRule = __commonJS({
     var _suggestionList = require_suggestionList();
     var _GraphQLError = require_GraphQLError();
     var _definition = require_definition();
-    function FieldsOnCorrectTypeRule(context3) {
+    function FieldsOnCorrectTypeRule(context4) {
       return {
         Field(node) {
-          const type = context3.getParentType();
+          const type = context4.getParentType();
           if (type) {
-            const fieldDef = context3.getFieldDef();
+            const fieldDef = context4.getFieldDef();
             if (!fieldDef) {
-              const schema = context3.getSchema();
+              const schema = context4.getSchema();
               const fieldName = node.name.value;
               let suggestion = (0, _didYouMean.didYouMean)(
                 "to use an inline fragment on",
-                context3.hideSuggestions ? [] : getSuggestedTypeNames(schema, type, fieldName)
+                context4.hideSuggestions ? [] : getSuggestedTypeNames(schema, type, fieldName)
               );
               if (suggestion === "") {
                 suggestion = (0, _didYouMean.didYouMean)(
-                  context3.hideSuggestions ? [] : getSuggestedFieldNames(type, fieldName)
+                  context4.hideSuggestions ? [] : getSuggestedFieldNames(type, fieldName)
                 );
               }
-              context3.reportError(
+              context4.reportError(
                 new _GraphQLError.GraphQLError(
                   `Cannot query field "${fieldName}" on type "${type.name}".` + suggestion,
                   {
@@ -89587,18 +89588,18 @@ var require_FragmentsOnCompositeTypesRule = __commonJS({
     var _printer = require_printer();
     var _definition = require_definition();
     var _typeFromAST = require_typeFromAST();
-    function FragmentsOnCompositeTypesRule(context3) {
+    function FragmentsOnCompositeTypesRule(context4) {
       return {
         InlineFragment(node) {
           const typeCondition = node.typeCondition;
           if (typeCondition) {
             const type = (0, _typeFromAST.typeFromAST)(
-              context3.getSchema(),
+              context4.getSchema(),
               typeCondition
             );
             if (type && !(0, _definition.isCompositeType)(type)) {
               const typeStr = (0, _printer.print)(typeCondition);
-              context3.reportError(
+              context4.reportError(
                 new _GraphQLError.GraphQLError(
                   `Fragment cannot condition on non composite type "${typeStr}".`,
                   {
@@ -89611,12 +89612,12 @@ var require_FragmentsOnCompositeTypesRule = __commonJS({
         },
         FragmentDefinition(node) {
           const type = (0, _typeFromAST.typeFromAST)(
-            context3.getSchema(),
+            context4.getSchema(),
             node.typeCondition
           );
           if (type && !(0, _definition.isCompositeType)(type)) {
             const typeStr = (0, _printer.print)(node.typeCondition);
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Fragment "${node.name.value}" cannot condition on non composite type "${typeStr}".`,
                 {
@@ -89645,21 +89646,21 @@ var require_KnownArgumentNamesRule = __commonJS({
     var _GraphQLError = require_GraphQLError();
     var _kinds = require_kinds();
     var _directives = require_directives2();
-    function KnownArgumentNamesRule(context3) {
+    function KnownArgumentNamesRule(context4) {
       return {
         // eslint-disable-next-line new-cap
-        ...KnownArgumentNamesOnDirectivesRule(context3),
+        ...KnownArgumentNamesOnDirectivesRule(context4),
         Argument(argNode) {
-          const argDef = context3.getArgument();
-          const fieldDef = context3.getFieldDef();
-          const parentType = context3.getParentType();
+          const argDef = context4.getArgument();
+          const fieldDef = context4.getFieldDef();
+          const parentType = context4.getParentType();
           if (!argDef && fieldDef && parentType) {
             const argName = argNode.name.value;
-            const suggestions = context3.hideSuggestions ? [] : (0, _suggestionList.suggestionList)(
+            const suggestions = context4.hideSuggestions ? [] : (0, _suggestionList.suggestionList)(
               argName,
               fieldDef.args.map((arg) => arg.name)
             );
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Unknown argument "${argName}" on field "${parentType.name}.${fieldDef.name}".` + (0, _didYouMean.didYouMean)(suggestions),
                 {
@@ -89672,16 +89673,16 @@ var require_KnownArgumentNamesRule = __commonJS({
       };
     }
     __name(KnownArgumentNamesRule, "KnownArgumentNamesRule");
-    function KnownArgumentNamesOnDirectivesRule(context3) {
+    function KnownArgumentNamesOnDirectivesRule(context4) {
       const directiveArgs = /* @__PURE__ */ Object.create(null);
-      const schema = context3.getSchema();
+      const schema = context4.getSchema();
       const definedDirectives = schema ? schema.getDirectives() : _directives.specifiedDirectives;
       for (const directive of definedDirectives) {
         directiveArgs[directive.name] = new Set(
           directive.args.map((arg) => arg.name)
         );
       }
-      const astDefinitions = context3.getDocument().definitions;
+      const astDefinitions = context4.getDocument().definitions;
       for (const def of astDefinitions) {
         if (def.kind === _kinds.Kind.DIRECTIVE_DEFINITION) {
           var _def$arguments;
@@ -89699,13 +89700,13 @@ var require_KnownArgumentNamesRule = __commonJS({
             for (const argNode of directiveNode.arguments) {
               const argName = argNode.name.value;
               if (!knownArgs.has(argName)) {
-                const suggestions = context3.hideSuggestions ? [] : (0, _suggestionList.suggestionList)(
+                const suggestions = context4.hideSuggestions ? [] : (0, _suggestionList.suggestionList)(
                   argName,
                   Array.from(knownArgs)
                 );
-                context3.reportError(
+                context4.reportError(
                   new _GraphQLError.GraphQLError(
-                    `Unknown argument "${argName}" on directive "@${directiveName}".` + (context3.hideSuggestions ? "" : (0, _didYouMean.didYouMean)(suggestions)),
+                    `Unknown argument "${argName}" on directive "@${directiveName}".` + (context4.hideSuggestions ? "" : (0, _didYouMean.didYouMean)(suggestions)),
                     {
                       nodes: argNode
                     }
@@ -89736,14 +89737,14 @@ var require_KnownDirectivesRule = __commonJS({
     var _directiveLocation = require_directiveLocation();
     var _kinds = require_kinds();
     var _directives = require_directives2();
-    function KnownDirectivesRule(context3) {
+    function KnownDirectivesRule(context4) {
       const locationsMap = /* @__PURE__ */ Object.create(null);
-      const schema = context3.getSchema();
+      const schema = context4.getSchema();
       const definedDirectives = schema ? schema.getDirectives() : _directives.specifiedDirectives;
       for (const directive of definedDirectives) {
         locationsMap[directive.name] = directive.locations;
       }
-      const astDefinitions = context3.getDocument().definitions;
+      const astDefinitions = context4.getDocument().definitions;
       for (const def of astDefinitions) {
         if (def.kind === _kinds.Kind.DIRECTIVE_DEFINITION) {
           locationsMap[def.name.value] = def.locations.map((name) => name.value);
@@ -89754,7 +89755,7 @@ var require_KnownDirectivesRule = __commonJS({
           const name = node.name.value;
           const locations = locationsMap[name];
           if (!locations) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(`Unknown directive "@${name}".`, {
                 nodes: node
               })
@@ -89763,7 +89764,7 @@ var require_KnownDirectivesRule = __commonJS({
           }
           const candidateLocation = getDirectiveLocationForASTPath(ancestors);
           if (candidateLocation && !locations.includes(candidateLocation)) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Directive "@${name}" may not be used on ${candidateLocation}.`,
                 {
@@ -89857,13 +89858,13 @@ var require_KnownFragmentNamesRule = __commonJS({
     });
     exports$1.KnownFragmentNamesRule = KnownFragmentNamesRule;
     var _GraphQLError = require_GraphQLError();
-    function KnownFragmentNamesRule(context3) {
+    function KnownFragmentNamesRule(context4) {
       return {
         FragmentSpread(node) {
           const fragmentName = node.name.value;
-          const fragment = context3.getFragment(fragmentName);
+          const fragment = context4.getFragment(fragmentName);
           if (!fragment) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Unknown fragment "${fragmentName}".`,
                 {
@@ -89892,11 +89893,11 @@ var require_KnownTypeNamesRule = __commonJS({
     var _predicates = require_predicates();
     var _introspection = require_introspection();
     var _scalars = require_scalars();
-    function KnownTypeNamesRule(context3) {
-      const schema = context3.getSchema();
+    function KnownTypeNamesRule(context4) {
+      const schema = context4.getSchema();
       const existingTypesMap = schema ? schema.getTypeMap() : /* @__PURE__ */ Object.create(null);
       const definedTypes = /* @__PURE__ */ Object.create(null);
-      for (const def of context3.getDocument().definitions) {
+      for (const def of context4.getDocument().definitions) {
         if ((0, _predicates.isTypeDefinitionNode)(def)) {
           definedTypes[def.name.value] = true;
         }
@@ -89915,11 +89916,11 @@ var require_KnownTypeNamesRule = __commonJS({
             if (isSDL && standardTypeNames.includes(typeName)) {
               return;
             }
-            const suggestedTypes = context3.hideSuggestions ? [] : (0, _suggestionList.suggestionList)(
+            const suggestedTypes = context4.hideSuggestions ? [] : (0, _suggestionList.suggestionList)(
               typeName,
               isSDL ? standardTypeNames.concat(typeNames) : typeNames
             );
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Unknown type "${typeName}".` + (0, _didYouMean.didYouMean)(suggestedTypes),
                 {
@@ -89952,7 +89953,7 @@ var require_LoneAnonymousOperationRule = __commonJS({
     exports$1.LoneAnonymousOperationRule = LoneAnonymousOperationRule;
     var _GraphQLError = require_GraphQLError();
     var _kinds = require_kinds();
-    function LoneAnonymousOperationRule(context3) {
+    function LoneAnonymousOperationRule(context4) {
       let operationCount = 0;
       return {
         Document(node) {
@@ -89962,7 +89963,7 @@ var require_LoneAnonymousOperationRule = __commonJS({
         },
         OperationDefinition(node) {
           if (!node.name && operationCount > 1) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 "This anonymous operation must be the only defined operation.",
                 {
@@ -89986,15 +89987,15 @@ var require_LoneSchemaDefinitionRule = __commonJS({
     });
     exports$1.LoneSchemaDefinitionRule = LoneSchemaDefinitionRule;
     var _GraphQLError = require_GraphQLError();
-    function LoneSchemaDefinitionRule(context3) {
+    function LoneSchemaDefinitionRule(context4) {
       var _ref, _ref2, _oldSchema$astNode;
-      const oldSchema = context3.getSchema();
+      const oldSchema = context4.getSchema();
       const alreadyDefined = (_ref = (_ref2 = (_oldSchema$astNode = oldSchema === null || oldSchema === void 0 ? void 0 : oldSchema.astNode) !== null && _oldSchema$astNode !== void 0 ? _oldSchema$astNode : oldSchema === null || oldSchema === void 0 ? void 0 : oldSchema.getQueryType()) !== null && _ref2 !== void 0 ? _ref2 : oldSchema === null || oldSchema === void 0 ? void 0 : oldSchema.getMutationType()) !== null && _ref !== void 0 ? _ref : oldSchema === null || oldSchema === void 0 ? void 0 : oldSchema.getSubscriptionType();
       let schemaDefinitionsCount = 0;
       return {
         SchemaDefinition(node) {
           if (alreadyDefined) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 "Cannot define a new schema within a schema extension.",
                 {
@@ -90005,7 +90006,7 @@ var require_LoneSchemaDefinitionRule = __commonJS({
             return;
           }
           if (schemaDefinitionsCount > 0) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 "Must provide only one schema definition.",
                 {
@@ -90032,7 +90033,7 @@ var require_MaxIntrospectionDepthRule = __commonJS({
     var _GraphQLError = require_GraphQLError();
     var _kinds = require_kinds();
     var MAX_LISTS_DEPTH = 3;
-    function MaxIntrospectionDepthRule(context3) {
+    function MaxIntrospectionDepthRule(context4) {
       const checkedFragments = /* @__PURE__ */ Object.create(null);
       const exceededFragments = /* @__PURE__ */ Object.create(null);
       function checkDepth(node, visitedFragments, depth = 0) {
@@ -90047,7 +90048,7 @@ var require_MaxIntrospectionDepthRule = __commonJS({
           if (visitedEntryDepth !== void 0 && visitedEntryDepth >= depth || checkedEntryDepth !== void 0 && checkedEntryDepth >= depth) {
             return false;
           }
-          const fragment = context3.getFragment(fragmentName);
+          const fragment = context4.getFragment(fragmentName);
           if (!fragment) {
             return false;
           }
@@ -90081,7 +90082,7 @@ var require_MaxIntrospectionDepthRule = __commonJS({
           if (node.name.value === "__schema" || node.name.value === "__type") {
             const visitedFragments = /* @__PURE__ */ Object.create(null);
             if (checkDepth(node, visitedFragments)) {
-              context3.reportError(
+              context4.reportError(
                 new _GraphQLError.GraphQLError(
                   "Maximum introspection depth exceeded",
                   {
@@ -90107,7 +90108,7 @@ var require_NoFragmentCyclesRule = __commonJS({
     });
     exports$1.NoFragmentCyclesRule = NoFragmentCyclesRule;
     var _GraphQLError = require_GraphQLError();
-    function NoFragmentCyclesRule(context3) {
+    function NoFragmentCyclesRule(context4) {
       const visitedFrags = /* @__PURE__ */ Object.create(null);
       const spreadPath = [];
       const spreadPathIndexByName = /* @__PURE__ */ Object.create(null);
@@ -90124,7 +90125,7 @@ var require_NoFragmentCyclesRule = __commonJS({
         }
         const fragmentName = fragment.name.value;
         visitedFrags[fragmentName] = true;
-        const spreadNodes = context3.getFragmentSpreads(fragment.selectionSet);
+        const spreadNodes = context4.getFragmentSpreads(fragment.selectionSet);
         if (spreadNodes.length === 0) {
           return;
         }
@@ -90134,14 +90135,14 @@ var require_NoFragmentCyclesRule = __commonJS({
           const cycleIndex = spreadPathIndexByName[spreadName];
           spreadPath.push(spreadNode);
           if (cycleIndex === void 0) {
-            const spreadFragment = context3.getFragment(spreadName);
+            const spreadFragment = context4.getFragment(spreadName);
             if (spreadFragment) {
               detectCycleRecursive(spreadFragment);
             }
           } else {
             const cyclePath = spreadPath.slice(cycleIndex);
             const viaPath = cyclePath.slice(0, -1).map((s) => '"' + s.name.value + '"').join(", ");
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Cannot spread fragment "${spreadName}" within itself` + (viaPath !== "" ? ` via ${viaPath}.` : "."),
                 {
@@ -90167,7 +90168,7 @@ var require_NoUndefinedVariablesRule = __commonJS({
     });
     exports$1.NoUndefinedVariablesRule = NoUndefinedVariablesRule;
     var _GraphQLError = require_GraphQLError();
-    function NoUndefinedVariablesRule(context3) {
+    function NoUndefinedVariablesRule(context4) {
       let variableNameDefined = /* @__PURE__ */ Object.create(null);
       return {
         OperationDefinition: {
@@ -90175,11 +90176,11 @@ var require_NoUndefinedVariablesRule = __commonJS({
             variableNameDefined = /* @__PURE__ */ Object.create(null);
           },
           leave(operation) {
-            const usages = context3.getRecursiveVariableUsages(operation);
+            const usages = context4.getRecursiveVariableUsages(operation);
             for (const { node } of usages) {
               const varName = node.name.value;
               if (variableNameDefined[varName] !== true) {
-                context3.reportError(
+                context4.reportError(
                   new _GraphQLError.GraphQLError(
                     operation.name ? `Variable "$${varName}" is not defined by operation "${operation.name.value}".` : `Variable "$${varName}" is not defined.`,
                     {
@@ -90208,7 +90209,7 @@ var require_NoUnusedFragmentsRule = __commonJS({
     });
     exports$1.NoUnusedFragmentsRule = NoUnusedFragmentsRule;
     var _GraphQLError = require_GraphQLError();
-    function NoUnusedFragmentsRule(context3) {
+    function NoUnusedFragmentsRule(context4) {
       const operationDefs = [];
       const fragmentDefs = [];
       return {
@@ -90223,12 +90224,12 @@ var require_NoUnusedFragmentsRule = __commonJS({
         Document: {
           leave() {
             const fragmentNameUsed = new Set(
-              context3.getRecursivelyReferencedFragmentsForOperations(operationDefs).map((fragment) => fragment.name.value)
+              context4.getRecursivelyReferencedFragmentsForOperations(operationDefs).map((fragment) => fragment.name.value)
             );
             for (const fragmentDef of fragmentDefs) {
               const fragName = fragmentDef.name.value;
               if (!fragmentNameUsed.has(fragName)) {
-                context3.reportError(
+                context4.reportError(
                   new _GraphQLError.GraphQLError(
                     `Fragment "${fragName}" is never used.`,
                     {
@@ -90254,7 +90255,7 @@ var require_NoUnusedVariablesRule = __commonJS({
     });
     exports$1.NoUnusedVariablesRule = NoUnusedVariablesRule;
     var _GraphQLError = require_GraphQLError();
-    function NoUnusedVariablesRule(context3) {
+    function NoUnusedVariablesRule(context4) {
       let variableDefs = [];
       return {
         OperationDefinition: {
@@ -90263,14 +90264,14 @@ var require_NoUnusedVariablesRule = __commonJS({
           },
           leave(operation) {
             const variableNameUsed = /* @__PURE__ */ Object.create(null);
-            const usages = context3.getRecursiveVariableUsages(operation);
+            const usages = context4.getRecursiveVariableUsages(operation);
             for (const { node } of usages) {
               variableNameUsed[node.name.value] = true;
             }
             for (const variableDef of variableDefs) {
               const variableName = variableDef.variable.name.value;
               if (variableNameUsed[variableName] !== true) {
-                context3.reportError(
+                context4.reportError(
                   new _GraphQLError.GraphQLError(
                     operation.name ? `Variable "$${variableName}" is never used in operation "${operation.name.value}".` : `Variable "$${variableName}" is never used.`,
                     {
@@ -90982,19 +90983,19 @@ var require_PossibleFragmentSpreadsRule = __commonJS({
     var _definition = require_definition();
     var _typeComparators = require_typeComparators();
     var _typeFromAST = require_typeFromAST();
-    function PossibleFragmentSpreadsRule(context3) {
+    function PossibleFragmentSpreadsRule(context4) {
       return {
         InlineFragment(node) {
-          const fragType = context3.getType();
-          const parentType = context3.getParentType();
+          const fragType = context4.getType();
+          const parentType = context4.getParentType();
           if ((0, _definition.isCompositeType)(fragType) && (0, _definition.isCompositeType)(parentType) && !(0, _typeComparators.doTypesOverlap)(
-            context3.getSchema(),
+            context4.getSchema(),
             fragType,
             parentType
           )) {
             const parentTypeStr = (0, _inspect.inspect)(parentType);
             const fragTypeStr = (0, _inspect.inspect)(fragType);
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Fragment cannot be spread here as objects of type "${parentTypeStr}" can never be of type "${fragTypeStr}".`,
                 {
@@ -91006,16 +91007,16 @@ var require_PossibleFragmentSpreadsRule = __commonJS({
         },
         FragmentSpread(node) {
           const fragName = node.name.value;
-          const fragType = getFragmentType(context3, fragName);
-          const parentType = context3.getParentType();
+          const fragType = getFragmentType(context4, fragName);
+          const parentType = context4.getParentType();
           if (fragType && parentType && !(0, _typeComparators.doTypesOverlap)(
-            context3.getSchema(),
+            context4.getSchema(),
             fragType,
             parentType
           )) {
             const parentTypeStr = (0, _inspect.inspect)(parentType);
             const fragTypeStr = (0, _inspect.inspect)(fragType);
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Fragment "${fragName}" cannot be spread here as objects of type "${parentTypeStr}" can never be of type "${fragTypeStr}".`,
                 {
@@ -91028,11 +91029,11 @@ var require_PossibleFragmentSpreadsRule = __commonJS({
       };
     }
     __name(PossibleFragmentSpreadsRule, "PossibleFragmentSpreadsRule");
-    function getFragmentType(context3, name) {
-      const frag = context3.getFragment(name);
+    function getFragmentType(context4, name) {
+      const frag = context4.getFragment(name);
       if (frag) {
         const type = (0, _typeFromAST.typeFromAST)(
-          context3.getSchema(),
+          context4.getSchema(),
           frag.typeCondition
         );
         if ((0, _definition.isCompositeType)(type)) {
@@ -91059,10 +91060,10 @@ var require_PossibleTypeExtensionsRule = __commonJS({
     var _kinds = require_kinds();
     var _predicates = require_predicates();
     var _definition = require_definition();
-    function PossibleTypeExtensionsRule(context3) {
-      const schema = context3.getSchema();
+    function PossibleTypeExtensionsRule(context4) {
+      const schema = context4.getSchema();
       const definedTypes = /* @__PURE__ */ Object.create(null);
-      for (const def of context3.getDocument().definitions) {
+      for (const def of context4.getDocument().definitions) {
         if ((0, _predicates.isTypeDefinitionNode)(def)) {
           definedTypes[def.name.value] = def;
         }
@@ -91088,7 +91089,7 @@ var require_PossibleTypeExtensionsRule = __commonJS({
         if (expectedKind) {
           if (expectedKind !== node.kind) {
             const kindStr = extensionKindToTypeName(node.kind);
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Cannot extend non-${kindStr} type "${typeName}".`,
                 {
@@ -91106,7 +91107,7 @@ var require_PossibleTypeExtensionsRule = __commonJS({
             typeName,
             allTypeNames
           );
-          context3.reportError(
+          context4.reportError(
             new _GraphQLError.GraphQLError(
               `Cannot extend type "${typeName}" because it is not defined.` + (0, _didYouMean.didYouMean)(suggestedTypes),
               {
@@ -91193,15 +91194,15 @@ var require_ProvidedRequiredArgumentsRule = __commonJS({
     var _printer = require_printer();
     var _definition = require_definition();
     var _directives = require_directives2();
-    function ProvidedRequiredArgumentsRule(context3) {
+    function ProvidedRequiredArgumentsRule(context4) {
       return {
         // eslint-disable-next-line new-cap
-        ...ProvidedRequiredArgumentsOnDirectivesRule(context3),
+        ...ProvidedRequiredArgumentsOnDirectivesRule(context4),
         Field: {
           // Validate on leave to allow for deeper errors to appear first.
           leave(fieldNode) {
             var _fieldNode$arguments;
-            const fieldDef = context3.getFieldDef();
+            const fieldDef = context4.getFieldDef();
             if (!fieldDef) {
               return false;
             }
@@ -91213,7 +91214,7 @@ var require_ProvidedRequiredArgumentsRule = __commonJS({
             for (const argDef of fieldDef.args) {
               if (!providedArgs.has(argDef.name) && (0, _definition.isRequiredArgument)(argDef)) {
                 const argTypeStr = (0, _inspect.inspect)(argDef.type);
-                context3.reportError(
+                context4.reportError(
                   new _GraphQLError.GraphQLError(
                     `Field "${fieldDef.name}" argument "${argDef.name}" of type "${argTypeStr}" is required, but it was not provided.`,
                     {
@@ -91228,10 +91229,10 @@ var require_ProvidedRequiredArgumentsRule = __commonJS({
       };
     }
     __name(ProvidedRequiredArgumentsRule, "ProvidedRequiredArgumentsRule");
-    function ProvidedRequiredArgumentsOnDirectivesRule(context3) {
+    function ProvidedRequiredArgumentsOnDirectivesRule(context4) {
       var _schema$getDirectives;
       const requiredArgsMap = /* @__PURE__ */ Object.create(null);
-      const schema = context3.getSchema();
+      const schema = context4.getSchema();
       const definedDirectives = (_schema$getDirectives = schema === null || schema === void 0 ? void 0 : schema.getDirectives()) !== null && _schema$getDirectives !== void 0 ? _schema$getDirectives : _directives.specifiedDirectives;
       for (const directive of definedDirectives) {
         requiredArgsMap[directive.name] = (0, _keyMap.keyMap)(
@@ -91239,7 +91240,7 @@ var require_ProvidedRequiredArgumentsRule = __commonJS({
           (arg) => arg.name
         );
       }
-      const astDefinitions = context3.getDocument().definitions;
+      const astDefinitions = context4.getDocument().definitions;
       for (const def of astDefinitions) {
         if (def.kind === _kinds.Kind.DIRECTIVE_DEFINITION) {
           var _def$arguments;
@@ -91263,7 +91264,7 @@ var require_ProvidedRequiredArgumentsRule = __commonJS({
               for (const [argName, argDef] of Object.entries(requiredArgs)) {
                 if (!argNodeMap.has(argName)) {
                   const argType = (0, _definition.isType)(argDef.type) ? (0, _inspect.inspect)(argDef.type) : (0, _printer.print)(argDef.type);
-                  context3.reportError(
+                  context4.reportError(
                     new _GraphQLError.GraphQLError(
                       `Directive "@${directiveName}" argument "${argName}" of type "${argType}" is required, but it was not provided.`,
                       {
@@ -91296,17 +91297,17 @@ var require_ScalarLeafsRule = __commonJS({
     var _inspect = require_inspect();
     var _GraphQLError = require_GraphQLError();
     var _definition = require_definition();
-    function ScalarLeafsRule(context3) {
+    function ScalarLeafsRule(context4) {
       return {
         Field(node) {
-          const type = context3.getType();
+          const type = context4.getType();
           const selectionSet = node.selectionSet;
           if (type) {
             if ((0, _definition.isLeafType)((0, _definition.getNamedType)(type))) {
               if (selectionSet) {
                 const fieldName = node.name.value;
                 const typeStr = (0, _inspect.inspect)(type);
-                context3.reportError(
+                context4.reportError(
                   new _GraphQLError.GraphQLError(
                     `Field "${fieldName}" must not have a selection since type "${typeStr}" has no subfields.`,
                     {
@@ -91318,7 +91319,7 @@ var require_ScalarLeafsRule = __commonJS({
             } else if (!selectionSet) {
               const fieldName = node.name.value;
               const typeStr = (0, _inspect.inspect)(type);
-              context3.reportError(
+              context4.reportError(
                 new _GraphQLError.GraphQLError(
                   `Field "${fieldName}" of type "${typeStr}" must have a selection of subfields. Did you mean "${fieldName} { ... }"?`,
                   {
@@ -91329,7 +91330,7 @@ var require_ScalarLeafsRule = __commonJS({
             } else if (selectionSet.selections.length === 0) {
               const fieldName = node.name.value;
               const typeStr = (0, _inspect.inspect)(type);
-              context3.reportError(
+              context4.reportError(
                 new _GraphQLError.GraphQLError(
                   `Field "${fieldName}" of type "${typeStr}" must have at least one field selected.`,
                   {
@@ -92096,18 +92097,18 @@ var require_SingleFieldSubscriptionsRule = __commonJS({
     var _GraphQLError = require_GraphQLError();
     var _kinds = require_kinds();
     var _collectFields = require_collectFields();
-    function SingleFieldSubscriptionsRule(context3) {
+    function SingleFieldSubscriptionsRule(context4) {
       let fragments;
       function reserveSelectionSetWork(selectionSet) {
-        context3.spendFragmentWork(selectionSet.selections.length);
+        context4.spendFragmentWork(selectionSet.selections.length);
         for (const selection of selectionSet.selections) {
           const directives = selection.directives;
           if (directives !== void 0) {
-            context3.spendFragmentWork(directives.length);
+            context4.spendFragmentWork(directives.length);
             for (const directive of directives) {
               if (directive.name.value === "skip" || directive.name.value === "include") {
                 var _directive$arguments$, _directive$arguments;
-                context3.spendFragmentWork(
+                context4.spendFragmentWork(
                   (_directive$arguments$ = (_directive$arguments = directive.arguments) === null || _directive$arguments === void 0 ? void 0 : _directive$arguments.length) !== null && _directive$arguments$ !== void 0 ? _directive$arguments$ : 0
                 );
               }
@@ -92119,15 +92120,15 @@ var require_SingleFieldSubscriptionsRule = __commonJS({
       return {
         OperationDefinition(node) {
           if (node.operation === "subscription") {
-            const schema = context3.getSchema();
+            const schema = context4.getSchema();
             const subscriptionType = schema.getSubscriptionType();
             if (subscriptionType) {
               const operationName = node.name ? node.name.value : null;
               const variableValues = /* @__PURE__ */ Object.create(null);
               if (fragments === void 0) {
                 fragments = /* @__PURE__ */ Object.create(null);
-                const definitions = context3.getDocument().definitions;
-                context3.spendFragmentWork(definitions.length);
+                const definitions = context4.getDocument().definitions;
+                context4.spendFragmentWork(definitions.length);
                 for (const definition of definitions) {
                   if (definition.kind === _kinds.Kind.FRAGMENT_DEFINITION) {
                     fragments[definition.name.value] = definition;
@@ -92146,7 +92147,7 @@ var require_SingleFieldSubscriptionsRule = __commonJS({
                 const fieldSelectionLists = [...fields.values()];
                 const extraFieldSelectionLists = fieldSelectionLists.slice(1);
                 const extraFieldSelections = extraFieldSelectionLists.flat();
-                context3.reportError(
+                context4.reportError(
                   new _GraphQLError.GraphQLError(
                     operationName != null ? `Subscription "${operationName}" must select only one top level field.` : "Anonymous Subscription must select only one top level field.",
                     {
@@ -92159,7 +92160,7 @@ var require_SingleFieldSubscriptionsRule = __commonJS({
                 const field = fieldNodes[0];
                 const fieldName = field.name.value;
                 if (fieldName.startsWith("__")) {
-                  context3.reportError(
+                  context4.reportError(
                     new _GraphQLError.GraphQLError(
                       operationName != null ? `Subscription "${operationName}" must not select an introspection top level field.` : "Anonymous Subscription must not select an introspection top level field.",
                       {
@@ -92211,7 +92212,7 @@ var require_UniqueArgumentDefinitionNamesRule = __commonJS({
     exports$1.UniqueArgumentDefinitionNamesRule = UniqueArgumentDefinitionNamesRule;
     var _groupBy = require_groupBy();
     var _GraphQLError = require_GraphQLError();
-    function UniqueArgumentDefinitionNamesRule(context3) {
+    function UniqueArgumentDefinitionNamesRule(context4) {
       return {
         DirectiveDefinition(directiveNode) {
           var _directiveNode$argume;
@@ -92242,7 +92243,7 @@ var require_UniqueArgumentDefinitionNamesRule = __commonJS({
         );
         for (const [argName, argNodes] of seenArgs) {
           if (argNodes.length > 1) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Argument "${parentName}(${argName}:)" can only be defined once.`,
                 {
@@ -92268,7 +92269,7 @@ var require_UniqueArgumentNamesRule = __commonJS({
     exports$1.UniqueArgumentNamesRule = UniqueArgumentNamesRule;
     var _groupBy = require_groupBy();
     var _GraphQLError = require_GraphQLError();
-    function UniqueArgumentNamesRule(context3) {
+    function UniqueArgumentNamesRule(context4) {
       return {
         Field: checkArgUniqueness,
         Directive: checkArgUniqueness
@@ -92282,7 +92283,7 @@ var require_UniqueArgumentNamesRule = __commonJS({
         );
         for (const [argName, argNodes] of seenArgs) {
           if (argNodes.length > 1) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `There can be only one argument named "${argName}".`,
                 {
@@ -92306,14 +92307,14 @@ var require_UniqueDirectiveNamesRule = __commonJS({
     });
     exports$1.UniqueDirectiveNamesRule = UniqueDirectiveNamesRule;
     var _GraphQLError = require_GraphQLError();
-    function UniqueDirectiveNamesRule(context3) {
+    function UniqueDirectiveNamesRule(context4) {
       const knownDirectiveNames = /* @__PURE__ */ Object.create(null);
-      const schema = context3.getSchema();
+      const schema = context4.getSchema();
       return {
         DirectiveDefinition(node) {
           const directiveName = node.name.value;
           if (schema !== null && schema !== void 0 && schema.getDirective(directiveName)) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Directive "@${directiveName}" already exists in the schema. It cannot be redefined.`,
                 {
@@ -92324,7 +92325,7 @@ var require_UniqueDirectiveNamesRule = __commonJS({
             return;
           }
           if (knownDirectiveNames[directiveName]) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `There can be only one directive named "@${directiveName}".`,
                 {
@@ -92354,14 +92355,14 @@ var require_UniqueDirectivesPerLocationRule = __commonJS({
     var _kinds = require_kinds();
     var _predicates = require_predicates();
     var _directives = require_directives2();
-    function UniqueDirectivesPerLocationRule(context3) {
+    function UniqueDirectivesPerLocationRule(context4) {
       const uniqueDirectiveMap = /* @__PURE__ */ Object.create(null);
-      const schema = context3.getSchema();
+      const schema = context4.getSchema();
       const definedDirectives = schema ? schema.getDirectives() : _directives.specifiedDirectives;
       for (const directive of definedDirectives) {
         uniqueDirectiveMap[directive.name] = !directive.isRepeatable;
       }
-      const astDefinitions = context3.getDocument().definitions;
+      const astDefinitions = context4.getDocument().definitions;
       for (const def of astDefinitions) {
         if (def.kind === _kinds.Kind.DIRECTIVE_DEFINITION) {
           uniqueDirectiveMap[def.name.value] = !def.repeatable;
@@ -92400,7 +92401,7 @@ var require_UniqueDirectivesPerLocationRule = __commonJS({
             const directiveName = directive.name.value;
             if (uniqueDirectiveMap[directiveName]) {
               if (seenDirectives[directiveName]) {
-                context3.reportError(
+                context4.reportError(
                   new _GraphQLError.GraphQLError(
                     `The directive "@${directiveName}" can only be used once at this location.`,
                     {
@@ -92429,8 +92430,8 @@ var require_UniqueEnumValueNamesRule = __commonJS({
     exports$1.UniqueEnumValueNamesRule = UniqueEnumValueNamesRule;
     var _GraphQLError = require_GraphQLError();
     var _definition = require_definition();
-    function UniqueEnumValueNamesRule(context3) {
-      const schema = context3.getSchema();
+    function UniqueEnumValueNamesRule(context4) {
+      const schema = context4.getSchema();
       const existingTypeMap = schema ? schema.getTypeMap() : /* @__PURE__ */ Object.create(null);
       const knownValueNames = /* @__PURE__ */ Object.create(null);
       return {
@@ -92449,7 +92450,7 @@ var require_UniqueEnumValueNamesRule = __commonJS({
           const valueName = valueDef.name.value;
           const existingType = existingTypeMap[typeName];
           if ((0, _definition.isEnumType)(existingType) && existingType.getValue(valueName)) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Enum value "${typeName}.${valueName}" already exists in the schema. It cannot also be defined in this type extension.`,
                 {
@@ -92458,7 +92459,7 @@ var require_UniqueEnumValueNamesRule = __commonJS({
               )
             );
           } else if (valueNames[valueName]) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Enum value "${typeName}.${valueName}" can only be defined once.`,
                 {
@@ -92486,8 +92487,8 @@ var require_UniqueFieldDefinitionNamesRule = __commonJS({
     exports$1.UniqueFieldDefinitionNamesRule = UniqueFieldDefinitionNamesRule;
     var _GraphQLError = require_GraphQLError();
     var _definition = require_definition();
-    function UniqueFieldDefinitionNamesRule(context3) {
-      const schema = context3.getSchema();
+    function UniqueFieldDefinitionNamesRule(context4) {
+      const schema = context4.getSchema();
       const existingTypeMap = schema ? schema.getTypeMap() : /* @__PURE__ */ Object.create(null);
       const knownFieldNames = /* @__PURE__ */ Object.create(null);
       return {
@@ -92509,7 +92510,7 @@ var require_UniqueFieldDefinitionNamesRule = __commonJS({
         for (const fieldDef of fieldNodes) {
           const fieldName = fieldDef.name.value;
           if (hasField(existingTypeMap[typeName], fieldName)) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Field "${typeName}.${fieldName}" already exists in the schema. It cannot also be defined in this type extension.`,
                 {
@@ -92518,7 +92519,7 @@ var require_UniqueFieldDefinitionNamesRule = __commonJS({
               )
             );
           } else if (fieldNames[fieldName]) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Field "${typeName}.${fieldName}" can only be defined once.`,
                 {
@@ -92552,14 +92553,14 @@ var require_UniqueFragmentNamesRule = __commonJS({
     });
     exports$1.UniqueFragmentNamesRule = UniqueFragmentNamesRule;
     var _GraphQLError = require_GraphQLError();
-    function UniqueFragmentNamesRule(context3) {
+    function UniqueFragmentNamesRule(context4) {
       const knownFragmentNames = /* @__PURE__ */ Object.create(null);
       return {
         OperationDefinition: /* @__PURE__ */ __name(() => false, "OperationDefinition"),
         FragmentDefinition(node) {
           const fragmentName = node.name.value;
           if (knownFragmentNames[fragmentName]) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `There can be only one fragment named "${fragmentName}".`,
                 {
@@ -92587,7 +92588,7 @@ var require_UniqueInputFieldNamesRule = __commonJS({
     exports$1.UniqueInputFieldNamesRule = UniqueInputFieldNamesRule;
     var _invariant = require_invariant();
     var _GraphQLError = require_GraphQLError();
-    function UniqueInputFieldNamesRule(context3) {
+    function UniqueInputFieldNamesRule(context4) {
       const knownNameStack = [];
       let knownNames = /* @__PURE__ */ Object.create(null);
       return {
@@ -92605,7 +92606,7 @@ var require_UniqueInputFieldNamesRule = __commonJS({
         ObjectField(node) {
           const fieldName = node.name.value;
           if (knownNames[fieldName]) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `There can be only one input field named "${fieldName}".`,
                 {
@@ -92631,14 +92632,14 @@ var require_UniqueOperationNamesRule = __commonJS({
     });
     exports$1.UniqueOperationNamesRule = UniqueOperationNamesRule;
     var _GraphQLError = require_GraphQLError();
-    function UniqueOperationNamesRule(context3) {
+    function UniqueOperationNamesRule(context4) {
       const knownOperationNames = /* @__PURE__ */ Object.create(null);
       return {
         OperationDefinition(node) {
           const operationName = node.name;
           if (operationName) {
             if (knownOperationNames[operationName.value]) {
-              context3.reportError(
+              context4.reportError(
                 new _GraphQLError.GraphQLError(
                   `There can be only one operation named "${operationName.value}".`,
                   {
@@ -92670,8 +92671,8 @@ var require_UniqueOperationTypesRule = __commonJS({
     });
     exports$1.UniqueOperationTypesRule = UniqueOperationTypesRule;
     var _GraphQLError = require_GraphQLError();
-    function UniqueOperationTypesRule(context3) {
-      const schema = context3.getSchema();
+    function UniqueOperationTypesRule(context4) {
+      const schema = context4.getSchema();
       const definedOperationTypes = /* @__PURE__ */ Object.create(null);
       const existingOperationTypes = schema ? {
         query: schema.getQueryType(),
@@ -92689,7 +92690,7 @@ var require_UniqueOperationTypesRule = __commonJS({
           const operation = operationType.operation;
           const alreadyDefinedOperationType = definedOperationTypes[operation];
           if (existingOperationTypes[operation]) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Type for ${operation} already defined in the schema. It cannot be redefined.`,
                 {
@@ -92698,7 +92699,7 @@ var require_UniqueOperationTypesRule = __commonJS({
               )
             );
           } else if (alreadyDefinedOperationType) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `There can be only one ${operation} type in schema.`,
                 {
@@ -92725,9 +92726,9 @@ var require_UniqueTypeNamesRule = __commonJS({
     });
     exports$1.UniqueTypeNamesRule = UniqueTypeNamesRule;
     var _GraphQLError = require_GraphQLError();
-    function UniqueTypeNamesRule(context3) {
+    function UniqueTypeNamesRule(context4) {
       const knownTypeNames = /* @__PURE__ */ Object.create(null);
-      const schema = context3.getSchema();
+      const schema = context4.getSchema();
       return {
         ScalarTypeDefinition: checkTypeName,
         ObjectTypeDefinition: checkTypeName,
@@ -92739,7 +92740,7 @@ var require_UniqueTypeNamesRule = __commonJS({
       function checkTypeName(node) {
         const typeName = node.name.value;
         if (schema !== null && schema !== void 0 && schema.getType(typeName)) {
-          context3.reportError(
+          context4.reportError(
             new _GraphQLError.GraphQLError(
               `Type "${typeName}" already exists in the schema. It cannot also be defined in this type definition.`,
               {
@@ -92750,7 +92751,7 @@ var require_UniqueTypeNamesRule = __commonJS({
           return;
         }
         if (knownTypeNames[typeName]) {
-          context3.reportError(
+          context4.reportError(
             new _GraphQLError.GraphQLError(
               `There can be only one type named "${typeName}".`,
               {
@@ -92777,7 +92778,7 @@ var require_UniqueVariableNamesRule = __commonJS({
     exports$1.UniqueVariableNamesRule = UniqueVariableNamesRule;
     var _groupBy = require_groupBy();
     var _GraphQLError = require_GraphQLError();
-    function UniqueVariableNamesRule(context3) {
+    function UniqueVariableNamesRule(context4) {
       return {
         OperationDefinition(operationNode) {
           var _operationNode$variab;
@@ -92788,7 +92789,7 @@ var require_UniqueVariableNamesRule = __commonJS({
           );
           for (const [variableName, variableNodes] of seenVariableDefinitions) {
             if (variableNodes.length > 1) {
-              context3.reportError(
+              context4.reportError(
                 new _GraphQLError.GraphQLError(
                   `There can be only one variable named "$${variableName}".`,
                   {
@@ -92820,21 +92821,21 @@ var require_ValuesOfCorrectTypeRule = __commonJS({
     var _kinds = require_kinds();
     var _printer = require_printer();
     var _definition = require_definition();
-    function ValuesOfCorrectTypeRule(context3) {
+    function ValuesOfCorrectTypeRule(context4) {
       return {
         ListValue(node) {
           const type = (0, _definition.getNullableType)(
-            context3.getParentInputType()
+            context4.getParentInputType()
           );
           if (!(0, _definition.isListType)(type)) {
-            isValidValueNode(context3, node);
+            isValidValueNode(context4, node);
             return false;
           }
         },
         ObjectValue(node) {
-          const type = (0, _definition.getNamedType)(context3.getInputType());
+          const type = (0, _definition.getNamedType)(context4.getInputType());
           if (!(0, _definition.isInputObjectType)(type)) {
-            isValidValueNode(context3, node);
+            isValidValueNode(context4, node);
             return false;
           }
           const fieldNodeMap = (0, _keyMap.keyMap)(
@@ -92845,7 +92846,7 @@ var require_ValuesOfCorrectTypeRule = __commonJS({
             const fieldNode = fieldNodeMap[fieldDef.name];
             if (!fieldNode && (0, _definition.isRequiredInputField)(fieldDef)) {
               const typeStr = (0, _inspect.inspect)(fieldDef.type);
-              context3.reportError(
+              context4.reportError(
                 new _GraphQLError.GraphQLError(
                   `Field "${type.name}.${fieldDef.name}" of required type "${typeStr}" was not provided.`,
                   {
@@ -92856,20 +92857,20 @@ var require_ValuesOfCorrectTypeRule = __commonJS({
             }
           }
           if (type.isOneOf) {
-            validateOneOfInputObject(context3, node, type, fieldNodeMap);
+            validateOneOfInputObject(context4, node, type, fieldNodeMap);
           }
         },
         ObjectField(node) {
           const parentType = (0, _definition.getNamedType)(
-            context3.getParentInputType()
+            context4.getParentInputType()
           );
-          const fieldType = context3.getInputType();
+          const fieldType = context4.getInputType();
           if (!fieldType && (0, _definition.isInputObjectType)(parentType)) {
-            const suggestions = context3.hideSuggestions ? [] : (0, _suggestionList.suggestionList)(
+            const suggestions = context4.hideSuggestions ? [] : (0, _suggestionList.suggestionList)(
               node.name.value,
               Object.keys(parentType.getFields())
             );
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Field "${node.name.value}" is not defined by type "${parentType.name}".` + (0, _didYouMean.didYouMean)(suggestions),
                 {
@@ -92880,9 +92881,9 @@ var require_ValuesOfCorrectTypeRule = __commonJS({
           }
         },
         NullValue(node) {
-          const type = context3.getInputType();
+          const type = context4.getInputType();
           if ((0, _definition.isNonNullType)(type)) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Expected value of type "${(0, _inspect.inspect)(
                   type
@@ -92894,28 +92895,28 @@ var require_ValuesOfCorrectTypeRule = __commonJS({
             );
           }
         },
-        EnumValue: /* @__PURE__ */ __name((node) => isValidValueNode(context3, node), "EnumValue"),
-        IntValue: /* @__PURE__ */ __name((node) => isValidValueNode(context3, node), "IntValue"),
-        FloatValue: /* @__PURE__ */ __name((node) => isValidValueNode(context3, node), "FloatValue"),
+        EnumValue: /* @__PURE__ */ __name((node) => isValidValueNode(context4, node), "EnumValue"),
+        IntValue: /* @__PURE__ */ __name((node) => isValidValueNode(context4, node), "IntValue"),
+        FloatValue: /* @__PURE__ */ __name((node) => isValidValueNode(context4, node), "FloatValue"),
         // Descriptions are string values that would not validate according
         // to the below logic, but since (per the specification) descriptions must
         // not affect validation, they are ignored entirely when visiting the AST
         // and do not require special handling.
         // See https://spec.graphql.org/draft/#sec-Descriptions
-        StringValue: /* @__PURE__ */ __name((node) => isValidValueNode(context3, node), "StringValue"),
-        BooleanValue: /* @__PURE__ */ __name((node) => isValidValueNode(context3, node), "BooleanValue")
+        StringValue: /* @__PURE__ */ __name((node) => isValidValueNode(context4, node), "StringValue"),
+        BooleanValue: /* @__PURE__ */ __name((node) => isValidValueNode(context4, node), "BooleanValue")
       };
     }
     __name(ValuesOfCorrectTypeRule, "ValuesOfCorrectTypeRule");
-    function isValidValueNode(context3, node) {
-      const locationType = context3.getInputType();
+    function isValidValueNode(context4, node) {
+      const locationType = context4.getInputType();
       if (!locationType) {
         return;
       }
       const type = (0, _definition.getNamedType)(locationType);
       if (!(0, _definition.isLeafType)(type)) {
         const typeStr = (0, _inspect.inspect)(locationType);
-        context3.reportError(
+        context4.reportError(
           new _GraphQLError.GraphQLError(
             `Expected value of type "${typeStr}", found ${(0, _printer.printForError)(node)}.`,
             {
@@ -92930,7 +92931,7 @@ var require_ValuesOfCorrectTypeRule = __commonJS({
           node,
           void 0,
           /* variables */
-          context3.hideSuggestions
+          context4.hideSuggestions
         ) : type.parseLiteral(
           node,
           void 0
@@ -92938,7 +92939,7 @@ var require_ValuesOfCorrectTypeRule = __commonJS({
         );
         if (parseResult === void 0) {
           const typeStr = (0, _inspect.inspect)(locationType);
-          context3.reportError(
+          context4.reportError(
             new _GraphQLError.GraphQLError(
               `Expected value of type "${typeStr}", found ${(0, _printer.printForError)(node)}.`,
               {
@@ -92950,9 +92951,9 @@ var require_ValuesOfCorrectTypeRule = __commonJS({
       } catch (error2) {
         const typeStr = (0, _inspect.inspect)(locationType);
         if (error2 instanceof _GraphQLError.GraphQLError) {
-          context3.reportError(error2);
+          context4.reportError(error2);
         } else {
-          context3.reportError(
+          context4.reportError(
             new _GraphQLError.GraphQLError(
               `Expected value of type "${typeStr}", found ${(0, _printer.printForError)(node)}; ` + error2.message,
               {
@@ -92965,12 +92966,12 @@ var require_ValuesOfCorrectTypeRule = __commonJS({
       }
     }
     __name(isValidValueNode, "isValidValueNode");
-    function validateOneOfInputObject(context3, node, type, fieldNodeMap) {
+    function validateOneOfInputObject(context4, node, type, fieldNodeMap) {
       var _fieldNodeMap$keys$;
       const keys = Object.keys(fieldNodeMap);
       const isNotExactlyOneField = keys.length !== 1;
       if (isNotExactlyOneField) {
-        context3.reportError(
+        context4.reportError(
           new _GraphQLError.GraphQLError(
             `OneOf Input Object "${type.name}" must specify exactly one key.`,
             {
@@ -92983,7 +92984,7 @@ var require_ValuesOfCorrectTypeRule = __commonJS({
       const value2 = (_fieldNodeMap$keys$ = fieldNodeMap[keys[0]]) === null || _fieldNodeMap$keys$ === void 0 ? void 0 : _fieldNodeMap$keys$.value;
       const isNullLiteral = !value2 || value2.kind === _kinds.Kind.NULL;
       if (isNullLiteral) {
-        context3.reportError(
+        context4.reportError(
           new _GraphQLError.GraphQLError(
             `Field "${type.name}.${keys[0]}" must be non-null.`,
             {
@@ -93008,17 +93009,17 @@ var require_VariablesAreInputTypesRule = __commonJS({
     var _printer = require_printer();
     var _definition = require_definition();
     var _typeFromAST = require_typeFromAST();
-    function VariablesAreInputTypesRule(context3) {
+    function VariablesAreInputTypesRule(context4) {
       return {
         VariableDefinition(node) {
           const type = (0, _typeFromAST.typeFromAST)(
-            context3.getSchema(),
+            context4.getSchema(),
             node.type
           );
           if (type !== void 0 && !(0, _definition.isInputType)(type)) {
             const variableName = node.variable.name.value;
             const typeName = (0, _printer.print)(node.type);
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `Variable "$${variableName}" cannot be non-input type "${typeName}".`,
                 {
@@ -93047,7 +93048,7 @@ var require_VariablesInAllowedPositionRule = __commonJS({
     var _definition = require_definition();
     var _typeComparators = require_typeComparators();
     var _typeFromAST = require_typeFromAST();
-    function VariablesInAllowedPositionRule(context3) {
+    function VariablesInAllowedPositionRule(context4) {
       let varDefMap = /* @__PURE__ */ Object.create(null);
       return {
         OperationDefinition: {
@@ -93055,12 +93056,12 @@ var require_VariablesInAllowedPositionRule = __commonJS({
             varDefMap = /* @__PURE__ */ Object.create(null);
           },
           leave(operation) {
-            const usages = context3.getRecursiveVariableUsages(operation);
+            const usages = context4.getRecursiveVariableUsages(operation);
             for (const { node, type, defaultValue, parentType } of usages) {
               const varName = node.name.value;
               const varDef = varDefMap[varName];
               if (varDef && type) {
-                const schema = context3.getSchema();
+                const schema = context4.getSchema();
                 const varType = (0, _typeFromAST.typeFromAST)(schema, varDef.type);
                 if (varType && !allowedVariableUsage(
                   schema,
@@ -93071,7 +93072,7 @@ var require_VariablesInAllowedPositionRule = __commonJS({
                 )) {
                   const varTypeStr = (0, _inspect.inspect)(varType);
                   const typeStr = (0, _inspect.inspect)(type);
-                  context3.reportError(
+                  context4.reportError(
                     new _GraphQLError.GraphQLError(
                       `Variable "$${varName}" of type "${varTypeStr}" used in position expecting type "${typeStr}".`,
                       {
@@ -93081,7 +93082,7 @@ var require_VariablesInAllowedPositionRule = __commonJS({
                   );
                 }
                 if ((0, _definition.isInputObjectType)(parentType) && parentType.isOneOf && (0, _definition.isNullableType)(varType)) {
-                  context3.reportError(
+                  context4.reportError(
                     new _GraphQLError.GraphQLError(
                       `Variable "$${varName}" is of type "${varType}" but must be non-nullable to be used for OneOf Input Object "${parentType}".`,
                       {
@@ -93909,7 +93910,7 @@ var require_validate4 = __commonJS({
       (0, _validate.assertValidSchema)(schema);
       const abortObj = Object.freeze({});
       const errors = [];
-      const context3 = new _ValidationContext.ValidationContext(
+      const context4 = new _ValidationContext.ValidationContext(
         schema,
         documentAST,
         typeInfo,
@@ -93927,7 +93928,7 @@ var require_validate4 = __commonJS({
         hideSuggestions
       );
       const visitor = (0, _visitor.visitInParallel)(
-        rules9.map((rule) => rule(context3))
+        rules9.map((rule) => rule(context4))
       );
       try {
         (0, _visitor.visit)(
@@ -93947,14 +93948,14 @@ var require_validate4 = __commonJS({
     __name(validate, "validate");
     function validateSDL(documentAST, schemaToExtend, rules9 = _specifiedRules.specifiedSDLRules) {
       const errors = [];
-      const context3 = new _ValidationContext.SDLValidationContext(
+      const context4 = new _ValidationContext.SDLValidationContext(
         documentAST,
         schemaToExtend,
         (error2) => {
           errors.push(error2);
         }
       );
-      const visitors = rules9.map((rule) => rule(context3));
+      const visitors = rules9.map((rule) => rule(context4));
       (0, _visitor.visit)(documentAST, (0, _visitor.visitInParallel)(visitors));
       return errors;
     }
@@ -94412,7 +94413,7 @@ var require_execute = __commonJS({
       }
       const returnType = fieldDef.type;
       const resolveFn = (_fieldDef$resolve = fieldDef.resolve) !== null && _fieldDef$resolve !== void 0 ? _fieldDef$resolve : exeContext.fieldResolver;
-      const info8 = buildResolveInfo(
+      const info6 = buildResolveInfo(
         exeContext,
         fieldDef,
         fieldNodes,
@@ -94426,18 +94427,18 @@ var require_execute = __commonJS({
           exeContext.variableValues
         );
         const contextValue = exeContext.contextValue;
-        const result = resolveFn(source, args, contextValue, info8);
+        const result = resolveFn(source, args, contextValue, info6);
         let completed;
         if ((0, _isPromise.isPromise)(result)) {
           completed = result.then(
-            (resolved) => completeValue(exeContext, returnType, fieldNodes, info8, path15, resolved)
+            (resolved) => completeValue(exeContext, returnType, fieldNodes, info6, path15, resolved)
           );
         } else {
           completed = completeValue(
             exeContext,
             returnType,
             fieldNodes,
-            info8,
+            info6,
             path15,
             result
           );
@@ -94486,7 +94487,7 @@ var require_execute = __commonJS({
       return null;
     }
     __name(handleFieldError, "handleFieldError");
-    function completeValue(exeContext, returnType, fieldNodes, info8, path15, result) {
+    function completeValue(exeContext, returnType, fieldNodes, info6, path15, result) {
       if (result instanceof Error) {
         throw result;
       }
@@ -94495,13 +94496,13 @@ var require_execute = __commonJS({
           exeContext,
           returnType.ofType,
           fieldNodes,
-          info8,
+          info6,
           path15,
           result
         );
         if (completed === null) {
           throw new Error(
-            `Cannot return null for non-nullable field ${info8.parentType.name}.${info8.fieldName}.`
+            `Cannot return null for non-nullable field ${info6.parentType.name}.${info6.fieldName}.`
           );
         }
         return completed;
@@ -94514,7 +94515,7 @@ var require_execute = __commonJS({
           exeContext,
           returnType,
           fieldNodes,
-          info8,
+          info6,
           path15,
           result
         );
@@ -94527,7 +94528,7 @@ var require_execute = __commonJS({
           exeContext,
           returnType,
           fieldNodes,
-          info8,
+          info6,
           path15,
           result
         );
@@ -94537,7 +94538,7 @@ var require_execute = __commonJS({
           exeContext,
           returnType,
           fieldNodes,
-          info8,
+          info6,
           path15,
           result
         );
@@ -94548,10 +94549,10 @@ var require_execute = __commonJS({
       );
     }
     __name(completeValue, "completeValue");
-    function completeListValue(exeContext, returnType, fieldNodes, info8, path15, result) {
+    function completeListValue(exeContext, returnType, fieldNodes, info6, path15, result) {
       if (!(0, _isIterableObject.isIterableObject)(result)) {
         throw new _GraphQLError.GraphQLError(
-          `Expected Iterable, but did not find one for field "${info8.parentType.name}.${info8.fieldName}".`
+          `Expected Iterable, but did not find one for field "${info6.parentType.name}.${info6.fieldName}".`
         );
       }
       const itemType = returnType.ofType;
@@ -94566,7 +94567,7 @@ var require_execute = __commonJS({
                 exeContext,
                 itemType,
                 fieldNodes,
-                info8,
+                info6,
                 itemPath,
                 resolved
               )
@@ -94576,7 +94577,7 @@ var require_execute = __commonJS({
               exeContext,
               itemType,
               fieldNodes,
-              info8,
+              info6,
               itemPath,
               item
             );
@@ -94617,11 +94618,11 @@ var require_execute = __commonJS({
       return serializedResult;
     }
     __name(completeLeafValue, "completeLeafValue");
-    function completeAbstractValue(exeContext, returnType, fieldNodes, info8, path15, result) {
+    function completeAbstractValue(exeContext, returnType, fieldNodes, info6, path15, result) {
       var _returnType$resolveTy;
       const resolveTypeFn = (_returnType$resolveTy = returnType.resolveType) !== null && _returnType$resolveTy !== void 0 ? _returnType$resolveTy : exeContext.typeResolver;
       const contextValue = exeContext.contextValue;
-      const runtimeType = resolveTypeFn(result, contextValue, info8, returnType);
+      const runtimeType = resolveTypeFn(result, contextValue, info6, returnType);
       if ((0, _isPromise.isPromise)(runtimeType)) {
         return runtimeType.then(
           (resolvedRuntimeType) => completeObjectValue(
@@ -94631,11 +94632,11 @@ var require_execute = __commonJS({
               exeContext,
               returnType,
               fieldNodes,
-              info8,
+              info6,
               result
             ),
             fieldNodes,
-            info8,
+            info6,
             path15,
             result
           )
@@ -94648,20 +94649,20 @@ var require_execute = __commonJS({
           exeContext,
           returnType,
           fieldNodes,
-          info8,
+          info6,
           result
         ),
         fieldNodes,
-        info8,
+        info6,
         path15,
         result
       );
     }
     __name(completeAbstractValue, "completeAbstractValue");
-    function ensureValidRuntimeType(runtimeTypeName, exeContext, returnType, fieldNodes, info8, result) {
+    function ensureValidRuntimeType(runtimeTypeName, exeContext, returnType, fieldNodes, info6, result) {
       if (runtimeTypeName == null) {
         throw new _GraphQLError.GraphQLError(
-          `Abstract type "${returnType.name}" must resolve to an Object type at runtime for field "${info8.parentType.name}.${info8.fieldName}". Either the "${returnType.name}" type should provide a "resolveType" function or each possible type should provide an "isTypeOf" function.`,
+          `Abstract type "${returnType.name}" must resolve to an Object type at runtime for field "${info6.parentType.name}.${info6.fieldName}". Either the "${returnType.name}" type should provide a "resolveType" function or each possible type should provide an "isTypeOf" function.`,
           fieldNodes
         );
       }
@@ -94672,7 +94673,7 @@ var require_execute = __commonJS({
       }
       if (typeof runtimeTypeName !== "string") {
         throw new _GraphQLError.GraphQLError(
-          `Abstract type "${returnType.name}" must resolve to an Object type at runtime for field "${info8.parentType.name}.${info8.fieldName}" with value ${(0, _inspect.inspect)(result)}, received "${(0, _inspect.inspect)(runtimeTypeName)}".`
+          `Abstract type "${returnType.name}" must resolve to an Object type at runtime for field "${info6.parentType.name}.${info6.fieldName}" with value ${(0, _inspect.inspect)(result)}, received "${(0, _inspect.inspect)(runtimeTypeName)}".`
         );
       }
       const runtimeType = exeContext.schema.getType(runtimeTypeName);
@@ -94703,10 +94704,10 @@ var require_execute = __commonJS({
       return runtimeType;
     }
     __name(ensureValidRuntimeType, "ensureValidRuntimeType");
-    function completeObjectValue(exeContext, returnType, fieldNodes, info8, path15, result) {
+    function completeObjectValue(exeContext, returnType, fieldNodes, info6, path15, result) {
       const subFieldNodes = collectSubfields(exeContext, returnType, fieldNodes);
       if (returnType.isTypeOf) {
-        const isTypeOf = returnType.isTypeOf(result, exeContext.contextValue, info8);
+        const isTypeOf = returnType.isTypeOf(result, exeContext.contextValue, info6);
         if ((0, _isPromise.isPromise)(isTypeOf)) {
           return isTypeOf.then((resolvedIsTypeOf) => {
             if (!resolvedIsTypeOf) {
@@ -94737,17 +94738,17 @@ var require_execute = __commonJS({
       );
     }
     __name(invalidReturnTypeError, "invalidReturnTypeError");
-    var defaultTypeResolver = /* @__PURE__ */ __name(function(value2, contextValue, info8, abstractType) {
+    var defaultTypeResolver = /* @__PURE__ */ __name(function(value2, contextValue, info6, abstractType) {
       if ((0, _isObjectLike.isObjectLike)(value2) && typeof value2.__typename === "string") {
         return value2.__typename;
       }
-      const possibleTypes = info8.schema.getPossibleTypes(abstractType);
+      const possibleTypes = info6.schema.getPossibleTypes(abstractType);
       const promisedIsTypeOfResults = [];
       try {
         for (let i2 = 0; i2 < possibleTypes.length; i2++) {
           const type = possibleTypes[i2];
           if (type.isTypeOf) {
-            const isTypeOfResult = type.isTypeOf(value2, contextValue, info8);
+            const isTypeOfResult = type.isTypeOf(value2, contextValue, info6);
             if ((0, _isPromise.isPromise)(isTypeOfResult)) {
               promisedIsTypeOfResults[i2] = isTypeOfResult;
             } else if (isTypeOfResult) {
@@ -94778,11 +94779,11 @@ var require_execute = __commonJS({
       }
     }, "defaultTypeResolver");
     exports$1.defaultTypeResolver = defaultTypeResolver;
-    var defaultFieldResolver = /* @__PURE__ */ __name(function(source, args, contextValue, info8) {
+    var defaultFieldResolver = /* @__PURE__ */ __name(function(source, args, contextValue, info6) {
       if ((0, _isObjectLike.isObjectLike)(source) || typeof source === "function") {
-        const property = source[info8.fieldName];
+        const property = source[info6.fieldName];
         if (typeof property === "function") {
-          return source[info8.fieldName](args, contextValue, info8);
+          return source[info6.fieldName](args, contextValue, info6);
         }
         return property;
       }
@@ -95839,7 +95840,7 @@ var require_subscribe = __commonJS({
         );
       }
       const path15 = (0, _Path.addPath)(void 0, responseName, rootType.name);
-      const info8 = (0, _execute.buildResolveInfo)(
+      const info6 = (0, _execute.buildResolveInfo)(
         exeContext,
         fieldDef,
         fieldNodes,
@@ -95855,7 +95856,7 @@ var require_subscribe = __commonJS({
         );
         const contextValue = exeContext.contextValue;
         const resolveFn = (_fieldDef$subscribe = fieldDef.subscribe) !== null && _fieldDef$subscribe !== void 0 ? _fieldDef$subscribe : exeContext.subscribeFieldResolver;
-        const eventStream = await resolveFn(rootValue, args, contextValue, info8);
+        const eventStream = await resolveFn(rootValue, args, contextValue, info6);
         if (eventStream instanceof Error) {
           throw eventStream;
         }
@@ -95955,15 +95956,15 @@ var require_NoDeprecatedCustomRule = __commonJS({
     var _invariant = require_invariant();
     var _GraphQLError = require_GraphQLError();
     var _definition = require_definition();
-    function NoDeprecatedCustomRule(context3) {
+    function NoDeprecatedCustomRule(context4) {
       return {
         Field(node) {
-          const fieldDef = context3.getFieldDef();
+          const fieldDef = context4.getFieldDef();
           const deprecationReason = fieldDef === null || fieldDef === void 0 ? void 0 : fieldDef.deprecationReason;
           if (fieldDef && deprecationReason != null) {
-            const parentType = context3.getParentType();
+            const parentType = context4.getParentType();
             parentType != null || (0, _invariant.invariant)(false);
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `The field ${parentType.name}.${fieldDef.name} is deprecated. ${deprecationReason}`,
                 {
@@ -95974,12 +95975,12 @@ var require_NoDeprecatedCustomRule = __commonJS({
           }
         },
         Argument(node) {
-          const argDef = context3.getArgument();
+          const argDef = context4.getArgument();
           const deprecationReason = argDef === null || argDef === void 0 ? void 0 : argDef.deprecationReason;
           if (argDef && deprecationReason != null) {
-            const directiveDef = context3.getDirective();
+            const directiveDef = context4.getDirective();
             if (directiveDef != null) {
-              context3.reportError(
+              context4.reportError(
                 new _GraphQLError.GraphQLError(
                   `Directive "@${directiveDef.name}" argument "${argDef.name}" is deprecated. ${deprecationReason}`,
                   {
@@ -95988,10 +95989,10 @@ var require_NoDeprecatedCustomRule = __commonJS({
                 )
               );
             } else {
-              const parentType = context3.getParentType();
-              const fieldDef = context3.getFieldDef();
+              const parentType = context4.getParentType();
+              const fieldDef = context4.getFieldDef();
               parentType != null && fieldDef != null || (0, _invariant.invariant)(false);
-              context3.reportError(
+              context4.reportError(
                 new _GraphQLError.GraphQLError(
                   `Field "${parentType.name}.${fieldDef.name}" argument "${argDef.name}" is deprecated. ${deprecationReason}`,
                   {
@@ -96004,13 +96005,13 @@ var require_NoDeprecatedCustomRule = __commonJS({
         },
         ObjectField(node) {
           const inputObjectDef = (0, _definition.getNamedType)(
-            context3.getParentInputType()
+            context4.getParentInputType()
           );
           if ((0, _definition.isInputObjectType)(inputObjectDef)) {
             const inputFieldDef = inputObjectDef.getFields()[node.name.value];
             const deprecationReason = inputFieldDef === null || inputFieldDef === void 0 ? void 0 : inputFieldDef.deprecationReason;
             if (deprecationReason != null) {
-              context3.reportError(
+              context4.reportError(
                 new _GraphQLError.GraphQLError(
                   `The input field ${inputObjectDef.name}.${inputFieldDef.name} is deprecated. ${deprecationReason}`,
                   {
@@ -96022,14 +96023,14 @@ var require_NoDeprecatedCustomRule = __commonJS({
           }
         },
         EnumValue(node) {
-          const enumValueDef = context3.getEnumValue();
+          const enumValueDef = context4.getEnumValue();
           const deprecationReason = enumValueDef === null || enumValueDef === void 0 ? void 0 : enumValueDef.deprecationReason;
           if (enumValueDef && deprecationReason != null) {
             const enumTypeDef = (0, _definition.getNamedType)(
-              context3.getInputType()
+              context4.getInputType()
             );
             enumTypeDef != null || (0, _invariant.invariant)(false);
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `The enum value "${enumTypeDef.name}.${enumValueDef.name}" is deprecated. ${deprecationReason}`,
                 {
@@ -96055,12 +96056,12 @@ var require_NoSchemaIntrospectionCustomRule = __commonJS({
     var _GraphQLError = require_GraphQLError();
     var _definition = require_definition();
     var _introspection = require_introspection();
-    function NoSchemaIntrospectionCustomRule(context3) {
+    function NoSchemaIntrospectionCustomRule(context4) {
       return {
         Field(node) {
-          const type = (0, _definition.getNamedType)(context3.getType());
+          const type = (0, _definition.getNamedType)(context4.getType());
           if (type && (0, _introspection.isIntrospectionType)(type)) {
-            context3.reportError(
+            context4.reportError(
               new _GraphQLError.GraphQLError(
                 `GraphQL introspection has been disabled, but the requested query contained the field "${node.name.value}".`,
                 {
@@ -100366,8 +100367,8 @@ var init_info_license = __esm({
     init_utils3();
     InfoLicense = /* @__PURE__ */ __name(() => {
       return {
-        Info(info8, { report }) {
-          if (!info8.license) {
+        Info(info6, { report }) {
+          if (!info6.license) {
             report({
               message: missingRequiredField("Info", "license"),
               location: { reportOnKey: true },
@@ -102459,7 +102460,7 @@ var init_no_invalid_media_type_examples = __esm({
       const skip = /* @__PURE__ */ __name((mediaType) => {
         return mediaType.schema === void 0;
       }, "skip");
-      const leave = /* @__PURE__ */ __name((context3) => (mediaType, ctx) => {
+      const leave = /* @__PURE__ */ __name((context4) => (mediaType, ctx) => {
         const { location, resolve: resolve10 } = ctx;
         if (isDefined(mediaType.example)) {
           resolveAndValidateExample(mediaType.example, location.child("example"));
@@ -102492,7 +102493,7 @@ var init_no_invalid_media_type_examples = __esm({
               ctx,
               validator,
               allowAdditionalProperties: !!opts.allowAdditionalProperties,
-              ajvContext: context3
+              ajvContext: context4
             },
             reference: "https://redocly.com/docs/cli/rules/oas/no-invalid-media-type-examples"
           });
@@ -106060,14 +106061,14 @@ function normalizeVisitors(visitorsConfig, types) {
       }
       const standardKeysCount = (visitorEnter ? 1 : 0) + (visitorLeave ? 1 : 0) + (visitorSkip ? 1 : 0);
       const hasNestedVisitors = isObjectVisitor && Object.keys(typeVisitor).length > standardKeysCount;
-      const context3 = {
+      const context4 = {
         activatedOn: null,
         type: types[typeName],
         parent: parentContext,
         isSkippedLevel: false
       };
       if (hasNestedVisitors) {
-        normalizeVisitorLevel(ruleConf, typeVisitor, context3, depth + 1);
+        normalizeVisitorLevel(ruleConf, typeVisitor, context4, depth + 1);
       }
       if (parentContext) {
         addWeakNodes(ruleConf, parentContext.type, types[typeName], parentContext);
@@ -106081,7 +106082,7 @@ function normalizeVisitors(visitorsConfig, types) {
           visit: visitorEnter || (() => void 0),
           skip: visitorSkip,
           depth,
-          context: context3
+          context: context4
         });
       }
       if (visitorLeave) {
@@ -106092,7 +106093,7 @@ function normalizeVisitors(visitorsConfig, types) {
           ...ruleConf,
           visit: visitorLeave,
           depth,
-          context: context3
+          context: context4
         });
       }
     }
@@ -106590,8 +106591,8 @@ function walkDocument(opts) {
     }
     if (nodeIsRef && !composedRefAlreadyWalked) {
       const refEnterVisitors = normalizedVisitors.ref.enter;
-      for (const { visit: visitor, ruleId, severity, message, context: context3 } of refEnterVisitors) {
-        enteredContexts.add(context3);
+      for (const { visit: visitor, ruleId, severity, message, context: context4 } of refEnterVisitors) {
+        enteredContexts.add(context4);
         const report = /* @__PURE__ */ __name((opts2) => reportFn(ruleId, severity, message, opts2), "report");
         visitor(node, {
           report,
@@ -106643,42 +106644,42 @@ function walkDocument(opts) {
       const currentEnterVisitors = combinedEnter[type.name] || anyEnter.concat(normalizedVisitors[type.name]?.enter || []);
       const activatedContexts = [];
       const ignoreKey = `${currentLocation.absolutePointer}${currentLocation.pointer}`;
-      for (const { context: context3, visit: visit3, skip, ruleId, severity, message } of currentEnterVisitors) {
+      for (const { context: context4, visit: visit3, skip, ruleId, severity, message } of currentEnterVisitors) {
         if (ignoredNodes.has(ignoreKey))
           break;
-        if (context3.isSkippedLevel) {
-          if (context3.parent.activatedOn && !context3.parent.activatedOn.value.nextLevelTypeActivated && !context3.seen.has(node)) {
-            context3.seen.add(node);
+        if (context4.isSkippedLevel) {
+          if (context4.parent.activatedOn && !context4.parent.activatedOn.value.nextLevelTypeActivated && !context4.seen.has(node)) {
+            context4.seen.add(node);
             visitedBySome = true;
-            activatedContexts.push(context3);
+            activatedContexts.push(context4);
           }
         } else {
-          if (context3.parent && // if nested
-          context3.parent.activatedOn && context3.parent.activatedOn.value.node === walkingNodeByType[context3.parent.type.name] && context3.activatedOn?.value.withParentNode !== context3.parent.activatedOn.value.node && // do not enter if visited by parent children (it works thanks because deeper visitors are sorted before)
-          context3.parent.activatedOn.value.nextLevelTypeActivated?.value !== type || !context3.parent && !isNodeSeen) {
-            activatedContexts.push(context3);
+          if (context4.parent && // if nested
+          context4.parent.activatedOn && context4.parent.activatedOn.value.node === walkingNodeByType[context4.parent.type.name] && context4.activatedOn?.value.withParentNode !== context4.parent.activatedOn.value.node && // do not enter if visited by parent children (it works thanks because deeper visitors are sorted before)
+          context4.parent.activatedOn.value.nextLevelTypeActivated?.value !== type || !context4.parent && !isNodeSeen) {
+            activatedContexts.push(context4);
             const activatedOn = {
               node: resolvedNode,
               location: resolvedLocation,
               nextLevelTypeActivated: null,
-              withParentNode: context3.parent?.activatedOn?.value.node,
-              skipped: (context3.parent?.activatedOn?.value.skipped || skip?.(resolvedNode, key, {
+              withParentNode: context4.parent?.activatedOn?.value.node,
+              skipped: (context4.parent?.activatedOn?.value.skipped || skip?.(resolvedNode, key, {
                 location,
                 rawLocation,
                 resolve: resolve10,
                 rawNode: node
               })) ?? false
             };
-            context3.activatedOn = pushStack(context3.activatedOn, activatedOn);
-            let ctx2 = context3.parent;
+            context4.activatedOn = pushStack(context4.activatedOn, activatedOn);
+            let ctx2 = context4.parent;
             while (ctx2) {
               ctx2.activatedOn.value.nextLevelTypeActivated = pushStack(ctx2.activatedOn.value.nextLevelTypeActivated, type);
               ctx2 = ctx2.parent;
             }
             if (!activatedOn.skipped) {
               visitedBySome = true;
-              enteredContexts.add(context3);
-              visitWithContext(visit3, resolvedNode, node, context3, ruleId, severity, message);
+              enteredContexts.add(context4);
+              visitWithContext(visit3, resolvedNode, node, context4, ruleId, severity, message);
             }
           }
         }
@@ -106735,13 +106736,13 @@ function walkDocument(opts) {
       }
       walkingNodeByType[type.name] = prevWalkingNode;
       const currentLeaveVisitors = combinedLeave[type.name] || (normalizedVisitors[type.name]?.leave || []).concat(anyLeave);
-      for (const context3 of activatedContexts.reverse()) {
-        if (context3.isSkippedLevel) {
-          context3.seen.delete(resolvedNode);
+      for (const context4 of activatedContexts.reverse()) {
+        if (context4.isSkippedLevel) {
+          context4.seen.delete(resolvedNode);
         } else {
-          context3.activatedOn = popStack(context3.activatedOn);
-          if (context3.parent) {
-            let ctx2 = context3.parent;
+          context4.activatedOn = popStack(context4.activatedOn);
+          if (context4.parent) {
+            let ctx2 = context4.parent;
             while (ctx2) {
               ctx2.activatedOn.value.nextLevelTypeActivated = popStack(ctx2.activatedOn.value.nextLevelTypeActivated);
               ctx2 = ctx2.parent;
@@ -106749,17 +106750,17 @@ function walkDocument(opts) {
           }
         }
       }
-      for (const { context: context3, visit: visit3, ruleId, severity, message } of currentLeaveVisitors) {
-        if (!context3.isSkippedLevel && enteredContexts.has(context3)) {
-          visitWithContext(visit3, resolvedNode, node, context3, ruleId, severity, message);
+      for (const { context: context4, visit: visit3, ruleId, severity, message } of currentLeaveVisitors) {
+        if (!context4.isSkippedLevel && enteredContexts.has(context4)) {
+          visitWithContext(visit3, resolvedNode, node, context4, ruleId, severity, message);
         }
       }
     }
     currentLocation = location;
     if (nodeIsRef && !composedRefAlreadyWalked) {
       const refLeaveVisitors = normalizedVisitors.ref.leave;
-      for (const { visit: visitor, ruleId, severity, context: context3, message } of refLeaveVisitors) {
-        if (enteredContexts.has(context3)) {
+      for (const { visit: visitor, ruleId, severity, context: context4, message } of refLeaveVisitors) {
+        if (enteredContexts.has(context4)) {
           const report = /* @__PURE__ */ __name((opts2) => reportFn(ruleId, severity, message, opts2), "report");
           visitor(node, {
             report,
@@ -106778,7 +106779,7 @@ function walkDocument(opts) {
         }
       }
     }
-    function visitWithContext(visit3, resolvedNode2, node2, context3, ruleId, severity, customMessage) {
+    function visitWithContext(visit3, resolvedNode2, node2, context4, ruleId, severity, customMessage) {
       const report = /* @__PURE__ */ __name((opts2) => reportFn(ruleId, severity, customMessage, opts2), "report");
       visit3(resolvedNode2, {
         report,
@@ -106789,14 +106790,14 @@ function walkDocument(opts) {
         type,
         parent,
         key,
-        parentLocations: collectParentsLocations(context3),
+        parentLocations: collectParentsLocations(context4),
         specVersion: ctx.specVersion,
         config: ctx.config,
         ignoreNextVisitorsOnNode: /* @__PURE__ */ __name(() => {
           ignoredNodes.add(`${currentLocation.absolutePointer}${currentLocation.pointer}`);
         }, "ignoreNextVisitorsOnNode"),
         getVisitorData: /* @__PURE__ */ __name(() => getVisitorDataFn(ruleId), "getVisitorData")
-      }, collectParents(context3), context3);
+      }, collectParents(context4), context4);
     }
     __name(visitWithContext, "visitWithContext");
     function reportFn(ruleId, severity, customMessage, opts2) {
@@ -110935,7 +110936,7 @@ function visitQuery(ctx, root, input, node, cb) {
     value: input,
     index: 0
   });
-  const context3 = {
+  const context4 = {
     cache: ctx.cache,
     capturePaths: false,
     functions: ctx.functions,
@@ -110950,7 +110951,7 @@ function visitQuery(ctx, root, input, node, cb) {
     }
     const { path: path15, value: value2, index } = item;
     const segment = node.segments[index];
-    visitSegment(context3, item, segment.node);
+    visitSegment(context4, item, segment.node);
     if (segment.type === "DescendantSegment") {
       if (Array.isArray(value2)) {
         for (let i2 = 0; i2 < value2.length; i2++) {
@@ -111312,8 +111313,8 @@ function containsNode(tree, node, seenNodes = /* @__PURE__ */ new Set()) {
   seenNodes.add(tree);
   return Object.values(tree).some((child2) => containsNode(child2, node, seenNodes));
 }
-function mapTypeToComponent(typeName, version2) {
-  switch (version2) {
+function mapTypeToComponent(typeName, version3) {
+  switch (version3) {
     case "oas3":
       switch (typeName) {
         case "Schema":
@@ -111404,13 +111405,13 @@ function mapTypeToComponent(typeName, version2) {
       return null;
   }
 }
-function makeBundleVisitor({ version: version2, dereference, rootDocument, resolvedRefMap, keepUrlRefs, componentRenamingConflicts = "warn", componentNamesStrategy = "basename" }) {
+function makeBundleVisitor({ version: version3, dereference, rootDocument, resolvedRefMap, keepUrlRefs, componentRenamingConflicts = "warn", componentNamesStrategy = "basename" }) {
   let components;
   let rootLocation;
   const firstSchemaLocationByName = /* @__PURE__ */ new Map();
   const componentRefByNode = /* @__PURE__ */ new Map();
   const circularRefs = [];
-  const schemaComponentType = mapTypeToComponent("Schema", version2);
+  const schemaComponentType = mapTypeToComponent("Schema", version3);
   const visitor = {
     ref: {
       leave(node, ctx, resolved) {
@@ -111429,7 +111430,7 @@ function makeBundleVisitor({ version: version2, dereference, rootDocument, resol
         if (keepUrlRefs && isAbsoluteUrl(node.$ref) && !isFileUrl(node.$ref)) {
           return;
         }
-        const componentType = mapTypeToComponent(ctx.type.name, version2);
+        const componentType = mapTypeToComponent(ctx.type.name, version3);
         if (!componentType && !dereference && containsNode(target.node, node)) {
           circularRefs.push({ node, target, ctx });
           return;
@@ -111466,17 +111467,17 @@ function makeBundleVisitor({ version: version2, dereference, rootDocument, resol
     Root: {
       enter(root, ctx) {
         rootLocation = ctx.location;
-        if (version2 === "oas3") {
+        if (version3 === "oas3") {
           components = root.components = root.components || {};
-        } else if (version2 === "oas2") {
+        } else if (version3 === "oas2") {
           components = root;
-        } else if (version2 === "async2") {
+        } else if (version3 === "async2") {
           components = root.components = root.components || {};
-        } else if (version2 === "async3") {
+        } else if (version3 === "async3") {
           components = root.components = root.components || {};
-        } else if (version2 === "arazzo1") {
+        } else if (version3 === "arazzo1") {
           components = root.components = root.components || {};
-        } else if (version2 === "openrpc1") {
+        } else if (version3 === "openrpc1") {
           components = root.components = root.components || {};
         }
       },
@@ -111492,7 +111493,7 @@ function makeBundleVisitor({ version: version2, dereference, rootDocument, resol
       }
     }
   };
-  if (version2 === "oas3") {
+  if (version3 === "oas3") {
     visitor.Discriminator = {
       leave(discriminator, ctx) {
         if (typeof discriminator.defaultMapping !== "string" || !isMappingRef(discriminator.defaultMapping)) {
@@ -111540,7 +111541,7 @@ function makeBundleVisitor({ version: version2, dereference, rootDocument, resol
     components[componentType] = components[componentType] || {};
     const name = getComponentName(target, componentType, ctx);
     components[componentType][name] = target.node;
-    const componentRef = version2 === "oas2" ? `#/${componentType}/${name}` : `#/components/${componentType}/${name}`;
+    const componentRef = version3 === "oas2" ? `#/${componentType}/${name}` : `#/components/${componentType}/${name}`;
     componentRefByNode.set(target.node, componentRef);
     return componentRef;
   }
@@ -111885,13 +111886,13 @@ function registerEsmCacheBustHook() {
     // `specifier`   — raw import string (e.g. './utils.js', 'node:util').
     // `context`     — { parentURL, conditions, importAttributes }.
     // `nextResolve` — delegate to the remaining hooks + Node's default resolver.
-    resolve(specifier, context3, nextResolve) {
-      const result = nextResolve(specifier, context3);
+    resolve(specifier, context4, nextResolve) {
+      const result = nextResolve(specifier, context4);
       if (!result.url.startsWith("file:"))
         return result;
-      if (!context3.parentURL)
+      if (!context4.parentURL)
         return result;
-      const parentVersion = new URL(context3.parentURL).searchParams.get(PLUGIN_VERSION_PARAM);
+      const parentVersion = new URL(context4.parentURL).searchParams.get(PLUGIN_VERSION_PARAM);
       if (!parentVersion)
         return result;
       const resolvedURL = new URL(result.url);
@@ -115244,7 +115245,7 @@ var require_dumper = __commonJS({
       }
     };
     function writeScalar(state, object, level) {
-      var simple, first, spaceWrap, folded, literal, single, double, sawLineFeed, linePosition, longestLine, indent, max, character, position, escapeSeq, hexEsc, previous, lineLength, modifier, trailingLineBreaks, result;
+      var simple, first, spaceWrap, folded, literal2, single, double, sawLineFeed, linePosition, longestLine, indent, max, character, position, escapeSeq, hexEsc, previous, lineLength, modifier, trailingLineBreaks, result;
       if (0 === object.length) {
         state.dump = "''";
         return;
@@ -115270,10 +115271,10 @@ var require_dumper = __commonJS({
       if (spaceWrap) {
         simple = false;
         folded = false;
-        literal = false;
+        literal2 = false;
       } else {
         folded = true;
-        literal = true;
+        literal2 = true;
       }
       single = true;
       double = new StringBuilder(object);
@@ -115306,14 +115307,14 @@ var require_dumper = __commonJS({
         }
         if (character !== CHAR_LINE_FEED2 && character !== CHAR_DOUBLE_QUOTE && character !== CHAR_SINGLE_QUOTE) {
           folded = false;
-          literal = false;
+          literal2 = false;
         } else if (character === CHAR_LINE_FEED2) {
           sawLineFeed = true;
           single = false;
           if (position > 0) {
             previous = object.charCodeAt(position - 1);
             if (previous === CHAR_SPACE) {
-              literal = false;
+              literal2 = false;
               folded = false;
             }
           }
@@ -115335,7 +115336,7 @@ var require_dumper = __commonJS({
         simple = false;
       }
       modifier = "";
-      if (folded || literal) {
+      if (folded || literal2) {
         trailingLineBreaks = 0;
         if (object.charCodeAt(object.length - 1) === CHAR_LINE_FEED2) {
           trailingLineBreaks += 1;
@@ -115349,11 +115350,11 @@ var require_dumper = __commonJS({
           modifier = "+";
         }
       }
-      if (literal && longestLine < max) {
+      if (literal2 && longestLine < max) {
         folded = false;
       }
       if (!sawLineFeed) {
-        literal = false;
+        literal2 = false;
       }
       if (simple) {
         state.dump = object;
@@ -115362,7 +115363,7 @@ var require_dumper = __commonJS({
       } else if (folded) {
         result = fold(object, max);
         state.dump = ">" + modifier + "\n" + indentString2(result, indent);
-      } else if (literal) {
+      } else if (literal2) {
         if (!modifier) {
           object = object.replace(/\n$/, "");
         }
@@ -116016,7 +116017,7 @@ function getTotals(problems) {
   };
 }
 function formatProblems(problems, opts) {
-  const { maxProblems = 100, cwd = isBrowser ? "" : process.cwd(), format = "codeframe", totals = getTotals(problems), version: version2 = "2.0", command } = opts;
+  const { maxProblems = 100, cwd = isBrowser ? "" : process.cwd(), format = "codeframe", totals = getTotals(problems), version: version3 = "2.0", command } = opts;
   const totalProblems = problems.length;
   problems = problems.filter((m2) => !m2.ignored);
   const ignoredProblems = totalProblems - problems.length;
@@ -116162,7 +116163,7 @@ Errors: ${totals.errors}
   function outputJSON() {
     const resultObject = {
       totals,
-      version: version2,
+      version: version3,
       problems: problems.map((p2) => {
         const problem = {
           ...p2,
@@ -116285,10 +116286,10 @@ function formatSummary(problems) {
     const severityDiff = severityToNumber(a2.severity) - severityToNumber(b2.severity);
     return severityDiff || b2.count - a2.count;
   });
-  for (const [ruleId, info8] of sorted) {
-    const color = COLORS[info8.severity];
-    const severityName = color(SEVERITY_NAMES[info8.severity].toLowerCase().padEnd(7));
-    logger.output(`${severityName} ${ruleId}: ${info8.count}
+  for (const [ruleId, info6] of sorted) {
+    const color = COLORS[info6.severity];
+    const severityName = color(SEVERITY_NAMES[info6.severity].toLowerCase().padEnd(7));
+    logger.output(`${severityName} ${ruleId}: ${info6.count}
 `);
   }
   logger.output("\n");
@@ -117077,10 +117078,10 @@ async function lintSchema(opts) {
   const { schema, schemaKey, config, sourceDocument, specType, externalRefResolver = new BaseResolver(config.resolve) } = opts;
   const parsed = sourceDocument.parsed;
   const specVersion = parsed[specType];
-  const info8 = parsed.info;
+  const info6 = parsed.info;
   const schemaDocument = makeDocumentFromString(JSON.stringify({
     [specType]: specVersion,
-    info: info8,
+    info: info6,
     components: {
       schemas: {
         [schemaKey]: schema
@@ -117139,15 +117140,15 @@ function buildNodeTree(opts) {
   }, "add");
   const visitor = {
     any: {
-      enter(value2, context3) {
+      enter(value2, context4) {
         const isContainer = isPlainObject(value2) || Array.isArray(value2);
         if (!isContainer || nodes.has(value2))
           return;
-        const reachedFrom = nodes.get(context3.rawNode);
+        const reachedFrom = nodes.get(context4.rawNode);
         if (reachedFrom) {
-          add(value2, context3).referencedFrom = reachedFrom;
+          add(value2, context4).referencedFrom = reachedFrom;
         } else {
-          add(value2, context3, nodes.get(context3.parent));
+          add(value2, context4, nodes.get(context4.parent));
         }
       },
       // A target the walker reached through a `$ref` before its own place joins it here
@@ -117165,10 +117166,10 @@ function buildNodeTree(opts) {
         }
       }
     },
-    ref(value2, context3, resolved) {
+    ref(value2, context4, resolved) {
       if (nodes.has(value2))
         return;
-      const ref = add(value2, context3, nodes.get(context3.parent));
+      const ref = add(value2, context4, nodes.get(context4.parent));
       const target = resolved.chain?.[0]?.node ?? resolved.node;
       const resolvedNode = nodes.get(target);
       if (resolvedNode) {
@@ -117371,7 +117372,7 @@ var init_pair_children = __esm({
 function compareTrees(base, revision) {
   const changes = [];
   const compared = /* @__PURE__ */ new Map();
-  function compare2(node) {
+  function compare3(node) {
     const sides = comparedSidesOf(node);
     if (sides.base && sides.revision) {
       const id = `${sides.base.location.absolutePointer}|${sides.revision.location.absolutePointer}`;
@@ -117397,10 +117398,10 @@ function compareTrees(base, revision) {
           revision: { location: pair.revision.location, value: pair.revision.key }
         });
       }
-      compare2(child2);
+      compare3(child2);
     }
     if (hasKeysNextToRefs(sides)) {
-      compare2({
+      compare3({
         base: sides.base.resolved,
         revision: sides.revision.resolved,
         parent: node,
@@ -117408,8 +117409,8 @@ function compareTrees(base, revision) {
       });
     }
   }
-  __name(compare2, "compare");
-  compare2({ base, revision, parent: null, referencedBy: [] });
+  __name(compare3, "compare");
+  compare3({ base, revision, parent: null, referencedBy: [] });
   return changes;
 }
 var init_diff_tree = __esm({
@@ -117634,14 +117635,14 @@ async function preparedNodeTree(document, specVersion, config, externalRefResolv
   };
 }
 function infoVersionOf({ parsed }) {
-  const version2 = isPlainObject(parsed) && isPlainObject(parsed.info) ? parsed.info.version : void 0;
-  return typeof version2 === "string" ? version2 : void 0;
+  const version3 = isPlainObject(parsed) && isPlainObject(parsed.info) ? parsed.info.version : void 0;
+  return typeof version3 === "string" ? version3 : void 0;
 }
 function countByImpact(changes) {
-  const summary = { major: 0, minor: 0, patch: 0 };
+  const summary2 = { major: 0, minor: 0, patch: 0 };
   for (const change of changes)
-    summary[change.impact]++;
-  return summary;
+    summary2[change.impact]++;
+  return summary2;
 }
 function requiredBump(changes) {
   return highestImpact(changes.flatMap((change) => {
@@ -117907,9 +117908,9 @@ var require_constants10 = __commonJS({
 // node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/debug.js
 var require_debug = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/debug.js"(exports$1, module3) {
-    var debug6 = typeof process === "object" && process.env && process.env.NODE_DEBUG && /\bsemver\b/i.test(process.env.NODE_DEBUG) ? (...args) => console.error("SEMVER", ...args) : () => {
+    var debug5 = typeof process === "object" && process.env && process.env.NODE_DEBUG && /\bsemver\b/i.test(process.env.NODE_DEBUG) ? (...args) => console.error("SEMVER", ...args) : () => {
     };
-    module3.exports = debug6;
+    module3.exports = debug5;
   }
 });
 
@@ -117921,7 +117922,7 @@ var require_re = __commonJS({
       MAX_SAFE_BUILD_LENGTH,
       MAX_LENGTH
     } = require_constants10();
-    var debug6 = require_debug();
+    var debug5 = require_debug();
     exports$1 = module3.exports = {};
     var re2 = exports$1.re = [];
     var safeRe = exports$1.safeRe = [];
@@ -117944,7 +117945,7 @@ var require_re = __commonJS({
     var createToken = /* @__PURE__ */ __name((name, value2, isGlobal) => {
       const safe = makeSafeRegex(value2);
       const index = R++;
-      debug6(name, index, value2);
+      debug5(name, index, value2);
       t[name] = index;
       src[index] = value2;
       safeSrc[index] = safe;
@@ -118045,7 +118046,7 @@ var require_identifiers = __commonJS({
 // node_modules/.pnpm/semver@7.8.6/node_modules/semver/classes/semver.js
 var require_semver = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/classes/semver.js"(exports$1, module3) {
-    var debug6 = require_debug();
+    var debug5 = require_debug();
     var { MAX_LENGTH, MAX_SAFE_INTEGER } = require_constants10();
     var { safeRe: re2, t } = require_re();
     var parseOptions = require_parse_options();
@@ -118066,31 +118067,31 @@ var require_semver = __commonJS({
       static {
         __name(this, "SemVer");
       }
-      constructor(version2, options) {
+      constructor(version3, options) {
         options = parseOptions(options);
-        if (version2 instanceof _SemVer) {
-          if (version2.loose === !!options.loose && version2.includePrerelease === !!options.includePrerelease) {
-            return version2;
+        if (version3 instanceof _SemVer) {
+          if (version3.loose === !!options.loose && version3.includePrerelease === !!options.includePrerelease) {
+            return version3;
           } else {
-            version2 = version2.version;
+            version3 = version3.version;
           }
-        } else if (typeof version2 !== "string") {
-          throw new TypeError(`Invalid version. Must be a string. Got type "${typeof version2}".`);
+        } else if (typeof version3 !== "string") {
+          throw new TypeError(`Invalid version. Must be a string. Got type "${typeof version3}".`);
         }
-        if (version2.length > MAX_LENGTH) {
+        if (version3.length > MAX_LENGTH) {
           throw new TypeError(
             `version is longer than ${MAX_LENGTH} characters`
           );
         }
-        debug6("SemVer", version2, options);
+        debug5("SemVer", version3, options);
         this.options = options;
         this.loose = !!options.loose;
         this.includePrerelease = !!options.includePrerelease;
-        const m2 = version2.trim().match(options.loose ? re2[t.LOOSE] : re2[t.FULL]);
+        const m2 = version3.trim().match(options.loose ? re2[t.LOOSE] : re2[t.FULL]);
         if (!m2) {
-          throw new TypeError(`Invalid Version: ${version2}`);
+          throw new TypeError(`Invalid Version: ${version3}`);
         }
-        this.raw = version2;
+        this.raw = version3;
         this.major = +m2[1];
         this.minor = +m2[2];
         this.patch = +m2[3];
@@ -118130,7 +118131,7 @@ var require_semver = __commonJS({
         return this.version;
       }
       compare(other) {
-        debug6("SemVer.compare", this.version, this.options, other);
+        debug5("SemVer.compare", this.version, this.options, other);
         if (!(other instanceof _SemVer)) {
           if (typeof other === "string" && other === this.version) {
             return 0;
@@ -118181,7 +118182,7 @@ var require_semver = __commonJS({
         do {
           const a2 = this.prerelease[i2];
           const b2 = other.prerelease[i2];
-          debug6("prerelease compare", i2, a2, b2);
+          debug5("prerelease compare", i2, a2, b2);
           if (a2 === void 0 && b2 === void 0) {
             return 0;
           } else if (b2 === void 0) {
@@ -118203,7 +118204,7 @@ var require_semver = __commonJS({
         do {
           const a2 = this.build[i2];
           const b2 = other.build[i2];
-          debug6("build compare", i2, a2, b2);
+          debug5("build compare", i2, a2, b2);
           if (a2 === void 0 && b2 === void 0) {
             return 0;
           } else if (b2 === void 0) {
@@ -118340,12 +118341,12 @@ var require_semver = __commonJS({
 var require_parse5 = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/parse.js"(exports$1, module3) {
     var SemVer = require_semver();
-    var parse3 = /* @__PURE__ */ __name((version2, options, throwErrors = false) => {
-      if (version2 instanceof SemVer) {
-        return version2;
+    var parse3 = /* @__PURE__ */ __name((version3, options, throwErrors = false) => {
+      if (version3 instanceof SemVer) {
+        return version3;
       }
       try {
-        return new SemVer(version2, options);
+        return new SemVer(version3, options);
       } catch (er) {
         if (!throwErrors) {
           return null;
@@ -118361,8 +118362,8 @@ var require_parse5 = __commonJS({
 var require_valid = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/valid.js"(exports$1, module3) {
     var parse3 = require_parse5();
-    var valid2 = /* @__PURE__ */ __name((version2, options) => {
-      const v2 = parse3(version2, options);
+    var valid2 = /* @__PURE__ */ __name((version3, options) => {
+      const v2 = parse3(version3, options);
       return v2 ? v2.version : null;
     }, "valid");
     module3.exports = valid2;
@@ -118373,8 +118374,8 @@ var require_valid = __commonJS({
 var require_clean = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/clean.js"(exports$1, module3) {
     var parse3 = require_parse5();
-    var clean = /* @__PURE__ */ __name((version2, options) => {
-      const s = parse3(version2.trim().replace(/^[=v]+/, ""), options);
+    var clean = /* @__PURE__ */ __name((version3, options) => {
+      const s = parse3(version3.trim().replace(/^[=v]+/, ""), options);
       return s ? s.version : null;
     }, "clean");
     module3.exports = clean;
@@ -118385,7 +118386,7 @@ var require_clean = __commonJS({
 var require_inc = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/inc.js"(exports$1, module3) {
     var SemVer = require_semver();
-    var inc2 = /* @__PURE__ */ __name((version2, release, options, identifier, identifierBase) => {
+    var inc2 = /* @__PURE__ */ __name((version3, release, options, identifier, identifierBase) => {
       if (typeof options === "string") {
         identifierBase = identifier;
         identifier = options;
@@ -118393,7 +118394,7 @@ var require_inc = __commonJS({
       }
       try {
         return new SemVer(
-          version2 instanceof SemVer ? version2.version : version2,
+          version3 instanceof SemVer ? version3.version : version3,
           options
         ).inc(release, identifier, identifierBase).version;
       } catch (er) {
@@ -118408,9 +118409,9 @@ var require_inc = __commonJS({
 var require_diff = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/diff.js"(exports$1, module3) {
     var parse3 = require_parse5();
-    var diff = /* @__PURE__ */ __name((version1, version2) => {
+    var diff = /* @__PURE__ */ __name((version1, version22) => {
       const v1 = parse3(version1, null, true);
-      const v2 = parse3(version2, null, true);
+      const v2 = parse3(version22, null, true);
       const comparison = v1.compare(v2);
       if (comparison === 0) {
         return null;
@@ -118478,8 +118479,8 @@ var require_patch = __commonJS({
 var require_prerelease = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/prerelease.js"(exports$1, module3) {
     var parse3 = require_parse5();
-    var prerelease = /* @__PURE__ */ __name((version2, options) => {
-      const parsed = parse3(version2, options);
+    var prerelease = /* @__PURE__ */ __name((version3, options) => {
+      const parsed = parse3(version3, options);
       return parsed && parsed.prerelease.length ? parsed.prerelease : null;
     }, "prerelease");
     module3.exports = prerelease;
@@ -118490,16 +118491,16 @@ var require_prerelease = __commonJS({
 var require_compare = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/compare.js"(exports$1, module3) {
     var SemVer = require_semver();
-    var compare2 = /* @__PURE__ */ __name((a2, b2, loose) => new SemVer(a2, loose).compare(new SemVer(b2, loose)), "compare");
-    module3.exports = compare2;
+    var compare3 = /* @__PURE__ */ __name((a2, b2, loose) => new SemVer(a2, loose).compare(new SemVer(b2, loose)), "compare");
+    module3.exports = compare3;
   }
 });
 
 // node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/rcompare.js
 var require_rcompare = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/rcompare.js"(exports$1, module3) {
-    var compare2 = require_compare();
-    var rcompare = /* @__PURE__ */ __name((a2, b2, loose) => compare2(b2, a2, loose), "rcompare");
+    var compare3 = require_compare();
+    var rcompare = /* @__PURE__ */ __name((a2, b2, loose) => compare3(b2, a2, loose), "rcompare");
     module3.exports = rcompare;
   }
 });
@@ -118507,8 +118508,8 @@ var require_rcompare = __commonJS({
 // node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/compare-loose.js
 var require_compare_loose = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/compare-loose.js"(exports$1, module3) {
-    var compare2 = require_compare();
-    var compareLoose = /* @__PURE__ */ __name((a2, b2) => compare2(a2, b2, true), "compareLoose");
+    var compare3 = require_compare();
+    var compareLoose = /* @__PURE__ */ __name((a2, b2) => compare3(a2, b2, true), "compareLoose");
     module3.exports = compareLoose;
   }
 });
@@ -118547,8 +118548,8 @@ var require_rsort = __commonJS({
 // node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/gt.js
 var require_gt = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/gt.js"(exports$1, module3) {
-    var compare2 = require_compare();
-    var gt2 = /* @__PURE__ */ __name((a2, b2, loose) => compare2(a2, b2, loose) > 0, "gt");
+    var compare3 = require_compare();
+    var gt2 = /* @__PURE__ */ __name((a2, b2, loose) => compare3(a2, b2, loose) > 0, "gt");
     module3.exports = gt2;
   }
 });
@@ -118556,8 +118557,8 @@ var require_gt = __commonJS({
 // node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/lt.js
 var require_lt = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/lt.js"(exports$1, module3) {
-    var compare2 = require_compare();
-    var lt2 = /* @__PURE__ */ __name((a2, b2, loose) => compare2(a2, b2, loose) < 0, "lt");
+    var compare3 = require_compare();
+    var lt2 = /* @__PURE__ */ __name((a2, b2, loose) => compare3(a2, b2, loose) < 0, "lt");
     module3.exports = lt2;
   }
 });
@@ -118565,8 +118566,8 @@ var require_lt = __commonJS({
 // node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/eq.js
 var require_eq = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/eq.js"(exports$1, module3) {
-    var compare2 = require_compare();
-    var eq = /* @__PURE__ */ __name((a2, b2, loose) => compare2(a2, b2, loose) === 0, "eq");
+    var compare3 = require_compare();
+    var eq = /* @__PURE__ */ __name((a2, b2, loose) => compare3(a2, b2, loose) === 0, "eq");
     module3.exports = eq;
   }
 });
@@ -118574,8 +118575,8 @@ var require_eq = __commonJS({
 // node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/neq.js
 var require_neq = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/neq.js"(exports$1, module3) {
-    var compare2 = require_compare();
-    var neq = /* @__PURE__ */ __name((a2, b2, loose) => compare2(a2, b2, loose) !== 0, "neq");
+    var compare3 = require_compare();
+    var neq = /* @__PURE__ */ __name((a2, b2, loose) => compare3(a2, b2, loose) !== 0, "neq");
     module3.exports = neq;
   }
 });
@@ -118583,8 +118584,8 @@ var require_neq = __commonJS({
 // node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/gte.js
 var require_gte = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/gte.js"(exports$1, module3) {
-    var compare2 = require_compare();
-    var gte = /* @__PURE__ */ __name((a2, b2, loose) => compare2(a2, b2, loose) >= 0, "gte");
+    var compare3 = require_compare();
+    var gte = /* @__PURE__ */ __name((a2, b2, loose) => compare3(a2, b2, loose) >= 0, "gte");
     module3.exports = gte;
   }
 });
@@ -118592,8 +118593,8 @@ var require_gte = __commonJS({
 // node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/lte.js
 var require_lte = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/lte.js"(exports$1, module3) {
-    var compare2 = require_compare();
-    var lte = /* @__PURE__ */ __name((a2, b2, loose) => compare2(a2, b2, loose) <= 0, "lte");
+    var compare3 = require_compare();
+    var lte = /* @__PURE__ */ __name((a2, b2, loose) => compare3(a2, b2, loose) <= 0, "lte");
     module3.exports = lte;
   }
 });
@@ -118653,24 +118654,24 @@ var require_coerce = __commonJS({
     var SemVer = require_semver();
     var parse3 = require_parse5();
     var { safeRe: re2, t } = require_re();
-    var coerce = /* @__PURE__ */ __name((version2, options) => {
-      if (version2 instanceof SemVer) {
-        return version2;
+    var coerce = /* @__PURE__ */ __name((version3, options) => {
+      if (version3 instanceof SemVer) {
+        return version3;
       }
-      if (typeof version2 === "number") {
-        version2 = String(version2);
+      if (typeof version3 === "number") {
+        version3 = String(version3);
       }
-      if (typeof version2 !== "string") {
+      if (typeof version3 !== "string") {
         return null;
       }
       options = options || {};
       let match3 = null;
       if (!options.rtl) {
-        match3 = version2.match(options.includePrerelease ? re2[t.COERCEFULL] : re2[t.COERCE]);
+        match3 = version3.match(options.includePrerelease ? re2[t.COERCEFULL] : re2[t.COERCE]);
       } else {
         const coerceRtlRegex = options.includePrerelease ? re2[t.COERCERTLFULL] : re2[t.COERCERTL];
         let next;
-        while ((next = coerceRtlRegex.exec(version2)) && (!match3 || match3.index + match3[0].length !== version2.length)) {
+        while ((next = coerceRtlRegex.exec(version3)) && (!match3 || match3.index + match3[0].length !== version3.length)) {
           if (!match3 || next.index + next[0].length !== match3.index + match3[0].length) {
             match3 = next;
           }
@@ -118698,32 +118699,32 @@ var require_truncate = __commonJS({
     var parse3 = require_parse5();
     var constants2 = require_constants10();
     var SemVer = require_semver();
-    var truncate = /* @__PURE__ */ __name((version2, truncation, options) => {
+    var truncate = /* @__PURE__ */ __name((version3, truncation, options) => {
       if (!constants2.RELEASE_TYPES.includes(truncation)) {
         return null;
       }
-      const clonedVersion = cloneInputVersion(version2, options);
+      const clonedVersion = cloneInputVersion(version3, options);
       return clonedVersion && doTruncation(clonedVersion, truncation);
     }, "truncate");
-    var cloneInputVersion = /* @__PURE__ */ __name((version2, options) => {
-      const versionStringToParse = version2 instanceof SemVer ? version2.version : version2;
+    var cloneInputVersion = /* @__PURE__ */ __name((version3, options) => {
+      const versionStringToParse = version3 instanceof SemVer ? version3.version : version3;
       return parse3(versionStringToParse, options);
     }, "cloneInputVersion");
-    var doTruncation = /* @__PURE__ */ __name((version2, truncation) => {
+    var doTruncation = /* @__PURE__ */ __name((version3, truncation) => {
       if (isPrerelease2(truncation)) {
-        return version2.version;
+        return version3.version;
       }
-      version2.prerelease = [];
+      version3.prerelease = [];
       switch (truncation) {
         case "major":
-          version2.minor = 0;
-          version2.patch = 0;
+          version3.minor = 0;
+          version3.patch = 0;
           break;
         case "minor":
-          version2.patch = 0;
+          version3.patch = 0;
           break;
       }
-      return version2.format();
+      return version3.format();
     }, "doTruncation");
     var isPrerelease2 = /* @__PURE__ */ __name((type) => {
       return type.startsWith("pre");
@@ -119044,21 +119045,21 @@ var require_range = __commonJS({
         const loose = this.options.loose;
         const hr = loose ? re2[t.HYPHENRANGELOOSE] : re2[t.HYPHENRANGE];
         range = range.replace(hr, hyphenReplace(this.options.includePrerelease));
-        debug6("hyphen replace", range);
+        debug5("hyphen replace", range);
         range = trimComparatorWhitespace(range);
-        debug6("comparator trim", range);
+        debug5("comparator trim", range);
         range = range.replace(re2[t.TILDETRIM], tildeTrimReplace);
-        debug6("tilde trim", range);
+        debug5("tilde trim", range);
         range = range.replace(re2[t.CARETTRIM], caretTrimReplace);
-        debug6("caret trim", range);
+        debug5("caret trim", range);
         let rangeList = range.split(" ").map((comp) => parseComparator(comp, this.options)).join(" ").split(/\s+/).map((comp) => replaceGTE0(comp, this.options));
         if (loose) {
           rangeList = rangeList.filter((comp) => {
-            debug6("loose invalid filter", comp, this.options);
+            debug5("loose invalid filter", comp, this.options);
             return !!comp.match(re2[t.COMPARATORLOOSE]);
           });
         }
-        debug6("range list", rangeList);
+        debug5("range list", rangeList);
         const rangeMap = /* @__PURE__ */ new Map();
         const comparators = rangeList.map((comp) => new Comparator(comp, this.options));
         for (const comp of comparators) {
@@ -119089,19 +119090,19 @@ var require_range = __commonJS({
         });
       }
       // if ANY of the sets match ALL of its comparators, then pass
-      test(version2) {
-        if (!version2) {
+      test(version3) {
+        if (!version3) {
           return false;
         }
-        if (typeof version2 === "string") {
+        if (typeof version3 === "string") {
           try {
-            version2 = new SemVer(version2, this.options);
+            version3 = new SemVer(version3, this.options);
           } catch (er) {
             return false;
           }
         }
         for (let i2 = 0; i2 < this.set.length; i2++) {
-          if (testSet(this.set[i2], version2, this.options)) {
+          if (testSet(this.set[i2], version3, this.options)) {
             return true;
           }
         }
@@ -119113,7 +119114,7 @@ var require_range = __commonJS({
     var cache = new LRU();
     var parseOptions = require_parse_options();
     var Comparator = require_comparator();
-    var debug6 = require_debug();
+    var debug5 = require_debug();
     var SemVer = require_semver();
     var trimComparatorWhitespace = require_trim_comparator_whitespace();
     var {
@@ -119141,15 +119142,15 @@ var require_range = __commonJS({
     }, "isSatisfiable");
     var parseComparator = /* @__PURE__ */ __name((comp, options) => {
       comp = comp.replace(re2[t.BUILD], "");
-      debug6("comp", comp, options);
+      debug5("comp", comp, options);
       comp = replaceCarets(comp, options);
-      debug6("caret", comp);
+      debug5("caret", comp);
       comp = replaceTildes(comp, options);
-      debug6("tildes", comp);
+      debug5("tildes", comp);
       comp = replaceXRanges(comp, options);
-      debug6("xrange", comp);
+      debug5("xrange", comp);
       comp = replaceStars(comp, options);
-      debug6("stars", comp);
+      debug5("stars", comp);
       return comp;
     }, "parseComparator");
     var isX = /* @__PURE__ */ __name((id) => !id || id.toLowerCase() === "x" || id === "*", "isX");
@@ -119161,7 +119162,7 @@ var require_range = __commonJS({
       const r = options.loose ? re2[t.TILDELOOSE] : re2[t.TILDE];
       const z2 = options.includePrerelease ? "-0" : "";
       return comp.replace(r, (_4, M2, m2, p2, pr) => {
-        debug6("tilde", comp, _4, M2, m2, p2, pr);
+        debug5("tilde", comp, _4, M2, m2, p2, pr);
         let ret;
         if (isX(M2)) {
           ret = "";
@@ -119170,12 +119171,12 @@ var require_range = __commonJS({
         } else if (isX(p2)) {
           ret = `>=${M2}.${m2}.0${z2} <${M2}.${+m2 + 1}.0-0`;
         } else if (pr) {
-          debug6("replaceTilde pr", pr);
+          debug5("replaceTilde pr", pr);
           ret = `>=${M2}.${m2}.${p2}-${pr} <${M2}.${+m2 + 1}.0-0`;
         } else {
           ret = `>=${M2}.${m2}.${p2} <${M2}.${+m2 + 1}.0-0`;
         }
-        debug6("tilde return", ret);
+        debug5("tilde return", ret);
         return ret;
       });
     }, "replaceTilde");
@@ -119183,11 +119184,11 @@ var require_range = __commonJS({
       return comp.trim().split(/\s+/).map((c2) => replaceCaret(c2, options)).join(" ");
     }, "replaceCarets");
     var replaceCaret = /* @__PURE__ */ __name((comp, options) => {
-      debug6("caret", comp, options);
+      debug5("caret", comp, options);
       const r = options.loose ? re2[t.CARETLOOSE] : re2[t.CARET];
       const z2 = options.includePrerelease ? "-0" : "";
       return comp.replace(r, (_4, M2, m2, p2, pr) => {
-        debug6("caret", comp, _4, M2, m2, p2, pr);
+        debug5("caret", comp, _4, M2, m2, p2, pr);
         let ret;
         if (isX(M2)) {
           ret = "";
@@ -119200,7 +119201,7 @@ var require_range = __commonJS({
             ret = `>=${M2}.${m2}.0${z2} <${+M2 + 1}.0.0-0`;
           }
         } else if (pr) {
-          debug6("replaceCaret pr", pr);
+          debug5("replaceCaret pr", pr);
           if (M2 === "0") {
             if (m2 === "0") {
               ret = `>=${M2}.${m2}.${p2}-${pr} <${M2}.${m2}.${+p2 + 1}-0`;
@@ -119211,7 +119212,7 @@ var require_range = __commonJS({
             ret = `>=${M2}.${m2}.${p2}-${pr} <${+M2 + 1}.0.0-0`;
           }
         } else {
-          debug6("no pr");
+          debug5("no pr");
           if (M2 === "0") {
             if (m2 === "0") {
               ret = `>=${M2}.${m2}.${p2} <${M2}.${m2}.${+p2 + 1}-0`;
@@ -119222,19 +119223,19 @@ var require_range = __commonJS({
             ret = `>=${M2}.${m2}.${p2} <${+M2 + 1}.0.0-0`;
           }
         }
-        debug6("caret return", ret);
+        debug5("caret return", ret);
         return ret;
       });
     }, "replaceCaret");
     var replaceXRanges = /* @__PURE__ */ __name((comp, options) => {
-      debug6("replaceXRanges", comp, options);
+      debug5("replaceXRanges", comp, options);
       return comp.split(/\s+/).map((c2) => replaceXRange(c2, options)).join(" ");
     }, "replaceXRanges");
     var replaceXRange = /* @__PURE__ */ __name((comp, options) => {
       comp = comp.trim();
       const r = options.loose ? re2[t.XRANGELOOSE] : re2[t.XRANGE];
       return comp.replace(r, (ret, gtlt, M2, m2, p2, pr) => {
-        debug6("xRange", comp, ret, gtlt, M2, m2, p2, pr);
+        debug5("xRange", comp, ret, gtlt, M2, m2, p2, pr);
         if (invalidXRangeOrder(M2, m2, p2)) {
           return comp;
         }
@@ -119284,16 +119285,16 @@ var require_range = __commonJS({
         } else if (xp) {
           ret = `>=${M2}.${m2}.0${pr} <${M2}.${+m2 + 1}.0-0`;
         }
-        debug6("xRange return", ret);
+        debug5("xRange return", ret);
         return ret;
       });
     }, "replaceXRange");
     var replaceStars = /* @__PURE__ */ __name((comp, options) => {
-      debug6("replaceStars", comp, options);
+      debug5("replaceStars", comp, options);
       return comp.trim().replace(re2[t.STAR], "");
     }, "replaceStars");
     var replaceGTE0 = /* @__PURE__ */ __name((comp, options) => {
-      debug6("replaceGTE0", comp, options);
+      debug5("replaceGTE0", comp, options);
       return comp.trim().replace(re2[options.includePrerelease ? t.GTE0PRE : t.GTE0], "");
     }, "replaceGTE0");
     var hyphenReplace = /* @__PURE__ */ __name((incPr) => ($0, from, fM, fm, fp, fpr, fb, to2, tM, tm, tp, tpr) => {
@@ -119323,21 +119324,21 @@ var require_range = __commonJS({
       }
       return `${from} ${to2}`.trim();
     }, "hyphenReplace");
-    var testSet = /* @__PURE__ */ __name((set, version2, options) => {
+    var testSet = /* @__PURE__ */ __name((set, version3, options) => {
       for (let i2 = 0; i2 < set.length; i2++) {
-        if (!set[i2].test(version2)) {
+        if (!set[i2].test(version3)) {
           return false;
         }
       }
-      if (version2.prerelease.length && !options.includePrerelease) {
+      if (version3.prerelease.length && !options.includePrerelease) {
         for (let i2 = 0; i2 < set.length; i2++) {
-          debug6(set[i2].semver);
+          debug5(set[i2].semver);
           if (set[i2].semver === Comparator.ANY) {
             continue;
           }
           if (set[i2].semver.prerelease.length > 0) {
             const allowed = set[i2].semver;
-            if (allowed.major === version2.major && allowed.minor === version2.minor && allowed.patch === version2.patch) {
+            if (allowed.major === version3.major && allowed.minor === version3.minor && allowed.patch === version3.patch) {
               return true;
             }
           }
@@ -119370,7 +119371,7 @@ var require_comparator = __commonJS({
           }
         }
         comp = comp.trim().split(/\s+/).join(" ");
-        debug6("comparator", comp, options);
+        debug5("comparator", comp, options);
         this.options = options;
         this.loose = !!options.loose;
         this.parse(comp);
@@ -119379,7 +119380,7 @@ var require_comparator = __commonJS({
         } else {
           this.value = this.operator + this.semver.version;
         }
-        debug6("comp", this);
+        debug5("comp", this);
       }
       parse(comp) {
         const r = this.options.loose ? re2[t.COMPARATORLOOSE] : re2[t.COMPARATOR];
@@ -119400,19 +119401,19 @@ var require_comparator = __commonJS({
       toString() {
         return this.value;
       }
-      test(version2) {
-        debug6("Comparator.test", version2, this.options.loose);
-        if (this.semver === ANY || version2 === ANY) {
+      test(version3) {
+        debug5("Comparator.test", version3, this.options.loose);
+        if (this.semver === ANY || version3 === ANY) {
           return true;
         }
-        if (typeof version2 === "string") {
+        if (typeof version3 === "string") {
           try {
-            version2 = new SemVer(version2, this.options);
+            version3 = new SemVer(version3, this.options);
           } catch (er) {
             return false;
           }
         }
-        return cmp(version2, this.operator, this.semver, this.options);
+        return cmp(version3, this.operator, this.semver, this.options);
       }
       intersects(comp, options) {
         if (!(comp instanceof _Comparator)) {
@@ -119458,7 +119459,7 @@ var require_comparator = __commonJS({
     var parseOptions = require_parse_options();
     var { safeRe: re2, t } = require_re();
     var cmp = require_cmp();
-    var debug6 = require_debug();
+    var debug5 = require_debug();
     var SemVer = require_semver();
     var Range = require_range();
   }
@@ -119468,13 +119469,13 @@ var require_comparator = __commonJS({
 var require_satisfies = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/satisfies.js"(exports$1, module3) {
     var Range = require_range();
-    var satisfies = /* @__PURE__ */ __name((version2, range, options) => {
+    var satisfies = /* @__PURE__ */ __name((version3, range, options) => {
       try {
         range = new Range(range, options);
       } catch (er) {
         return false;
       }
-      return range.test(version2);
+      return range.test(version3);
     }, "satisfies");
     module3.exports = satisfies;
   }
@@ -119630,8 +119631,8 @@ var require_outside = __commonJS({
     var lt2 = require_lt();
     var lte = require_lte();
     var gte = require_gte();
-    var outside = /* @__PURE__ */ __name((version2, range, hilo, options) => {
-      version2 = new SemVer(version2, options);
+    var outside = /* @__PURE__ */ __name((version3, range, hilo, options) => {
+      version3 = new SemVer(version3, options);
       range = new Range(range, options);
       let gtfn, ltefn, ltfn, comp, ecomp;
       switch (hilo) {
@@ -119652,7 +119653,7 @@ var require_outside = __commonJS({
         default:
           throw new TypeError('Must provide a hilo val of "<" or ">"');
       }
-      if (satisfies(version2, range, options)) {
+      if (satisfies(version3, range, options)) {
         return false;
       }
       for (let i2 = 0; i2 < range.set.length; ++i2) {
@@ -119674,9 +119675,9 @@ var require_outside = __commonJS({
         if (high.operator === comp || high.operator === ecomp) {
           return false;
         }
-        if ((!low.operator || low.operator === comp) && ltefn(version2, low.semver)) {
+        if ((!low.operator || low.operator === comp) && ltefn(version3, low.semver)) {
           return false;
-        } else if (low.operator === ecomp && ltfn(version2, low.semver)) {
+        } else if (low.operator === ecomp && ltfn(version3, low.semver)) {
           return false;
         }
       }
@@ -119690,7 +119691,7 @@ var require_outside = __commonJS({
 var require_gtr = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/gtr.js"(exports$1, module3) {
     var outside = require_outside();
-    var gtr = /* @__PURE__ */ __name((version2, range, options) => outside(version2, range, ">", options), "gtr");
+    var gtr = /* @__PURE__ */ __name((version3, range, options) => outside(version3, range, ">", options), "gtr");
     module3.exports = gtr;
   }
 });
@@ -119699,7 +119700,7 @@ var require_gtr = __commonJS({
 var require_ltr = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/ltr.js"(exports$1, module3) {
     var outside = require_outside();
-    var ltr = /* @__PURE__ */ __name((version2, range, options) => outside(version2, range, "<", options), "ltr");
+    var ltr = /* @__PURE__ */ __name((version3, range, options) => outside(version3, range, "<", options), "ltr");
     module3.exports = ltr;
   }
 });
@@ -119721,18 +119722,18 @@ var require_intersects = __commonJS({
 var require_simplify = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/simplify.js"(exports$1, module3) {
     var satisfies = require_satisfies();
-    var compare2 = require_compare();
+    var compare3 = require_compare();
     module3.exports = (versions, range, options) => {
       const set = [];
       let first = null;
       let prev = null;
-      const v2 = versions.sort((a2, b2) => compare2(a2, b2, options));
-      for (const version2 of v2) {
-        const included = satisfies(version2, range, options);
+      const v2 = versions.sort((a2, b2) => compare3(a2, b2, options));
+      for (const version3 of v2) {
+        const included = satisfies(version3, range, options);
         if (included) {
-          prev = version2;
+          prev = version3;
           if (!first) {
-            first = version2;
+            first = version3;
           }
         } else {
           if (prev) {
@@ -119773,7 +119774,7 @@ var require_subset = __commonJS({
     var Comparator = require_comparator();
     var { ANY } = Comparator;
     var satisfies = require_satisfies();
-    var compare2 = require_compare();
+    var compare3 = require_compare();
     var subset = /* @__PURE__ */ __name((sub, dom, options = {}) => {
       if (sub === dom) {
         return true;
@@ -119833,7 +119834,7 @@ var require_subset = __commonJS({
       }
       let gtltComp;
       if (gt2 && lt2) {
-        gtltComp = compare2(gt2.semver, lt2.semver, options);
+        gtltComp = compare3(gt2.semver, lt2.semver, options);
         if (gtltComp > 0) {
           return null;
         } else if (gtltComp === 0 && (gt2.operator !== ">=" || lt2.operator !== "<=")) {
@@ -119913,14 +119914,14 @@ var require_subset = __commonJS({
       if (!a2) {
         return b2;
       }
-      const comp = compare2(a2.semver, b2.semver, options);
+      const comp = compare3(a2.semver, b2.semver, options);
       return comp > 0 ? a2 : comp < 0 ? b2 : b2.operator === ">" && a2.operator === ">=" ? b2 : a2;
     }, "higherGT");
     var lowerLT = /* @__PURE__ */ __name((a2, b2, options) => {
       if (!a2) {
         return b2;
       }
-      const comp = compare2(a2.semver, b2.semver, options);
+      const comp = compare3(a2.semver, b2.semver, options);
       return comp < 0 ? a2 : comp > 0 ? b2 : b2.operator === "<" && a2.operator === "<=" ? b2 : a2;
     }, "lowerLT");
     module3.exports = subset;
@@ -119943,7 +119944,7 @@ var require_semver2 = __commonJS({
     var minor = require_minor();
     var patch = require_patch();
     var prerelease = require_prerelease();
-    var compare2 = require_compare();
+    var compare3 = require_compare();
     var rcompare = require_rcompare();
     var compareLoose = require_compare_loose();
     var compareBuild = require_compare_build();
@@ -119982,7 +119983,7 @@ var require_semver2 = __commonJS({
       minor,
       patch,
       prerelease,
-      compare: compare2,
+      compare: compare3,
       rcompare,
       compareLoose,
       compareBuild,
@@ -120026,12 +120027,71 @@ var require_semver2 = __commonJS({
 // src/main.ts
 var core8 = __toESM(require_core());
 
+// src/report.ts
+var core = __toESM(require_core());
+var import_github = __toESM(require_github());
+var reportVersion = "1";
+function redact(inputs, text) {
+  for (const secret of [inputs.githubToken, inputs.anthropicApiKey]) {
+    if (secret) text = text.replaceAll(secret, "***");
+  }
+  return text.replace(/(https?:\/\/)[^\s/]+@/gi, "$1***@").replace(/(\b(?:authorization:\s*(?:basic|bearer)|_authToken\s*=)\s*)\S+/gi, "$1***");
+}
+__name(redact, "redact");
+async function writeReport(inputs, sourceSha, evidence, summary2) {
+  if (!import_github.context.runId) return;
+  const { owner, repo } = import_github.context.repo;
+  const report = {
+    errors: [],
+    ...evidence,
+    version: reportVersion,
+    mode: inputs.mode,
+    repository: `${owner}/${repo}`,
+    event: import_github.context.eventName,
+    runId: import_github.context.runId,
+    attempt: import_github.context.runAttempt,
+    sourceSha
+  };
+  const path15 = path9.join(process.env.RUNNER_TEMP || os2.tmpdir(), `contractual-${inputs.mode}-${crypto.randomUUID()}.json`);
+  const json = JSON.stringify(report, (_4, value2) => typeof value2 === "string" ? redact(inputs, value2) : value2, 2);
+  await promises.writeFile(path15, json + "\n", { encoding: "utf8", mode: 384, flag: "wx" });
+  core.setOutput("report-version", reportVersion);
+  core.setOutput("report-path", path15);
+  core.setOutput("source-sha", sourceSha);
+  try {
+    await core.summary.addRaw(redact(inputs, summary2), true).write();
+  } catch {
+    core.warning("Could not write the GitHub job summary. See report-path for the full result.");
+  }
+}
+__name(writeReport, "writeReport");
+
 // src/modes/pr-check.ts
 var core3 = __toESM(require_core());
-var github = __toESM(require_github());
+var github2 = __toESM(require_github());
+
+// src/modes/pr-types.ts
+function isCommit(value2) {
+  return typeof value2 === "string" && /^[a-f0-9]{40}$/.test(value2) && value2 !== "0".repeat(40);
+}
+__name(isCommit, "isCommit");
+
+// src/github/pr-head.ts
+function checkedOutRevision() {
+  return child.execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8", stdio: "pipe" }).trim();
+}
+__name(checkedOutRevision, "checkedOutRevision");
+async function isCurrentPR(octokit, context4) {
+  const pr = context4.payload.pull_request;
+  const repo = context4.payload.repository?.full_name;
+  if (context4.eventName !== "pull_request" || !pr || !isCommit(pr.head?.sha) || !isCommit(pr.base?.sha) || repo !== `${context4.repo.owner}/${context4.repo.repo}` || pr.head.repo?.full_name !== repo || !pr.head.ref) return false;
+  const { data } = await octokit.rest.pulls.get({ ...context4.repo, pull_number: pr.number });
+  return !data.merged && !data.closed_at && data.head.sha === pr.head.sha && data.head.ref === pr.head.ref && data.head.repo?.full_name === repo && data.base?.sha === pr.base.sha;
+}
+__name(isCurrentPR, "isCurrentPR");
 
 // src/runtime/bundled.ts
-var core = __toESM(require_core());
+var core2 = __toESM(require_core());
 
 // node_modules/.pnpm/@contractual+cli@0.1.0-beta.5_@types+node@20.19.39/node_modules/@contractual/cli/dist/config/loader.js
 var import_yaml = __toESM(require_dist(), 1);
@@ -121819,77 +121879,77 @@ __name(isObject, "isObject");
 
 // node_modules/.pnpm/@contractual+differs.core@0.1.0-beta.4/node_modules/@contractual/differs.core/dist/ref-resolver.js
 function resolveRefs(schema) {
-  const context3 = {
+  const context4 = {
     root: schema,
     warnings: [],
     resolving: /* @__PURE__ */ new Set(),
     cache: /* @__PURE__ */ new Map(),
     currentPath: ""
   };
-  const resolved = resolveNode(schema, context3);
+  const resolved = resolveNode(schema, context4);
   return {
     schema: resolved,
-    warnings: context3.warnings
+    warnings: context4.warnings
   };
 }
 __name(resolveRefs, "resolveRefs");
-function resolveNode(node, context3) {
+function resolveNode(node, context4) {
   if (!isObject2(node)) {
     return node;
   }
   const obj = node;
   if (typeof obj["$ref"] === "string") {
-    return resolveRef(obj["$ref"], obj, context3);
+    return resolveRef(obj["$ref"], obj, context4);
   }
   const resolved = {};
   for (const [key, value2] of Object.entries(obj)) {
-    const previousPath = context3.currentPath;
-    context3.currentPath = `${context3.currentPath}/${encodeJsonPointerSegment(key)}`;
+    const previousPath = context4.currentPath;
+    context4.currentPath = `${context4.currentPath}/${encodeJsonPointerSegment(key)}`;
     if (Array.isArray(value2)) {
       resolved[key] = value2.map((item, index) => {
-        const itemPath = context3.currentPath;
-        context3.currentPath = `${itemPath}/${index}`;
-        const resolvedItem = resolveNode(item, context3);
-        context3.currentPath = itemPath;
+        const itemPath = context4.currentPath;
+        context4.currentPath = `${itemPath}/${index}`;
+        const resolvedItem = resolveNode(item, context4);
+        context4.currentPath = itemPath;
         return resolvedItem;
       });
     } else {
-      resolved[key] = resolveNode(value2, context3);
+      resolved[key] = resolveNode(value2, context4);
     }
-    context3.currentPath = previousPath;
+    context4.currentPath = previousPath;
   }
   return resolved;
 }
 __name(resolveNode, "resolveNode");
-function resolveRef(ref, refNode, context3) {
+function resolveRef(ref, refNode, context4) {
   if (isExternalRef(ref)) {
-    context3.warnings.push(`External reference not resolved: ${ref} at ${context3.currentPath || "/"}`);
+    context4.warnings.push(`External reference not resolved: ${ref} at ${context4.currentPath || "/"}`);
     return refNode;
   }
-  if (context3.resolving.has(ref)) {
-    context3.warnings.push(`Circular reference detected: ${ref} at ${context3.currentPath || "/"}`);
+  if (context4.resolving.has(ref)) {
+    context4.warnings.push(`Circular reference detected: ${ref} at ${context4.currentPath || "/"}`);
     return {
       $circularRef: ref,
       $comment: "Circular reference - see original location"
     };
   }
-  if (context3.cache.has(ref)) {
-    return context3.cache.get(ref);
+  if (context4.cache.has(ref)) {
+    return context4.cache.get(ref);
   }
-  context3.resolving.add(ref);
+  context4.resolving.add(ref);
   try {
-    const target = resolvePointer(ref, context3.root);
+    const target = resolvePointer(ref, context4.root);
     if (target === void 0) {
-      context3.warnings.push(`Reference not found: ${ref} at ${context3.currentPath || "/"}`);
+      context4.warnings.push(`Reference not found: ${ref} at ${context4.currentPath || "/"}`);
       return refNode;
     }
-    const resolved = resolveNode(target, context3);
+    const resolved = resolveNode(target, context4);
     const siblings = extractSiblingProperties(refNode);
     const merged = mergeSiblings(resolved, siblings);
-    context3.cache.set(ref, merged);
+    context4.cache.set(ref, merged);
     return merged;
   } finally {
-    context3.resolving.delete(ref);
+    context4.resolving.delete(ref);
   }
 }
 __name(resolveRef, "resolveRef");
@@ -122168,17 +122228,17 @@ function assembleResult(rawChanges, resolvedNewSchema, options) {
     oldValue: raw.oldValue,
     newValue: raw.newValue
   }));
-  const summary = {
+  const summary2 = {
     breaking: changes.filter((c2) => c2.severity === "breaking").length,
     nonBreaking: changes.filter((c2) => c2.severity === "non-breaking").length,
     patch: changes.filter((c2) => c2.severity === "patch").length,
     unknown: changes.filter((c2) => c2.severity === "unknown").length
   };
-  const suggestedBump = summary.breaking > 0 ? "major" : summary.nonBreaking > 0 ? "minor" : summary.patch > 0 ? "patch" : "none";
+  const suggestedBump = summary2.breaking > 0 ? "major" : summary2.nonBreaking > 0 ? "minor" : summary2.patch > 0 ? "patch" : "none";
   return {
     contract: options?.contract ?? "",
     changes,
-    summary,
+    summary: summary2,
     suggestedBump
   };
 }
@@ -123283,17 +123343,17 @@ var UNSUPPORTED_PARENT_KEYS = [
   "unevaluatedItems"
 ];
 function classifyPropertyAddition(change, oldUsesNullable, newUsesNullable, supportedDocumentDialects = true, bothOpenApi31 = true) {
-  const context3 = change.propertyAddition;
-  if (!context3 || !change.schemaDirection)
+  const context4 = change.propertyAddition;
+  if (!context4 || !change.schemaDirection)
     return "breaking";
   if (!supportedDocumentDialects || oldUsesNullable !== newUsesNullable)
     return "breaking";
-  if (context3.disjointOneOf && !bothOpenApi31)
+  if (context4.disjointOneOf && !bothOpenApi31)
     return "breaking";
-  if (context3.schemaDialects?.some((dialect) => oldUsesNullable || !supportedDialect(dialect)))
+  if (context4.schemaDialects?.some((dialect) => oldUsesNullable || !supportedDialect(dialect)))
     return "breaking";
-  const { name, oldParent, newParent } = context3;
-  if (context3.uncertain || UNSUPPORTED_PARENT_KEYS.some((key) => Object.hasOwn(oldParent, key) || Object.hasOwn(newParent, key)))
+  const { name, oldParent, newParent } = context4;
+  if (context4.uncertain || UNSUPPORTED_PARENT_KEYS.some((key) => Object.hasOwn(oldParent, key) || Object.hasOwn(newParent, key)))
     return "breaking";
   const oldRequired = Array.isArray(oldParent.required) && oldParent.required.includes(name);
   const newRequired = Array.isArray(newParent.required) && newParent.required.includes(name);
@@ -123770,20 +123830,20 @@ var VersionError = class extends Error {
   }
   version;
   bumpType;
-  constructor(message, version2, bumpType) {
+  constructor(message, version3, bumpType) {
     super(message);
-    this.version = version2;
+    this.version = version3;
     this.bumpType = bumpType;
     this.name = "VersionError";
   }
 };
-function incrementVersion(version2, bumpType) {
-  if (!semver.valid(version2)) {
-    throw new VersionError(`Invalid semver version: ${version2}`, version2, bumpType);
+function incrementVersion(version3, bumpType) {
+  if (!semver.valid(version3)) {
+    throw new VersionError(`Invalid semver version: ${version3}`, version3, bumpType);
   }
-  const newVersion = semver.inc(version2, bumpType);
+  const newVersion = semver.inc(version3, bumpType);
   if (!newVersion) {
-    throw new VersionError(`Failed to increment version ${version2} with type ${bumpType}`, version2, bumpType);
+    throw new VersionError(`Failed to increment version ${version3} with type ${bumpType}`, version3, bumpType);
   }
   return newVersion;
 }
@@ -123901,12 +123961,12 @@ var VersionManager = class {
    * @param version - The version to set
    * @param specPath - Path to the spec file to snapshot
    */
-  setVersion(contractName, version2, specPath) {
-    if (!semver.valid(version2)) {
-      throw new VersionError(`Invalid semver version: ${version2}`, version2);
+  setVersion(contractName, version3, specPath) {
+    if (!semver.valid(version3)) {
+      throw new VersionError(`Invalid semver version: ${version3}`, version3);
     }
     this.versions[contractName] = {
-      version: version2,
+      version: version3,
       released: (/* @__PURE__ */ new Date()).toISOString()
     };
     const ext = path9.extname(specPath) || ".yaml";
@@ -123933,25 +123993,25 @@ var VersionManager = class {
     return result;
   }
 };
-function incrementVersionWithPreRelease(version2, bumpType, preReleaseTag) {
-  if (!semver.valid(version2)) {
-    throw new VersionError(`Invalid semver version: ${version2}`, version2, bumpType);
+function incrementVersionWithPreRelease(version3, bumpType, preReleaseTag) {
+  if (!semver.valid(version3)) {
+    throw new VersionError(`Invalid semver version: ${version3}`, version3, bumpType);
   }
-  const parsed = semver.parse(version2);
+  const parsed = semver.parse(version3);
   if (!parsed) {
-    throw new VersionError(`Failed to parse version: ${version2}`, version2, bumpType);
+    throw new VersionError(`Failed to parse version: ${version3}`, version3, bumpType);
   }
   if (!preReleaseTag) {
-    return incrementVersion(version2, bumpType);
+    return incrementVersion(version3, bumpType);
   }
   if (parsed.prerelease.length > 0 && parsed.prerelease[0] === preReleaseTag) {
-    const newVersion = semver.inc(version2, "prerelease", preReleaseTag);
+    const newVersion = semver.inc(version3, "prerelease", preReleaseTag);
     if (!newVersion) {
-      throw new VersionError(`Failed to increment pre-release version`, version2, bumpType);
+      throw new VersionError(`Failed to increment pre-release version`, version3, bumpType);
     }
     return newVersion;
   }
-  const baseVersion = incrementVersion(version2, bumpType);
+  const baseVersion = incrementVersion(version3, bumpType);
   return `${baseVersion}-${preReleaseTag}.0`;
 }
 __name(incrementVersionWithPreRelease, "incrementVersionWithPreRelease");
@@ -124210,7 +124270,7 @@ async function version(inspection, inputs) {
   for (const [contractName, bumpType] of Object.entries(aggregatedBumps)) {
     const contract = config.contracts.find((c2) => c2.name === contractName);
     if (!contract) {
-      core.warning(`Contract "${contractName}" not found in config, skipping.`);
+      core2.warning(`Contract "${contractName}" not found in config, skipping.`);
       continue;
     }
     let oldVersion;
@@ -124240,17 +124300,17 @@ async function version(inspection, inputs) {
       changes
     });
     const tagSuffix = inputs.preReleaseTag ? ` [${inputs.preReleaseTag}]` : "";
-    core.info(`Bumped ${contractName}: ${oldVersion} \u2192 ${newVersion} (${bumpType})${tagSuffix}`);
+    core2.info(`Bumped ${contractName}: ${oldVersion} \u2192 ${newVersion} (${bumpType})${tagSuffix}`);
   }
   const changelogPath = path9.join(config.configDir, "CHANGELOG.md");
   appendChangelog(changelogPath, bumpResults);
-  core.info("Updated CHANGELOG.md");
+  core2.info("Updated CHANGELOG.md");
   const changesetsDir = path9.join(contractualDir, CHANGESETS_DIR);
   for (const changeset of changesets) {
     const changesetPath = path9.join(changesetsDir, changeset.filename);
     fs7.unlinkSync(changesetPath);
     consumedChangesets.push(changeset.filename);
-    core.debug(`Deleted changeset: ${changeset.filename}`);
+    core2.debug(`Deleted changeset: ${changeset.filename}`);
   }
   return { bumps: bumpResults, consumedChangesets, contractualDir };
 }
@@ -124259,7 +124319,7 @@ async function runLint(config) {
   const results = [];
   for (const contract of config.contracts) {
     if (contract.lint === false) {
-      core.debug(`Skipping lint for ${contract.name} (disabled)`);
+      core2.debug(`Skipping lint for ${contract.name} (disabled)`);
       continue;
     }
     try {
@@ -124323,87 +124383,188 @@ var bundledRuntime = {
 
 // src/github/comments.ts
 var COMMENT_MARKER = "<!-- contractual-bot -->";
-async function postOrUpdateComment(octokit, context3, prNumber, body) {
-  const markedBody = `${COMMENT_MARKER}
+async function postOrUpdateComment(octokit, context4, prNumber, body, create = true) {
+  const { issues, users } = octokit.rest;
+  let existing;
+  let userId;
+  for (let page = 1; !existing; page++) {
+    const { data } = await issues.listComments({ ...context4.repo, issue_number: prNumber, per_page: 100, page });
+    for (const comment of data) {
+      if (!comment.body?.startsWith(COMMENT_MARKER) || !comment.user) continue;
+      if (comment.user.type !== "Bot" || comment.user.login !== "github-actions[bot]") {
+        userId ??= await users.getAuthenticated().then(({ data: data2 }) => data2.id).catch(() => 0);
+        if (!userId || comment.user.id !== userId) continue;
+      }
+      existing = comment;
+      break;
+    }
+    if (data.length < 100) break;
+  }
+  if (!existing && !create) return;
+  const previous = existing?.body?.split("\n", 2)[1]?.match(/^<!-- contractual-run (\d+) (\d+) -->$/);
+  if (previous && (Number(previous[1]) > context4.runId || Number(previous[1]) === context4.runId && Number(previous[2]) > context4.runAttempt)) return;
+  if (!await isCurrentPR(octokit, context4)) return;
+  const run2 = `<!-- contractual-run ${context4.runId} ${context4.runAttempt} -->`;
+  const marked = `${COMMENT_MARKER}
+${run2}
 ${body}`;
-  const { data: comments } = await octokit.rest.issues.listComments({
-    owner: context3.repo.owner,
-    repo: context3.repo.repo,
-    issue_number: prNumber
-  });
-  const existing = comments.find(
-    (c2) => c2.body?.includes(COMMENT_MARKER)
-  );
+  const text = marked.length <= 65e3 ? marked : marked.slice(0, 64900) + "\n\nSee the workflow report for the remaining findings.";
   if (existing) {
-    await octokit.rest.issues.updateComment({
-      owner: context3.repo.owner,
-      repo: context3.repo.repo,
-      comment_id: existing.id,
-      body: markedBody
-    });
+    await issues.updateComment({ ...context4.repo, comment_id: existing.id, body: text });
   } else {
-    await octokit.rest.issues.createComment({
-      owner: context3.repo.owner,
-      repo: context3.repo.repo,
-      issue_number: prNumber,
-      body: markedBody
-    });
+    await issues.createComment({ ...context4.repo, issue_number: prNumber, body: text });
   }
 }
 __name(postOrUpdateComment, "postOrUpdateComment");
 
 // src/github/commits.ts
-var core2 = __toESM(require_core());
-var GIT_OPTIONS = {
-  encoding: "utf-8",
-  stdio: ["pipe", "pipe", "pipe"]
-};
-function git(command) {
+var github = __toESM(require_github());
+function git(...args) {
   try {
-    const result = child.execSync(`git ${command}`, GIT_OPTIONS);
-    return typeof result === "string" ? result.trim() : "";
-  } catch (error2) {
-    const message = error2 instanceof Error ? error2.message : "Unknown error";
-    throw new Error(`Git command failed: git ${command}
-${message}`);
+    return child.execFileSync("git", args, {
+      encoding: "utf8",
+      stdio: "pipe",
+      shell: false,
+      env: {
+        ...process.env,
+        GIT_LITERAL_PATHSPECS: "1",
+        GIT_NO_REPLACE_OBJECTS: "1",
+        GIT_AUTHOR_NAME: "contractual[bot]",
+        GIT_COMMITTER_NAME: "contractual[bot]",
+        GIT_AUTHOR_EMAIL: "contractual[bot]@users.noreply.github.com",
+        GIT_COMMITTER_EMAIL: "contractual[bot]@users.noreply.github.com"
+      }
+    }).trim();
+  } catch {
+    throw new Error(`git ${args[0]} failed. Check the checkout, branch head and write permissions.`);
   }
 }
 __name(git, "git");
-async function commitChangeset(changeset) {
-  const filePath = `.contractual/changesets/${changeset.filename}`;
-  core2.debug(`Committing changeset: ${filePath}`);
-  git('config user.name "contractual[bot]"');
-  git('config user.email "contractual[bot]@users.noreply.github.com"');
-  fs7.mkdirSync(path9.dirname(filePath), { recursive: true });
-  fs7.writeFileSync(filePath, changeset.content, "utf-8");
-  core2.debug(`Wrote changeset file: ${filePath}`);
-  git(`add "${filePath}"`);
-  const commitMessage = `chore: add changeset ${changeset.filename}`;
-  git(`commit -m "${commitMessage}"`);
-  core2.debug("Committed changeset");
-  await pushWithRetry(3);
-  core2.info(`Committed and pushed changeset: ${changeset.filename}`);
+async function commitChangeset({ filename, content, directory, octokit }) {
+  const { context: context4 } = github;
+  const head = context4.payload.pull_request?.head;
+  if (!isCommit(head?.sha) || !await isCurrentPR(octokit, context4)) {
+    throw new Error("The pull request head changed. Run a fresh check.");
+  }
+  if (head.ref === context4.payload.repository?.default_branch || head.ref === context4.payload.pull_request?.base?.ref) {
+    throw new Error("Automatic changesets require a feature branch.");
+  }
+  const branch = "refs/heads/" + head.ref;
+  git("check-ref-format", branch);
+  if (git("rev-parse", "HEAD") !== head.sha) {
+    throw new Error("Check out the exact pull request head before creating a changeset.");
+  }
+  git("diff", "--cached", "--quiet");
+  if (!/^[a-zA-Z0-9_-]+\.md$/.test(filename) || !content.trim()) {
+    throw new Error("Invalid generated changeset.");
+  }
+  let path15 = "";
+  for (const segment of directory.split("/")) {
+    if (!segment || segment === "." || segment === ".." || segment.toLowerCase() === ".git" || /[:\\\0]/.test(segment)) {
+      throw new Error("Invalid changeset directory.");
+    }
+    path15 = path15 ? path15 + "/" + segment : segment;
+    if (fs7.lstatSync(path15, { throwIfNoEntry: false })?.isSymbolicLink()) {
+      throw new Error("Refusing to write through a changeset directory symlink.");
+    }
+    fs7.mkdirSync(path15, { recursive: true });
+  }
+  const file = path15 + "/" + filename;
+  fs7.writeFileSync(file, content, { encoding: "utf-8", flag: "wx" });
+  git("add", "--", file);
+  git("commit", "--only", "-m", `chore: add changeset ${filename}`, "--", file);
+  const [commit, ...parents] = git("rev-list", "--parents", "-n", "1", "HEAD").split(" ");
+  if (!isCommit(commit) || parents.length !== 1 || parents[0] !== head.sha) {
+    throw new Error("The generated commit must be a direct child of the checked head.");
+  }
+  git("push", `--force-with-lease=${branch}:${head.sha}`, "origin", `HEAD:${branch}`);
 }
 __name(commitChangeset, "commitChangeset");
-async function pushWithRetry(maxAttempts) {
-  let lastError = null;
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    try {
-      git("push");
-      return;
-    } catch (error2) {
-      lastError = error2 instanceof Error ? error2 : new Error("Unknown error");
-      core2.warning(`Push attempt ${attempt}/${maxAttempts} failed: ${lastError.message}`);
-      if (attempt < maxAttempts) {
-        const delay = Math.pow(2, attempt) * 1e3;
-        core2.debug(`Waiting ${delay}ms before retry...`);
-        await new Promise((resolve10) => setTimeout(resolve10, delay));
+
+// src/render/pr-evidence.ts
+function literal(text) {
+  return "`" + (text || "\u2014").replace(/\x60/g, "\u2032").replace(/[\r\n]+/g, " ") + "`";
+}
+__name(literal, "literal");
+function sourcePath({ file, line }) {
+  if (!Number.isSafeInteger(line) || line <= 0 || !file || /[\\\x00-\x1f]/.test(file)) return;
+  const parts = file.split("/");
+  if (parts.some((part) => !part || part === ".." || part === ".")) return;
+  return parts.map((part) => encodeURIComponent(part).replace(/\(/g, "%28").replace(/\)/g, "%29")).join("/");
+}
+__name(sourcePath, "sourcePath");
+function addedLines(patch) {
+  const added = /* @__PURE__ */ new Set();
+  let line;
+  for (const row of patch.split("\n")) {
+    const header = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(row);
+    if (header) line = Number(header[1]);
+    else if (line !== void 0 && row.startsWith("+")) added.add(line++);
+    else if (line !== void 0 && row.startsWith(" ")) line++;
+  }
+  return added;
+}
+__name(addedLines, "addedLines");
+function renderCheckEvidence(repoUrl, check, files, errors, outputs, failOnBreaking) {
+  const lines = ["## Contractual \xB7 " + (errors.length ? "Check failed" : "Checks passed"), ""];
+  const links = /* @__PURE__ */ new Set();
+  const annotations = /* @__PURE__ */ new Map();
+  const additions = new Map(files.filter((f2) => f2.patch).map((f2) => [f2.filename, addedLines(f2.patch)]));
+  if (outputs["changeset-created"]) {
+    lines.push("A changeset was committed. Run a fresh check on the new head before merging.", "");
+  }
+  for (const error2 of errors) {
+    const location = error2.file ? ` (${error2.file}:${error2.line ?? "?"})` : "";
+    lines.push("- " + literal(error2.message + location));
+    if (error2.remedy) lines.push("  " + literal(error2.remedy));
+    if (error2.chain) lines.push("  " + literal(error2.chain.join(" \u2192 ")));
+  }
+  for (const scope of ["pr", "cumulative"]) {
+    const pair = check[scope];
+    const title = scope === "pr" ? "This PR \xB7 merge base \u2192 head" : "Since approval \xB7 last approval \u2192 proposed merge";
+    const verdict = outputs[scope === "pr" ? "has-pr-breaking" : "has-breaking"];
+    lines.push("", "### " + title, "");
+    if (verdict === void 0 || !pair) {
+      lines.push("Comparison unavailable.");
+      continue;
+    }
+    lines.push(`${literal(pair.from.slice(0, 7))} \u2192 ${literal(pair.to.slice(0, 7))} \xB7 ${verdict ? "Breaking" : "No breaking changes"}`, "");
+    for (const result of pair.results) {
+      if (!result.changes.length) continue;
+      lines.push(`**${literal(result.contract)}** \xB7 Suggested bump ${literal(result.suggestedBump)}`, "");
+      for (const change of result.changes) {
+        const references = [];
+        for (const [source2, sha] of [[change.before, pair.from], [change.after, pair.to]]) {
+          if (!source2 || !isCommit(sha)) continue;
+          const path15 = sourcePath(source2);
+          if (!path15) continue;
+          const url5 = `${repoUrl}/blob/${sha}/${path15}#L${source2.line}`;
+          links.add(url5);
+          references.push(`[${sha.slice(0, 7)} L${source2.line}](${url5})`);
+        }
+        const description = change.operation ? `${change.operation} \xB7 ${change.message}` : change.message;
+        lines.push(`- ${literal(change.severity)} \xB7 ${literal(description)} ${references.join(" \u2192 ")}`);
+        const source = change.after;
+        if (scope !== "pr" || !failOnBreaking || change.severity !== "breaking" || !source || !sourcePath(source) || !additions.get(source.file)?.has(source.line)) continue;
+        const key = `${source.file}:${source.line}`;
+        const group = annotations.get(key) ?? { ...source, messages: /* @__PURE__ */ new Set() };
+        group.messages.add(description);
+        annotations.set(key, group);
       }
+      lines.push("");
     }
   }
-  throw new Error(`Failed to push after ${maxAttempts} attempts: ${lastError?.message}`);
+  for (const item of check.packaging ?? []) {
+    lines.push(`- ${literal(item.contract)} \xB7 Packaging change in ${literal(item.file)} \xB7 Minimum ${literal(item.minimum)}`);
+  }
+  for (const lint2 of check.lintResults) {
+    for (const issue of [...lint2.errors, ...lint2.warnings]) {
+      lines.push(`- ${literal(lint2.contract)} \xB7 ${literal(issue.severity)} \xB7 ${literal(issue.path + " " + issue.message)}`);
+    }
+  }
+  return { body: lines.join("\n"), links: [...links], annotations: [...annotations.values()] };
 }
-__name(pushWithRetry, "pushWithRetry");
+__name(renderCheckEvidence, "renderCheckEvidence");
 
 // src/render/pr-comment.ts
 function decodeJsonPointer2(pointer) {
@@ -124413,14 +124574,14 @@ function decodeJsonPointer2(pointer) {
 __name(decodeJsonPointer2, "decodeJsonPointer");
 function renderPRComment(data) {
   const sections = [];
-  sections.push("## Contract Check Results\n");
+  sections.push("## Contract Check Results (snapshot comparison)\n");
   sections.push(renderLintSection(data.lintResults));
   if (data.diffResults.some((r) => r.changes.length > 0)) {
     sections.push(renderDiffSection(data.diffResults));
+    sections.push(renderChangesetSection(data.hasChangeset, data.changesetCreated));
   } else {
     sections.push("### Changes\n\nNo spec changes detected.\n");
   }
-  sections.push(renderChangesetSection(data.hasChangeset, data.changesetCreated));
   if (data.aiExplanation) {
     sections.push(renderAISection(data.aiExplanation));
   }
@@ -124433,22 +124594,20 @@ function renderLintSection(results) {
   if (totalErrors === 0 && totalWarnings === 0) {
     return "### Lint\n\nAll contracts pass validation.\n";
   }
-  let md = `### ${totalErrors > 0 ? "Lint" : "Lint"}
-
-`;
+  let md = "### Lint\n\n";
   md += `${totalErrors} error(s), ${totalWarnings} warning(s)
 
 `;
   for (const result of results.filter(
     (r) => r.errors.length > 0 || r.warnings.length > 0
   )) {
-    md += `<details><summary><b>${result.contract}</b> \u2014 ${result.errors.length} error(s), ${result.warnings.length} warning(s)</summary>
+    md += `<details><summary><b>${result.contract.replace(/[&<>\r\n]/g, " ")}</b> \u2014 ${result.errors.length} error(s), ${result.warnings.length} warning(s)</summary>
 
 `;
     for (const issue of [...result.errors, ...result.warnings]) {
       const icon = issue.severity === "error" ? "x" : "!";
-      md += `- [${icon}] \`${issue.path}\` ${issue.message}`;
-      if (issue.rule) md += ` _(${issue.rule})_`;
+      md += `- [${icon}] ${literal(issue.path)} ${literal(issue.message)}`;
+      if (issue.rule) md += ` _(${literal(issue.rule)})_`;
       md += "\n";
     }
     md += "\n</details>\n\n";
@@ -124463,58 +124622,27 @@ function renderDiffSection(results) {
   for (const result of results) {
     if (result.changes.length === 0) continue;
     const bumpBadge = result.suggestedBump === "major" ? "major" : result.suggestedBump === "minor" ? "minor" : result.suggestedBump === "patch" ? "patch" : "none";
-    md += `| ${result.contract} | ${result.summary.breaking} | ${result.summary.nonBreaking} | ${result.summary.patch} | ${bumpBadge} |
+    md += `| ${literal(result.contract).replaceAll("|", "\\|")} | ${result.summary.breaking} | ${result.summary.nonBreaking} | ${result.summary.patch} | ${bumpBadge} |
 `;
   }
   md += "\n";
   for (const result of results.filter((r) => r.changes.length > 0)) {
-    md += `<details><summary><b>${result.contract}</b> \u2014 ${result.changes.length} change(s)</summary>
+    md += `<details><summary><b>${result.contract.replace(/[&<>\r\n]/g, " ")}</b> \u2014 ${result.changes.length} change(s)</summary>
 
 `;
-    const breaking = result.changes.filter(
-      (c2) => c2.severity === "breaking"
-    );
-    const nonBreaking = result.changes.filter(
-      (c2) => c2.severity === "non-breaking"
-    );
-    const patch = result.changes.filter(
-      (c2) => c2.severity === "patch"
-    );
-    const unknown = result.changes.filter(
-      (c2) => c2.severity === "unknown"
-    );
-    if (breaking.length > 0) {
-      md += "**Breaking Changes:**\n";
-      for (const c2 of breaking) {
-        const path15 = c2.path ? ` (${decodeJsonPointer2(c2.path)})` : "";
-        md += `- ${c2.message}${path15}
+    for (const [severity, title] of [
+      ["breaking", "Breaking Changes"],
+      ["non-breaking", "Non-breaking Changes"],
+      ["patch", "Patch Changes"],
+      ["unknown", "Needs Review"]
+    ]) {
+      const changes = result.changes.filter((change) => change.severity === severity);
+      if (!changes.length) continue;
+      md += `**${title}**
 `;
-      }
-      md += "\n";
-    }
-    if (nonBreaking.length > 0) {
-      md += "**Non-breaking Changes:**\n";
-      for (const c2 of nonBreaking) {
-        const path15 = c2.path ? ` (${decodeJsonPointer2(c2.path)})` : "";
-        md += `- ${c2.message}${path15}
-`;
-      }
-      md += "\n";
-    }
-    if (patch.length > 0) {
-      md += "**Patch Changes:**\n";
-      for (const c2 of patch) {
-        const path15 = c2.path ? ` (${decodeJsonPointer2(c2.path)})` : "";
-        md += `- ${c2.message}${path15}
-`;
-      }
-      md += "\n";
-    }
-    if (unknown.length > 0) {
-      md += "**Needs Review:**\n";
-      for (const c2 of unknown) {
-        const path15 = c2.path ? ` (${decodeJsonPointer2(c2.path)})` : "";
-        md += `- ${c2.message}${path15}
+      for (const change of changes) {
+        const path15 = change.path ? ` (${decodeJsonPointer2(change.path)})` : "";
+        md += `- ${literal(change.message + path15)}
 `;
       }
       md += "\n";
@@ -124526,12 +124654,12 @@ function renderDiffSection(results) {
 __name(renderDiffSection, "renderDiffSection");
 function renderChangesetSection(hasChangeset, created) {
   if (created) {
-    return "### Changeset\n\n\u2705 A changeset was automatically generated and committed to this PR.\n\nReview the changeset file in `.contractual/changesets/` and edit if needed before merging.\n";
+    return "### Changeset\n\n\u2705 A changeset was automatically generated and committed to this PR.\n\nReview the changeset and run a fresh check on the new head before merging.\n";
   }
   if (hasChangeset) {
-    return "### Changeset\n\n\u2705 Changeset found in this PR.\n\nThe changeset will be consumed when this PR is merged, and a Version PR will be created automatically.\n";
+    return "### Changeset\n\n\u2705 Changeset found in this PR.\n\nReview the recorded intent before merging.\n";
   }
-  return "### Changeset\n\n\u26A0\uFE0F No changeset found.\n\nIf this PR changes contracts, a changeset will be auto-generated on the next push.\n";
+  return "### Changeset\n\n\u26A0\uFE0F No changeset found.\n\nRun `contractual changeset add` or amend a relevant pending entry if this PR changes contracts.\n";
 }
 __name(renderChangesetSection, "renderChangesetSection");
 function renderAISection(explanation) {
@@ -124541,121 +124669,364 @@ ${explanation}
 `;
 }
 __name(renderAISection, "renderAISection");
+var priority = { none: 0, patch: 1, minor: 2, major: 3 };
+function breaking(results) {
+  return results.some((result) => result.summary.breaking > 0);
+}
+__name(breaking, "breaking");
+function assessComparisons(check, head, merge) {
+  const errors = [...check.errors ?? []];
+  const legacy = !("pr" in check || "cumulative" in check || "history" in check || "packaging" in check) && !errors.length;
+  if (legacy) {
+    return { legacy, errors, cumulativeBreaking: breaking(check.diffResults), prBreaking: void 0 };
+  }
+  const missing = check.history?.missing ?? [];
+  if (missing.length) {
+    const affected = ["pr", "cumulative"].filter((scope) => missing.some((sha) => sha === check[scope]?.from || sha === check[scope]?.to));
+    errors.push({
+      scope: affected.length === 1 ? affected[0] : void 0,
+      message: "Missing comparison history. Fetch the required commits or use fetch-depth: 0."
+    });
+  }
+  function verdict(scope, expected) {
+    if (errors.some((error2) => error2.scope === scope || !["pr", "cumulative"].includes(error2.scope ?? ""))) {
+      return void 0;
+    }
+    const comparison = check[scope];
+    if (!comparison || !isCommit(comparison.from) || !isCommit(comparison.to) || comparison.to !== expected || !Array.isArray(comparison.results)) {
+      errors.push({ scope, message: `Missing or mismatched revisions for the ${scope} comparison.` });
+      return void 0;
+    }
+    if (comparison.results.some((result) => !result?.contract || !Array.isArray(result.changes) || !Object.hasOwn(priority, result.suggestedBump) || result.summary?.breaking !== result.changes.filter((c2) => c2?.severity === "breaking").length || result.changes.some((c2) => !["breaking", "non-breaking", "patch"].includes(c2?.severity)))) {
+      errors.push({ scope, message: `Incomplete findings in the ${scope} comparison.` });
+      return void 0;
+    }
+    return breaking(comparison.results);
+  }
+  __name(verdict, "verdict");
+  return { legacy, errors, prBreaking: verdict("pr", head), cumulativeBreaking: verdict("cumulative", merge) };
+}
+__name(assessComparisons, "assessComparisons");
+function highest(bumps, name, bump) {
+  if (!Object.hasOwn(priority, bump)) throw new Error(`Invalid version bump for ${name}.`);
+  if (priority[bump] > priority[bumps.get(name) ?? "none"]) bumps.set(name, bump);
+}
+__name(highest, "highest");
+function evaluateCoverage(inspection, check, files) {
+  const { config, changesets } = inspection;
+  const directory = path9.relative(process.cwd(), path9.join(config.configDir, ".contractual/changesets")).replaceAll("\\", "/");
+  const paths2 = new Set(files.filter((f2) => f2.status !== "removed").map((f2) => f2.filename));
+  const names = new Set(config.contracts.map((c2) => c2.name));
+  const pending = /* @__PURE__ */ new Map();
+  const intent = /* @__PURE__ */ new Set();
+  for (const entry of changesets) {
+    const inPR = paths2.has(`${directory}/${entry.filename}`);
+    for (const [name, bump] of Object.entries(entry.bumps)) {
+      if (!names.has(name)) throw new Error(`Changesets reference unknown contract: ${name}.`);
+      if (inPR && (!check.pr || entry.body?.trim())) intent.add(name);
+      if (inPR || check.pr) highest(pending, name, bump);
+    }
+  }
+  const introduced = (check.pr?.results ?? check.diffResults).filter((r) => r.changes.length > 0);
+  const touched = new Set(introduced.map((r) => r.contract));
+  const minimum = /* @__PURE__ */ new Map();
+  for (const result of check.cumulative?.results ?? check.diffResults) {
+    if (result.changes.length) highest(minimum, result.contract, result.suggestedBump);
+  }
+  for (const item of check.packaging ?? []) {
+    if (item.minimum !== "patch") throw new Error("Invalid package change minimum.");
+    touched.add(item.contract);
+    highest(minimum, item.contract, item.minimum);
+  }
+  const coverage = [.../* @__PURE__ */ new Set([...touched, ...minimum.keys()])].map((contract) => {
+    if (!names.has(contract)) throw new Error(`Unknown changed contract: ${contract}.`);
+    const required = minimum.get(contract) ?? "none";
+    const requested = pending.get(contract) ?? "none";
+    const missingIntent = touched.has(contract) && !intent.has(contract);
+    return { contract, required, requested, missingIntent, insufficient: priority[requested] < priority[required] };
+  });
+  const uncovered = coverage.filter((c2) => c2.insufficient || c2.missingIntent);
+  const diagnostics = uncovered.map(({ contract, required, missingIntent, insufficient }) => {
+    const reason = missingIntent ? "This PR needs a changeset" : "The pending bump is insufficient";
+    const requirement = insufficient ? ` of at least ${required}` : "";
+    return {
+      message: `${contract}: ${reason}. Add or amend a changeset with a sufficient version bump${requirement}.`,
+      remedy: "Run `contractual changeset add` or amend a relevant pending entry."
+    };
+  });
+  const generate = [];
+  for (const item of uncovered) {
+    const result = introduced.find((r) => r.contract === item.contract);
+    if (!result) continue;
+    const suggestedBump = item.insufficient ? item.required : result.suggestedBump;
+    if (suggestedBump !== "none") generate.push({ ...result, suggestedBump });
+  }
+  return { coverage, diagnostics, generate, directory, hasChanges: touched.size > 0 };
+}
+__name(evaluateCoverage, "evaluateCoverage");
 
 // src/modes/pr-check.ts
+async function compare2(runtime, { config }) {
+  if (config.contracts.some((c2) => c2.lint && c2.lint.includes("{spec}") || c2.breaking && /\{(?:old|new)\}/.test(c2.breaking))) {
+    throw new Error("PR checks require built-in linters and differs. Custom commands cannot run from a pull request.");
+  }
+  const result = await runtime.check(config);
+  const history = result.history;
+  if (history?.missing.length && history.canFetch === true && runtime.fetchHistory && history.missing.every(isCommit)) {
+    try {
+      await runtime.fetchHistory(history.missing);
+    } catch {
+      return result;
+    }
+    const retry = await runtime.check(config);
+    return retry.pr || retry.cumulative ? retry : result;
+  }
+  return result;
+}
+__name(compare2, "compare");
 async function runPRCheck(inputs, runtime = bundledRuntime) {
-  const octokit = github.getOctokit(inputs.githubToken);
-  const context3 = github.context;
-  const prNumber = context3.payload.pull_request?.number;
-  if (!prNumber) {
+  const { context: context4 } = github2;
+  const pr = context4.payload.pull_request;
+  if (!pr?.number || context4.eventName !== "pull_request") {
     throw new Error("This action must run on pull_request events");
   }
-  core3.info("Loading contractual config...");
-  const { config, changesets: pendingChangesets } = await runtime.inspect();
-  core3.info("Running lint and diff/breaking change detection...");
-  const { lintResults, diffResults } = await runtime.check(config);
-  const hasLintErrors = lintResults.some((r) => r.errors.length > 0);
-  core3.info(`Lint complete: ${lintResults.length} contract(s) checked`);
-  const hasBreaking = diffResults.some((r) => r.summary.breaking > 0);
-  const hasChanges = diffResults.some((r) => r.changes.length > 0);
-  core3.info(`Breaking detection complete: ${hasBreaking ? "breaking changes found" : "no breaking changes"}`);
-  core3.info("Checking for existing changeset...");
-  const prFiles = await getPRFiles(octokit, context3, prNumber);
-  const changesetsDir = path9.join(config.configDir, ".contractual/changesets");
-  const changedPaths = new Set(prFiles.filter((f2) => f2.status !== "removed").map((f2) => f2.filename));
-  const changesets = pendingChangesets.filter(
-    (cs) => changedPaths.has(path9.relative(process.cwd(), path9.join(changesetsDir, cs.filename)).replaceAll("\\", "/"))
-  );
-  const priorities = { none: 0, patch: 1, minor: 2, major: 3 };
-  const bumps = /* @__PURE__ */ new Map();
-  for (const changeset of changesets) {
-    for (const [name, bump] of Object.entries(changeset.bumps)) {
-      if (priorities[bump] > priorities[bumps.get(name) || "none"]) bumps.set(name, bump);
-    }
-  }
-  const unknownContracts = [...bumps.keys()].filter((name) => !config.contracts.some((c2) => c2.name === name));
-  if (unknownContracts.length) throw new Error(`Changesets reference unknown contracts: ${unknownContracts.join(", ")}`);
-  const uncovered = diffResults.filter((result) => result.changes.length > 0 && priorities[bumps.get(result.contract) || "none"] < priorities[result.suggestedBump]);
-  const hasChangeset = hasChanges && uncovered.length === 0;
-  let changesetCreated = false;
-  const isFork = context3.payload.pull_request?.head.repo?.full_name !== context3.payload.repository?.full_name;
-  if (hasChanges && !hasChangeset && inputs.autoChangeset && !isFork) {
-    core3.info("Auto-generating changeset...");
-    try {
-      const changesetFile = await generateChangeset(runtime, uncovered);
-      if (changesetFile) {
-        await commitChangeset(changesetFile);
-        changesetCreated = true;
-        core3.info(`Changeset committed: ${changesetFile.filename}`);
-      }
-    } catch (error2) {
-      const message = error2 instanceof Error ? error2.message : "Unknown error";
-      core3.warning(`Failed to auto-generate changeset: ${message}`);
-    }
-  }
-  core3.info("Posting PR comment...");
-  const commentBody = renderPRComment({
-    lintResults,
-    diffResults,
-    hasChangeset: hasChangeset || changesetCreated,
-    changesetCreated,
-    aiExplanation: null
-    // LLM integration deferred
-  });
+  const octokit = github2.getOctokit(inputs.githubToken);
+  const repository2 = context4.payload.repository?.full_name;
+  const trusted = repository2 === `${context4.repo.owner}/${context4.repo.repo}` && pr.head?.repo?.full_name === repository2;
+  const versionPR = !!inputs.versionPrBranch && pr.head?.ref === inputs.versionPrBranch;
+  const outputs = { "changeset-created": false };
+  const errors = [];
+  const evidence = { errors, outputs };
+  let sourceSha = "";
+  let body;
+  let relevant = true;
   try {
-    await postOrUpdateComment(octokit, context3, prNumber, commentBody);
-    core3.info("PR comment posted");
+    if (!isCommit(pr.head?.sha) || !isCommit(pr.base?.sha) || !isCommit(context4.sha)) {
+      throw new Error("Expected full commit IDs for the PR head, base and proposed merge.");
+    }
+    const checkout = checkedOutRevision();
+    if (checkout !== pr.head.sha && checkout !== context4.sha) {
+      throw new Error("The checkout does not match this pull request. Check out the event head or proposed merge.");
+    }
+    evidence.checkoutSha = checkout;
+    sourceSha = checkout;
+    const inspection = await runtime.inspect();
+    const check = await compare2(runtime, inspection);
+    const { legacy, prBreaking, cumulativeBreaking, errors: failures } = assessComparisons(check, pr.head.sha, context4.sha);
+    errors.push(...failures);
+    if (!legacy) sourceSha = pr.head.sha;
+    if (prBreaking !== void 0) outputs["has-pr-breaking"] = prBreaking;
+    if (cumulativeBreaking !== void 0) outputs["has-breaking"] = cumulativeBreaking;
+    evidence.lintResults = check.lintResults;
+    if (legacy) evidence.snapshot = check.diffResults;
+    else Object.assign(evidence, { pr: check.pr, cumulative: check.cumulative, packaging: check.packaging, history: check.history });
+    const files = await octokit.paginate(octokit.rest.pulls.listFiles, {
+      ...context4.repo,
+      pull_number: pr.number,
+      per_page: 100
+    });
+    if (pr.changed_files > files.length) throw new Error("GitHub returned an incomplete list of PR files.");
+    const coverage = !failures.length ? evaluateCoverage(inspection, check, files) : void 0;
+    if (coverage) {
+      evidence.coverage = coverage.coverage;
+      outputs["has-changes"] = coverage.hasChanges;
+    }
+    if (check.lintResults.some((r) => r.errors.length)) errors.push({ message: "Lint errors found." });
+    if (inputs.failOnBreaking && (legacy ? cumulativeBreaking : prBreaking)) {
+      errors.push({ message: legacy ? "Breaking changes detected against the snapshot." : "This PR introduces breaking changes." });
+    }
+    if (coverage?.diagnostics.length) {
+      if (inputs.autoChangeset && trusted && !versionPR && !errors.length && coverage.generate.length === coverage.diagnostics.length) {
+        try {
+          const changeset = await runtime.createChangeset(coverage.generate);
+          await commitChangeset({ ...changeset, directory: coverage.directory, octokit });
+          outputs["changeset-created"] = true;
+          if (!legacy) errors.push({ message: "Run a fresh check on the new changeset commit." });
+        } catch (error2) {
+          const detail = error2 instanceof Error ? error2.message : "Unknown error";
+          const message = redact(inputs, "Could not create the changeset. " + detail);
+          core3.warning(message);
+          evidence.changesetError = message;
+        }
+      }
+      if (!outputs["changeset-created"] && (!legacy || inspection.config.changeset?.requireOnPR !== false)) {
+        errors.push(...coverage.diagnostics);
+      }
+    }
+    relevant = !!outputs["has-changes"] || errors.length > 0;
+    if (legacy) {
+      body = renderPRComment({
+        lintResults: check.lintResults,
+        diffResults: check.diffResults,
+        hasChangeset: !!coverage?.hasChanges && !coverage.diagnostics.length,
+        changesetCreated: outputs["changeset-created"],
+        aiExplanation: null
+      });
+    } else {
+      const repoUrl = `${context4.serverUrl}/${context4.repo.owner}/${context4.repo.repo}`;
+      const rendered = renderCheckEvidence(repoUrl, check, files, errors, outputs, inputs.failOnBreaking);
+      body = rendered.body;
+      evidence.links = rendered.links;
+      for (const { file, line, messages } of rendered.annotations) {
+        core3.error(redact(inputs, [...messages].join("\n")), { file, startLine: line });
+      }
+    }
   } catch (error2) {
-    const message = error2 instanceof Error ? error2.message : "Unknown error";
-    core3.warning(`Failed to post PR comment: ${message}`);
+    const message = error2 instanceof Error ? error2.message : "Unable to check the project.";
+    errors.push({ message });
+    body = "## Contractual \xB7 Check failed\n\nSee the workflow report and job logs for details.";
   }
-  core3.setOutput("has-breaking", hasBreaking.toString());
-  core3.setOutput("has-changes", hasChanges.toString());
-  core3.setOutput("changeset-created", changesetCreated.toString());
-  if (hasLintErrors) {
-    core3.setFailed("Lint errors found. Review the PR comment for details.");
-    return;
+  if (trusted && sourceSha) {
+    try {
+      const comment = redact(inputs, body);
+      if (relevant) await postOrUpdateComment(octokit, context4, pr.number, comment);
+      else await postOrUpdateComment(octokit, context4, pr.number, comment, false);
+    } catch {
+      const message = "Could not post the PR comment. Check pull request write permissions.";
+      core3.warning(message);
+      evidence.commentError = message;
+    }
   }
-  if (hasChanges && !hasChangeset && !changesetCreated && config.changeset?.requireOnPR !== false) {
-    core3.setFailed("A changeset covering every changed contract with a sufficient version bump is required.");
-    return;
-  }
-  if (hasBreaking && inputs.failOnBreaking) {
-    core3.setFailed("Breaking changes detected. Review the PR comment for details.");
-  }
+  for (const [key, value2] of Object.entries(outputs)) core3.setOutput(key, String(value2));
+  await writeReport(inputs, sourceSha, evidence, body);
+  if (errors.length) core3.setFailed(redact(inputs, errors.map((error2) => error2.message).join("\n")));
 }
 __name(runPRCheck, "runPRCheck");
-async function generateChangeset(runtime, diffResults) {
-  const resultsWithChanges = diffResults.filter((r) => r.changes.length > 0);
-  if (resultsWithChanges.length === 0) {
-    return null;
-  }
-  return runtime.createChangeset(resultsWithChanges);
-}
-__name(generateChangeset, "generateChangeset");
-async function getPRFiles(octokit, context3, prNumber) {
-  return await octokit.paginate(octokit.rest.pulls.listFiles, {
-    owner: context3.repo.owner,
-    repo: context3.repo.repo,
-    pull_number: prNumber,
-    per_page: 100
-  });
-}
-__name(getPRFiles, "getPRFiles");
 
 // src/modes/release.ts
 var core6 = __toESM(require_core());
-var github2 = __toESM(require_github());
+var github3 = __toESM(require_github());
+function validSha(value2) {
+  return typeof value2 === "string" && /^[0-9a-f]{40}$/.test(value2) && value2 !== "0".repeat(40);
+}
+__name(validSha, "validSha");
+var words = /^[a-z]+-[a-z]+-[a-z]+$/;
+var version2 = /^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}(?:-([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*))?(?:\+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?$/;
+function validVersion(value2) {
+  if (typeof value2 !== "string") return false;
+  const match3 = version2.exec(value2);
+  return !!match3 && !match3[1]?.split(".").some((identifier) => /^0\d+$/.test(identifier));
+}
+__name(validVersion, "validVersion");
+function validSource(source) {
+  return Number.isSafeInteger(source?.number) && source.number > 0 && validSha(source.landedSha);
+}
+__name(validSource, "validSource");
+function proposalSources(inspection) {
+  const pending = new Set(inspection.changesets.flatMap((change) => Object.keys(change.bumps)));
+  const sources = /* @__PURE__ */ Object.create(null);
+  for (const name of pending) sources[name] = [];
+  for (const association of inspection.associations ?? []) {
+    if (association.verified !== true || !validSource(association)) continue;
+    const { contract, number, landedSha } = association;
+    const members = sources[contract];
+    if (members && !members.some((item) => item.number === number && item.landedSha === landedSha)) {
+      members.push({ number, landedSha });
+    }
+  }
+  return sources;
+}
+__name(proposalSources, "proposalSources");
+async function recordAt(octokit, context4, path15, ref) {
+  try {
+    const { data } = await octokit.rest.repos.getContent({ ...context4.repo, path: path15, ref });
+    if (!("content" in data) || data.type && data.type !== "file" || data.encoding && data.encoding !== "base64" || data.path && data.path !== path15) {
+      throw new Error("Cannot verify Git approval record contents.");
+    }
+    try {
+      return JSON.parse(Buffer.from(data.content, "base64").toString("utf8"));
+    } catch {
+      throw new Error("Invalid Git approval record JSON.");
+    }
+  } catch (error2) {
+    if (error2.status === 404) return void 0;
+    throw error2;
+  }
+}
+__name(recordAt, "recordAt");
+function sameRelease(current, previous) {
+  function identity(value2) {
+    const record = value2;
+    if (!record || !Array.isArray(record.contracts)) return value2;
+    const members = record.contracts.map((member) => [member?.name, member?.version]);
+    members.sort(([a2], [b2]) => a2 < b2 ? -1 : a2 > b2 ? 1 : 0);
+    return { producer: record.producer, words: record.words, members };
+  }
+  __name(identity, "identity");
+  return util.isDeepStrictEqual(identity(current), identity(previous));
+}
+__name(sameRelease, "sameRelease");
+function parseApproval(context4, inspection, value2) {
+  const record = value2;
+  const repository2 = `${context4.repo.owner}/${context4.repo.repo}`;
+  if (!record || record.producer !== repository2 || context4.payload.repository?.full_name !== repository2 || Object.hasOwn(record, "approvalSha") || Object.hasOwn(record, "releaseId") || typeof record.words !== "string" || !words.test(record.words) || record.words.length > 240 || record.tag !== void 0 && typeof record.tag !== "boolean" || !Array.isArray(record.contracts) || !record.contracts.length) {
+    throw new Error("Invalid Git approval producer, release words, tag policy or membership.");
+  }
+  const names = new Set(inspection.config.contracts.map((c2) => c2.name));
+  const contracts = record.contracts.map((member) => {
+    if (!member || !names.delete(member.name) || !validVersion(member.version) || member.sources !== void 0 && (!Array.isArray(member.sources) || !member.sources.every(validSource))) {
+      throw new Error("Invalid Git approval contract, version or source.");
+    }
+    if (inspection.changesets.some((change) => Object.hasOwn(change.bumps, member.name))) {
+      throw new Error("Invalid Git approval with unresolved changesets for an approved member.");
+    }
+    const sources = (member.sources ?? []).map(({ number, landedSha }) => ({ number, landedSha }));
+    return { name: member.name, version: member.version, sources };
+  });
+  return {
+    approvalSha: context4.sha,
+    releaseId: `${context4.sha.slice(0, 7)}-${record.words}`,
+    tag: record.tag ?? true,
+    contracts
+  };
+}
+__name(parseApproval, "parseApproval");
+async function readApproval(octokit, context4, inspection, path15) {
+  if (path15.startsWith("../") || path15.startsWith("/")) {
+    throw new Error("Cannot verify Git approval outside the workflow repository.");
+  }
+  if (!validSha(context4.sha)) throw new Error("Cannot verify Git approval without a full commit SHA.");
+  const { data: commit } = await octokit.rest.repos.getCommit({ ...context4.repo, ref: context4.sha });
+  const parent = commit.parents?.[0]?.sha;
+  if (commit.sha !== context4.sha || !Array.isArray(commit.parents) || commit.parents.length && !validSha(parent)) {
+    throw new Error("Cannot verify Git approval history. Check the full source and first parent.");
+  }
+  const current = await recordAt(octokit, context4, path15, context4.sha);
+  const previous = parent ? await recordAt(octokit, context4, path15, parent) : void 0;
+  if (sameRelease(current, previous)) {
+    if (inspection.report !== void 0) {
+      throw new Error("Report rejected. No Git approval was introduced by this revision.");
+    }
+    return current === void 0 ? "legacy" : "unchanged";
+  }
+  if (!parent) throw new Error("Cannot verify Git approval without the previous branch revision.");
+  if (current === void 0) throw new Error("Missing Git approval record after an earlier approval.");
+  const approval = parseApproval(context4, inspection, current);
+  const { data: tip } = await octokit.rest.repos.getCommit({ ...context4.repo, ref: context4.ref });
+  if (!validSha(tip.sha)) throw new Error("Cannot verify Git approval on the authorized branch.");
+  if (tip.sha !== context4.sha) {
+    const { data } = await octokit.rest.repos.compareCommitsWithBasehead({
+      ...context4.repo,
+      basehead: `${context4.sha}...${tip.sha}`,
+      per_page: 1
+    });
+    if (data.status !== "ahead" || data.merge_base_commit.sha !== context4.sha) {
+      throw new Error("Cannot verify Git approval on the authorized branch.");
+    }
+  }
+  return approval;
+}
+__name(readApproval, "readApproval");
 
 // src/github/pull-requests.ts
 var core4 = __toESM(require_core());
-var GIT_OPTIONS2 = {
+var GIT_OPTIONS = {
   encoding: "utf-8",
   stdio: ["pipe", "pipe", "pipe"]
 };
 function git2(...args) {
   try {
-    const result = child.execFileSync("git", args, GIT_OPTIONS2);
+    const result = child.execFileSync("git", args, GIT_OPTIONS);
     return typeof result === "string" ? result.trim() : "";
   } catch (error2) {
     const message = error2 instanceof Error ? error2.message : "Unknown error";
@@ -124673,9 +125044,18 @@ function hasStagedChanges() {
   }
 }
 __name(hasStagedChanges, "hasStagedChanges");
-async function createOrUpdateVersionPR(octokit, context3, options) {
-  const { owner, repo } = context3.repo;
-  const baseBranch = options.baseBranch || getDefaultBranch(context3);
+async function verifyProposalBase(octokit, context4, revision = "HEAD") {
+  if (!validSha(context4.sha) || git2("rev-parse", revision) !== context4.sha) {
+    throw new Error("The local proposal base does not match the release event SHA.");
+  }
+  const { data } = await octokit.rest.git.getRef({ ...context4.repo, ref: context4.ref.slice("refs/".length) });
+  if (data.ref !== context4.ref || data.object.type !== "commit" || data.object.sha !== context4.sha) {
+    throw new Error("Stale proposal. The authorized base branch no longer matches the release event SHA.");
+  }
+}
+__name(verifyProposalBase, "verifyProposalBase");
+async function createOrUpdateVersionPR(octokit, context4, options) {
+  const baseBranch = options.baseBranch || getDefaultBranch(context4);
   core4.debug(`Base branch: ${baseBranch}, Version branch: ${options.branch}`);
   if (options.branch === baseBranch) throw new Error("The version PR branch must differ from the base branch.");
   if (hasStagedChanges()) throw new Error("The index must be clean before creating a version PR.");
@@ -124687,26 +125067,29 @@ async function createOrUpdateVersionPR(octokit, context3, options) {
   git2("config", "user.name", "contractual[bot]");
   git2("config", "user.email", "contractual[bot]@users.noreply.github.com");
   git2("add", "-A", "--", ...options.files);
-  if (hasStagedChanges()) {
+  const generated = hasStagedChanges();
+  if (generated) {
     git2("commit", "-m", "chore: version contracts");
     core4.debug("Committed version changes");
+    await verifyProposalBase(octokit, context4, "HEAD^");
     git2("push", `--force-with-lease=${remoteRef}:${previousSha}`, "origin", `HEAD:${remoteRef}`);
     core4.debug("Pushed changes");
   } else {
     core4.info("No changes to commit");
   }
-  return await findOrCreatePR(octokit, owner, repo, options, baseBranch);
+  return await findOrCreatePR(octokit, context4, options, baseBranch, generated);
 }
 __name(createOrUpdateVersionPR, "createOrUpdateVersionPR");
-function getDefaultBranch(context3) {
-  const branch = context3.payload.repository?.default_branch;
+function getDefaultBranch(context4) {
+  const branch = context4.payload.repository?.default_branch;
   if (typeof branch === "string" && branch.length > 0) {
     return branch;
   }
   return "next";
 }
 __name(getDefaultBranch, "getDefaultBranch");
-async function findOrCreatePR(octokit, owner, repo, options, baseBranch) {
+async function findOrCreatePR(octokit, context4, options, baseBranch, generated) {
+  const { owner, repo } = context4.repo;
   const { data: prs } = await octokit.rest.pulls.list({
     owner,
     repo,
@@ -124714,6 +125097,7 @@ async function findOrCreatePR(octokit, owner, repo, options, baseBranch) {
     base: baseBranch,
     state: "open"
   });
+  await verifyProposalBase(octokit, context4, generated ? "HEAD^" : "HEAD");
   if (prs.length > 0) {
     const pr2 = prs[0];
     await octokit.rest.pulls.update({
@@ -125472,19 +125856,19 @@ function exec2(commandLine, args, options) {
   });
 }
 __name(exec2, "exec");
-function formatTag(contractName, version2, prefix) {
+function formatTag(contractName, version3, prefix) {
   switch (prefix) {
     case "contract":
-      return `${contractName}@${version2}`;
+      return `${contractName}@${version3}`;
     case "v":
-      return `v${version2}`;
+      return `v${version3}`;
     case "none":
-      return version2;
+      return version3;
   }
 }
 __name(formatTag, "formatTag");
-function isPrerelease(version2) {
-  return version2.includes("-");
+function isPrerelease(version3) {
+  return version3.includes("-");
 }
 __name(isPrerelease, "isPrerelease");
 async function createGitTag(tagName, message, sha) {
@@ -125496,11 +125880,11 @@ async function createGitTag(tagName, message, sha) {
   core5.info(`Tag ${tagName} created and pushed`);
 }
 __name(createGitTag, "createGitTag");
-async function createRelease(octokit, context3, options) {
+async function createRelease(octokit, context4, options) {
   try {
     const { data: existing } = await octokit.rest.repos.getReleaseByTag({
-      owner: context3.repo.owner,
-      repo: context3.repo.repo,
+      owner: context4.repo.owner,
+      repo: context4.repo.repo,
       tag: options.tagName
     });
     return { id: existing.id, url: existing.html_url };
@@ -125509,12 +125893,13 @@ async function createRelease(octokit, context3, options) {
   }
   core5.info(`Creating GitHub Release: ${options.releaseName}`);
   const { data: release } = await octokit.rest.repos.createRelease({
-    owner: context3.repo.owner,
-    repo: context3.repo.repo,
+    owner: context4.repo.owner,
+    repo: context4.repo.repo,
     tag_name: options.tagName,
     name: options.releaseName,
     body: options.body,
-    prerelease: options.prerelease
+    prerelease: options.prerelease,
+    make_latest: "false"
   });
   core5.info(`Release created: ${release.html_url}`);
   return {
@@ -125523,19 +125908,19 @@ async function createRelease(octokit, context3, options) {
   };
 }
 __name(createRelease, "createRelease");
-async function uploadReleaseAsset(octokit, context3, releaseId, asset) {
+async function uploadReleaseAsset(octokit, context4, releaseId, asset) {
   core5.info(`Uploading asset: ${asset.name}`);
   const existing = await octokit.paginate(octokit.rest.repos.listReleaseAssets, {
-    owner: context3.repo.owner,
-    repo: context3.repo.repo,
+    owner: context4.repo.owner,
+    repo: context4.repo.repo,
     release_id: releaseId,
     per_page: 100
   });
   if (existing.some((item) => item.name === asset.name)) return;
   const fileContent = fs7.readFileSync(asset.path);
   await octokit.rest.repos.uploadReleaseAsset({
-    owner: context3.repo.owner,
-    repo: context3.repo.repo,
+    owner: context4.repo.owner,
+    repo: context4.repo.repo,
     release_id: releaseId,
     name: asset.name,
     data: fileContent
@@ -125543,18 +125928,25 @@ async function uploadReleaseAsset(octokit, context3, releaseId, asset) {
   core5.info(`Asset uploaded: ${asset.name}`);
 }
 __name(uploadReleaseAsset, "uploadReleaseAsset");
-async function tagExists(octokit, context3, tagName) {
+async function tagExists(octokit, context4, tagName, expectedSha) {
+  let target;
   try {
-    await octokit.rest.git.getRef({
-      owner: context3.repo.owner,
-      repo: context3.repo.repo,
-      ref: `tags/${tagName}`
-    });
-    return true;
+    const { data } = await octokit.rest.git.getRef({ ...context4.repo, ref: `tags/${tagName}` });
+    target = data.object;
   } catch (error2) {
     if (error2.status === 404) return false;
     throw error2;
   }
+  if (expectedSha) {
+    if (target.type === "tag") {
+      const { data } = await octokit.rest.git.getTag({ ...context4.repo, tag_sha: target.sha });
+      target = data.object;
+    }
+    if (target.type !== "commit" || target.sha !== expectedSha) {
+      throw new Error(`Tag conflict: ${tagName} does not point to approval ${expectedSha}.`);
+    }
+  }
+  return true;
 }
 __name(tagExists, "tagExists");
 
@@ -125649,14 +126041,14 @@ function renderReleaseNotes(input) {
   return md;
 }
 __name(renderReleaseNotes, "renderReleaseNotes");
-function extractChangelogSection(contractName, version2, changelogPath = path9.join(process.cwd(), "CHANGELOG.md")) {
+function extractChangelogSection(contractName, version3, changelogPath = path9.join(process.cwd(), "CHANGELOG.md")) {
   if (!fs7.existsSync(changelogPath)) {
     return "";
   }
   try {
     const content = fs7.readFileSync(changelogPath, "utf-8");
     const headerRegex = new RegExp(
-      `^## \\[${escapeRegex2(contractName)}\\] v${escapeRegex2(version2)} - .*$`,
+      `^## \\[${escapeRegex2(contractName)}\\] v${escapeRegex2(version3)} - .*$`,
       "gm"
     );
     const match3 = headerRegex.exec(content);
@@ -125681,39 +126073,87 @@ __name(escapeRegex2, "escapeRegex");
 
 // src/modes/release.ts
 async function runRelease(inputs, runtime = bundledRuntime) {
-  const octokit = github2.getOctokit(inputs.githubToken);
-  const context3 = github2.context;
-  const baseBranch = inputs.baseBranch || context3.payload.repository?.default_branch || "next";
-  if (!["push", "workflow_dispatch"].includes(context3.eventName) || context3.ref !== `refs/heads/${baseBranch}`) {
+  const context4 = github3.context;
+  const evidence = {};
+  let summary2;
+  try {
+    summary2 = await processRelease(inputs, runtime, evidence);
+  } catch (error2) {
+    const message = error2 instanceof Error ? error2.message : "Could not complete release.";
+    await writeReport(
+      inputs,
+      context4.sha,
+      { ...evidence, errors: [{ message }] },
+      "Contractual release failed. See the workflow report for details."
+    );
+    throw error2;
+  }
+  await writeReport(inputs, context4.sha, evidence, summary2);
+}
+__name(runRelease, "runRelease");
+async function processRelease(inputs, runtime, evidence) {
+  const context4 = github3.context;
+  const { payload, eventName, repo, ref, sha } = context4;
+  const baseBranch = inputs.baseBranch || payload.repository?.default_branch || "next";
+  if (!["push", "workflow_dispatch"].includes(eventName) || ref !== `refs/heads/${baseBranch}` || context4.runId && (!validSha(sha) || !payload.repository?.full_name) || payload.repository?.full_name && payload.repository.full_name !== `${repo.owner}/${repo.repo}` || payload.head_commit?.id && payload.head_commit.id !== sha || payload.ref && payload.ref !== ref && !(eventName === "workflow_dispatch" && payload.ref === baseBranch) || payload.after !== void 0 && payload.after !== sha || payload.deleted || payload.forced) {
     throw new Error(`Release mode must run on a push or manual run on ${baseBranch}.`);
   }
-  core6.info("Loading contractual config...");
+  const octokit = github3.getOctokit(inputs.githubToken);
   const inspection = await runtime.inspect();
   const { config, changesets } = inspection;
   if (config.versioning?.mode === "fixed") throw new Error("Fixed versioning is not implemented. Use independent versioning.");
-  if (inputs.tagPrefix !== "contract" && config.contracts.length > 1) {
+  const recordPath = path9.join(config.configDir, ".contractual/release.json");
+  const checkApproval = payload.after !== void 0 || eventName === "workflow_dispatch" || inspection.report !== void 0 || !changesets.length && (context4.runId || fs7.existsSync(recordPath));
+  const approval = checkApproval ? await readApproval(octokit, context4, inspection, path9.relative(process.cwd(), recordPath).replaceAll("\\", "/")) : "legacy";
+  if (typeof approval === "object") {
+    const { approvalSha, releaseId, tag } = approval;
+    Object.assign(evidence, approval);
+    if (!tag && inputs.createReleases) {
+      throw new Error("Disabling the group tag requires disabling GitHub Releases.");
+    }
+    const created = [];
+    if (tag && !await tagExists(octokit, context4, releaseId, approvalSha)) {
+      await createGitTag(releaseId, `Contractual release ${releaseId}`, approvalSha);
+      created.push(releaseId);
+    }
+    const releaseCreated = eventName === "push";
+    core6.setOutput("created-tags", JSON.stringify(created));
+    core6.setOutput("release-id", releaseId);
+    core6.setOutput("release-created", String(releaseCreated));
+    Object.assign(evidence, { createdTags: created, releaseCreated });
+    return `Approved Contractual release \`${releaseId}\` at \`${approvalSha}\`.`;
+  }
+  const legacy = approval === "legacy" && inspection.associations === void 0;
+  if (legacy && checkApproval && fs7.existsSync(recordPath)) {
+    throw new Error("Cannot verify Git approval. The checkout contains an unconfirmed release record.");
+  }
+  if (legacy && inputs.tagPrefix !== "contract" && config.contracts.length > 1) {
     throw new Error("Multiple contracts require tag-prefix: contract to avoid tag collisions.");
   }
   if (changesets.length > 0) {
-    core6.info(`Found ${changesets.length} changeset(s). Running version workflow...`);
-    await handleVersioning(octokit, context3, inspection, inputs, runtime);
-  } else {
-    core6.info("No changesets found. Checking if this is a version merge...");
-    const versionMergeInfo = await checkIfVersionMerge(octokit, context3, config);
+    const sources = proposalSources(inspection);
+    const proposal = await handleVersioning(octokit, context4, { ...inspection, sources }, inputs, runtime);
+    Object.assign(evidence, proposal, { sources });
+    return `[Review the proposed contract versions](${proposal.versionPrUrl}).`;
+  }
+  if (legacy) {
+    const versionMergeInfo = await checkIfVersionMerge(octokit, context4, config);
     if (versionMergeInfo) {
-      core6.info("Version merge detected. Running post-release...");
-      await handlePostRelease(octokit, context3, config, versionMergeInfo, inputs, runtime);
-    } else {
-      core6.info("Not a version merge. Nothing to do.");
+      evidence.contracts = versionMergeInfo.bumps;
+      const result = await handlePostRelease(octokit, context4, config, versionMergeInfo, inputs, runtime);
+      Object.assign(evidence, result);
+      return `Processed ${versionMergeInfo.bumps.length} legacy contract version changes.`;
     }
   }
+  return "No new Git approval or pending changesets.";
 }
-__name(runRelease, "runRelease");
-async function handleVersioning(octokit, context3, inspection, inputs, runtime) {
+__name(processRelease, "processRelease");
+async function handleVersioning(octokit, context4, inspection, inputs, runtime) {
   const { config } = inspection;
+  await verifyProposalBase(octokit, context4);
   const { bumps: bumpResults, consumedChangesets, contractualDir } = await runtime.version(inspection, inputs);
   const changelogPath = path9.join(config.configDir, "CHANGELOG.md");
-  const bumpedVersions = {};
+  const bumpedVersions = /* @__PURE__ */ Object.create(null);
   for (const bump of bumpResults) {
     bumpedVersions[bump.contract] = bump.newVersion;
   }
@@ -125723,7 +126163,7 @@ async function handleVersioning(octokit, context3, inspection, inputs, runtime) 
     consumedChangesets
   });
   try {
-    const prUrl = await createOrUpdateVersionPR(octokit, context3, {
+    const prUrl = await createOrUpdateVersionPR(octokit, context4, {
       branch: inputs.versionPrBranch,
       title: inputs.versionPrTitle,
       body: prBody,
@@ -125732,13 +126172,14 @@ async function handleVersioning(octokit, context3, inspection, inputs, runtime) 
     });
     core6.setOutput("version-pr-url", prUrl);
     core6.info(`Version Contracts PR: ${prUrl}`);
+    return { versionPrUrl: prUrl, contracts: bumpResults, consumedChangesets };
   } catch (error2) {
     const message = error2 instanceof Error ? error2.message : "Unknown error";
     throw new Error(`Failed to create Version PR: ${message}`);
   }
 }
 __name(handleVersioning, "handleVersioning");
-async function handlePostRelease(octokit, context3, config, mergeInfo, inputs, runtime) {
+async function handlePostRelease(octokit, context4, config, mergeInfo, inputs, runtime) {
   const snapshots = await runtime.snapshotPaths(config);
   const createdTags = [];
   const releaseUrls = [];
@@ -125749,8 +126190,8 @@ async function handlePostRelease(octokit, context3, config, mergeInfo, inputs, r
     if (!contract) throw new Error(`Cannot release unknown contract: ${contractName}`);
     const tagName = formatTag(contractName, newVersion, inputs.tagPrefix);
     try {
-      if (!await tagExists(octokit, context3, tagName)) {
-        await createGitTag(tagName, `Release ${contractName} ${newVersion}`, context3.sha);
+      if (!await tagExists(octokit, context4, tagName)) {
+        await createGitTag(tagName, `Release ${contractName} ${newVersion}`, context4.sha);
         createdTags.push(tagName);
       }
     } catch (error2) {
@@ -125769,7 +126210,7 @@ async function handlePostRelease(octokit, context3, config, mergeInfo, inputs, r
           changes,
           bumpType: detectBumpType(oldVersion, newVersion)
         });
-        const release = await createRelease(octokit, context3, {
+        const release = await createRelease(octokit, context4, {
           tagName,
           releaseName: `${contractName} v${newVersion}`,
           body: releaseNotes,
@@ -125785,7 +126226,7 @@ async function handlePostRelease(octokit, context3, config, mergeInfo, inputs, r
             const ext = path9.extname(snapshotPath);
             const assetName = `${contractName}-${newVersion}${ext}`;
             try {
-              await uploadReleaseAsset(octokit, context3, release.id, {
+              await uploadReleaseAsset(octokit, context4, release.id, {
                 name: assetName,
                 path: snapshotPath
               });
@@ -125808,6 +126249,7 @@ async function handlePostRelease(octokit, context3, config, mergeInfo, inputs, r
   core6.setOutput("release-urls", JSON.stringify(releaseUrls));
   if (failures.length) throw new Error(`Release incomplete; rerun to resume: ${failures.join("; ")}`);
   core6.info(`Created ${createdTags.length} tag(s) and ${releaseUrls.length} release(s)`);
+  return { createdTags, releaseUrls };
 }
 __name(handlePostRelease, "handlePostRelease");
 function detectBumpType(oldVersion, newVersion) {
@@ -125818,27 +126260,27 @@ function detectBumpType(oldVersion, newVersion) {
   return "patch";
 }
 __name(detectBumpType, "detectBumpType");
-async function checkIfVersionMerge(octokit, context3, config) {
+async function checkIfVersionMerge(octokit, context4, config) {
   const versionsPath = path9.relative(process.cwd(), path9.join(config.configDir, ".contractual/versions.json")).replaceAll("\\", "/");
   try {
     const { data: commit } = await octokit.rest.repos.getCommit({
-      owner: context3.repo.owner,
-      repo: context3.repo.repo,
-      ref: context3.sha
+      owner: context4.repo.owner,
+      repo: context4.repo.repo,
+      ref: context4.sha
     });
     const { data: currentContent } = await octokit.rest.repos.getContent({
-      owner: context3.repo.owner,
-      repo: context3.repo.repo,
+      owner: context4.repo.owner,
+      repo: context4.repo.repo,
       path: versionsPath,
-      ref: context3.sha
+      ref: context4.sha
     });
     const parentSha = commit.parents?.[0]?.sha;
     let previousVersions = {};
     if (parentSha) {
       try {
         const { data: previousContent } = await octokit.rest.repos.getContent({
-          owner: context3.repo.owner,
-          repo: context3.repo.repo,
+          owner: context4.repo.owner,
+          repo: context4.repo.repo,
           path: versionsPath,
           ref: parentSha
         });
@@ -125884,8 +126326,8 @@ __name(checkIfVersionMerge, "checkIfVersionMerge");
 var repository = "contractual-dev/contractual";
 var signerWorkflow = `${repository}/.github/workflows/native-candidate.yml`;
 var exactVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-beta\.(0|[1-9]\d*))?$/;
-function selectNativeAsset(version2, platform2 = process.platform, arch = process.arch) {
-  if (!exactVersion.test(version2)) {
+function selectNativeAsset(version3, platform2 = process.platform, arch = process.arch) {
+  if (!exactVersion.test(version3)) {
     throw new Error("native-cli-version must be an exact release version (e.g. 1.2.3 or 1.2.3-beta.1)");
   }
   if (platform2 !== "linux" && platform2 !== "darwin" && platform2 !== "win32") {
@@ -125897,7 +126339,7 @@ function selectNativeAsset(version2, platform2 = process.platform, arch = proces
   const os3 = platform2 === "win32" ? "windows" : platform2;
   const goarch = arch === "x64" ? "amd64" : arch;
   return {
-    archive: `contractual_${version2}_${os3}_${goarch}.${os3 === "windows" ? "zip" : "tar.gz"}`,
+    archive: `contractual_${version3}_${os3}_${goarch}.${os3 === "windows" ? "zip" : "tar.gz"}`,
     executable: os3 === "windows" ? "contractual.exe" : "contractual"
   };
 }
@@ -125939,7 +126381,7 @@ async function download(tag, asset) {
   return Buffer.from(await response.arrayBuffer());
 }
 __name(download, "download");
-function extractNativeCli(archivePath, executable, destination, version2) {
+function extractNativeCli(archivePath, executable, destination, version3) {
   if (executable !== "contractual" && executable !== "contractual.exe") throw new Error("Invalid native executable name");
   const tar = process.platform === "win32" ? "tar.exe" : "tar";
   const members = child.execFileSync(tar, ["-tf", archivePath], { encoding: "utf8" }).split(/\r?\n/);
@@ -125952,13 +126394,13 @@ function extractNativeCli(archivePath, executable, destination, version2) {
   if (!fs7.lstatSync(path15).isFile()) throw new Error("Native CLI archive executable must be a regular file");
   if (process.platform !== "win32") fs7.chmodSync(path15, 493);
   const installedVersion = child.execFileSync(path15, ["--version"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
-  if (installedVersion !== version2) throw new Error(`Native CLI version mismatch: expected ${version2}, got ${installedVersion}`);
+  if (installedVersion !== version3) throw new Error(`Native CLI version mismatch: expected ${version3}, got ${installedVersion}`);
   return path15;
 }
 __name(extractNativeCli, "extractNativeCli");
-async function installNativeCli(version2, token) {
-  const asset = selectNativeAsset(version2);
-  const tag = `v${version2}`;
+async function installNativeCli(version3, token) {
+  const asset = selectNativeAsset(version3);
+  const tag = `v${version3}`;
   const digest = sourceDigest(tag, token);
   const directory = fs7.mkdtempSync(path9.join(process.env.RUNNER_TEMP || os2.tmpdir(), "contractual-native-"));
   try {
@@ -125982,7 +126424,7 @@ async function installNativeCli(version2, token) {
       digest,
       "--deny-self-hosted-runners"
     ], token);
-    return extractNativeCli(archivePath, asset.executable, path9.join(directory, "bin"), version2);
+    return extractNativeCli(archivePath, asset.executable, path9.join(directory, "bin"), version3);
   } catch (error2) {
     fs7.rmSync(directory, { recursive: true, force: true });
     throw error2;
@@ -125992,13 +126434,16 @@ __name(installNativeCli, "installNativeCli");
 
 // src/runtime/native.ts
 var core7 = __toESM(require_core());
+var import_github2 = __toESM(require_github());
 var NativeRuntime = class {
-  constructor(executable, cwd = process.cwd()) {
+  constructor(executable, cwd = process.cwd(), allowHistoryFetch = false) {
     this.executable = executable;
     this.cwd = cwd;
+    this.allowHistoryFetch = allowHistoryFetch;
   }
   executable;
   cwd;
+  allowHistoryFetch;
   static {
     __name(this, "NativeRuntime");
   }
@@ -126028,7 +126473,41 @@ var NativeRuntime = class {
     return this.inspection;
   }
   async check() {
-    return this.invoke("check");
+    const pr = import_github2.context.payload.pull_request;
+    const revisions = import_github2.context.eventName === "pull_request" && pr && isCommit(pr.base?.sha) && isCommit(pr.head?.sha) && isCommit(import_github2.context.sha) ? { baseSha: pr.base.sha, headSha: pr.head.sha, proposedMergeSha: import_github2.context.sha } : void 0;
+    const result = this.invoke("check", revisions);
+    if (result.history && !this.allowHistoryFetch) result.history.canFetch = false;
+    return result;
+  }
+  async fetchHistory(missing) {
+    if (!this.allowHistoryFetch || import_github2.context.eventName !== "pull_request") {
+      throw new Error("History retrieval is disabled. Check out the full history with fetch-depth: 0.");
+    }
+    if (!missing.length || !missing.every(isCommit)) {
+      throw new Error("The native checker must identify missing history with full commit IDs.");
+    }
+    const { owner, repo } = import_github2.context.repo;
+    const url5 = new URL(`/${owner}/${repo}.git`, import_github2.context.serverUrl);
+    if (url5.protocol !== "https:" || url5.origin !== new URL(import_github2.context.serverUrl).origin) {
+      throw new Error("History retrieval requires the GitHub repository HTTPS URL.");
+    }
+    const options = { cwd: this.cwd, encoding: "utf8", stdio: "pipe" };
+    try {
+      const shallow = child.execFileSync("git", ["rev-parse", "--is-shallow-repository"], options).trim() === "true";
+      child.execFileSync("git", [
+        "-c",
+        "http.followRedirects=false",
+        "fetch",
+        "--no-tags",
+        "--no-recurse-submodules",
+        "--no-write-fetch-head",
+        ...shallow ? ["--unshallow"] : [],
+        url5.href,
+        ...new Set(missing)
+      ], { ...options, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } });
+    } catch {
+      throw new Error("Cannot fetch comparison history. Grant contents: read and check out with fetch-depth: 0.");
+    }
   }
   async createChangeset(results) {
     const changeset = this.invoke("changeset", { results });
@@ -126037,10 +126516,13 @@ var NativeRuntime = class {
     }
     return changeset;
   }
-  async version(_inspection, inputs) {
+  async version(inspection, inputs) {
     const result = this.invoke("version", {
       preReleaseTag: inputs.preReleaseTag,
-      syncVersion: inputs.syncVersion
+      syncVersion: inputs.syncVersion,
+      // Older executables reject unknown fields. Only an engine providing
+      // association evidence on inspect participates in source attribution.
+      sources: inspection.associations ? inspection.sources : void 0
     });
     for (const bump of result.bumps) {
       core7.info(`Bumped ${bump.contract}: ${bump.oldVersion} \u2192 ${bump.newVersion} (${bump.bumpType})`);
@@ -126073,6 +126555,7 @@ function getInputs() {
     mode,
     githubToken,
     nativeCliVersion: core8.getInput("native-cli-version") || void 0,
+    fetchHistory: core8.getInput("fetch-history") === "true",
     anthropicApiKey: core8.getInput("anthropic-api-key") || void 0,
     failOnBreaking: core8.getInput("fail-on-breaking") === "true",
     autoChangeset: core8.getInput("auto-changeset") === "true",
@@ -126088,10 +126571,17 @@ function getInputs() {
 }
 __name(getInputs, "getInputs");
 async function run() {
+  let inputs;
   try {
-    const inputs = getInputs();
+    inputs = getInputs();
+    core8.setSecret(inputs.githubToken);
+    if (inputs.anthropicApiKey) core8.setSecret(inputs.anthropicApiKey);
     core8.debug(`Running in ${inputs.mode} mode`);
-    const runtime = inputs.nativeCliVersion ? new NativeRuntime(await installNativeCli(inputs.nativeCliVersion, inputs.githubToken)) : bundledRuntime;
+    const runtime = inputs.nativeCliVersion ? new NativeRuntime(
+      await installNativeCli(inputs.nativeCliVersion, inputs.githubToken),
+      process.cwd(),
+      inputs.fetchHistory
+    ) : bundledRuntime;
     switch (inputs.mode) {
       case "pr-check":
         await runPRCheck(inputs, runtime);
@@ -126101,12 +126591,8 @@ async function run() {
         break;
     }
   } catch (error2) {
-    if (error2 instanceof Error) {
-      core8.error(error2.stack || error2.message);
-      core8.setFailed(error2.message);
-    } else {
-      core8.setFailed("An unexpected error occurred");
-    }
+    const message = error2 instanceof Error ? error2.message : "An unexpected error occurred";
+    core8.setFailed(inputs ? redact(inputs, message) : message);
   }
 }
 __name(run, "run");

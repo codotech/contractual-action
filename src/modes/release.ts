@@ -2,9 +2,11 @@ import * as core from '@actions/core';
 import * as github from '@actions/github';
 import { existsSync } from 'node:fs';
 import { join, extname, relative } from 'node:path';
+import { proposalSources, readApproval, validSha } from '../github/approvals.js';
+import { writeReport } from '../report.js';
 import { bundledRuntime } from '../runtime/bundled.js';
 import type { ContractualRuntime, Inspection } from '../runtime/contractual.js';
-import { createOrUpdateVersionPR } from '../github/pull-requests.js';
+import { createOrUpdateVersionPR, verifyProposalBase } from '../github/pull-requests.js';
 import {
   createGitTag,
   createRelease,
@@ -18,41 +20,94 @@ import { renderReleaseNotes } from '../render/release-notes.js';
 import { extractChangelogSection } from '../lib/changelog.js';
 import type { ActionInputs, ResolvedConfig } from '../types.js';
 
-/**
- * Run the release workflow:
- * - If changesets exist: run version, create/update Version PR
- * - If no changesets + version merge: run post-release hooks
- */
 export async function runRelease(inputs: ActionInputs, runtime: ContractualRuntime = bundledRuntime): Promise<void> {
-  const octokit = github.getOctokit(inputs.githubToken);
   const context = github.context;
+  const evidence: Record<string, unknown> = {};
+  let summary: string;
+  try {
+    summary = await processRelease(inputs, runtime, evidence);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Could not complete release.';
+    await writeReport(inputs, context.sha, { ...evidence, errors: [{ message }] },
+      'Contractual release failed. See the workflow report for details.');
+    throw error;
+  }
+  await writeReport(inputs, context.sha, evidence, summary);
+}
 
-  const baseBranch = inputs.baseBranch || context.payload.repository?.default_branch || 'next';
-  if (!['push', 'workflow_dispatch'].includes(context.eventName) || context.ref !== `refs/heads/${baseBranch}`) {
+async function processRelease(
+  inputs: ActionInputs, runtime: ContractualRuntime, evidence: Record<string, unknown>,
+): Promise<string> {
+  const context = github.context;
+  const { payload, eventName, repo, ref, sha } = context;
+  const baseBranch = inputs.baseBranch || payload.repository?.default_branch || 'next';
+  if (!['push', 'workflow_dispatch'].includes(eventName) || ref !== `refs/heads/${baseBranch}` ||
+      (context.runId && (!validSha(sha) || !payload.repository?.full_name)) ||
+      (payload.repository?.full_name && payload.repository.full_name !== `${repo.owner}/${repo.repo}`) ||
+      (payload.head_commit?.id && payload.head_commit.id !== sha) ||
+      (payload.ref && payload.ref !== ref && !(eventName === 'workflow_dispatch' && payload.ref === baseBranch)) ||
+      (payload.after !== undefined && payload.after !== sha) || payload.deleted || payload.forced) {
     throw new Error(`Release mode must run on a push or manual run on ${baseBranch}.`);
   }
 
-  core.info('Loading contractual config...');
+  const octokit = github.getOctokit(inputs.githubToken);
   const inspection = await runtime.inspect();
   const { config, changesets } = inspection;
   if (config.versioning?.mode === 'fixed') throw new Error('Fixed versioning is not implemented. Use independent versioning.');
-  if (inputs.tagPrefix !== 'contract' && config.contracts.length > 1) {
+
+  // Inspect the two Git trees on branch events even if the checkout lacks the
+  // file. A deletion must not silently re-enable the legacy tag/upload path.
+  const recordPath = join(config.configDir, '.contractual/release.json');
+  const checkApproval = payload.after !== undefined || eventName === 'workflow_dispatch' ||
+    inspection.report !== undefined || (!changesets.length && (context.runId || existsSync(recordPath)));
+  const approval = checkApproval
+    ? await readApproval(octokit, context, inspection, relative(process.cwd(), recordPath).replaceAll('\\', '/'))
+    : 'legacy';
+
+  if (typeof approval === 'object') {
+    const { approvalSha, releaseId, tag } = approval;
+    Object.assign(evidence, approval);
+    if (!tag && inputs.createReleases) {
+      throw new Error('Disabling the group tag requires disabling GitHub Releases.');
+    }
+    const created: string[] = [];
+    if (tag && !(await tagExists(octokit, context, releaseId, approvalSha))) {
+      await createGitTag(releaseId, `Contractual release ${releaseId}`, approvalSha);
+      created.push(releaseId);
+    }
+    const releaseCreated = eventName === 'push';
+    core.setOutput('created-tags', JSON.stringify(created));
+    core.setOutput('release-id', releaseId);
+    core.setOutput('release-created', String(releaseCreated));
+    Object.assign(evidence, { createdTags: created, releaseCreated });
+    return `Approved Contractual release \`${releaseId}\` at \`${approvalSha}\`.`;
+  }
+
+  const legacy = approval === 'legacy' && inspection.associations === undefined;
+  if (legacy && checkApproval && existsSync(recordPath)) {
+    throw new Error('Cannot verify Git approval. The checkout contains an unconfirmed release record.');
+  }
+  if (legacy && inputs.tagPrefix !== 'contract' && config.contracts.length > 1) {
     throw new Error('Multiple contracts require tag-prefix: contract to avoid tag collisions.');
   }
 
   if (changesets.length > 0) {
-    core.info(`Found ${changesets.length} changeset(s). Running version workflow...`);
-    await handleVersioning(octokit, context, inspection, inputs, runtime);
-  } else {
-    core.info('No changesets found. Checking if this is a version merge...');
+    const sources = proposalSources(inspection);
+    const proposal = await handleVersioning(octokit, context, { ...inspection, sources }, inputs, runtime);
+    Object.assign(evidence, proposal, { sources });
+    return `[Review the proposed contract versions](${proposal.versionPrUrl}).`;
+  }
+
+  if (legacy) {
     const versionMergeInfo = await checkIfVersionMerge(octokit, context, config);
     if (versionMergeInfo) {
-      core.info('Version merge detected. Running post-release...');
-      await handlePostRelease(octokit, context, config, versionMergeInfo, inputs, runtime);
-    } else {
-      core.info('Not a version merge. Nothing to do.');
+      evidence.contracts = versionMergeInfo.bumps;
+      const result = await handlePostRelease(octokit, context, config, versionMergeInfo, inputs, runtime);
+      Object.assign(evidence, result);
+      return `Processed ${versionMergeInfo.bumps.length} legacy contract version changes.`;
     }
   }
+  return 'No new Git approval or pending changesets.';
 }
 
 /**
@@ -64,13 +119,14 @@ async function handleVersioning(
   inspection: Inspection,
   inputs: ActionInputs,
   runtime: ContractualRuntime
-): Promise<void> {
+) {
   const { config } = inspection;
+  await verifyProposalBase(octokit, context);
   const { bumps: bumpResults, consumedChangesets, contractualDir } = await runtime.version(inspection, inputs);
   const changelogPath = join(config.configDir, 'CHANGELOG.md');
 
   // Set bumped-versions output
-  const bumpedVersions: Record<string, string> = {};
+  const bumpedVersions: Record<string, string> = Object.create(null);
   for (const bump of bumpResults) {
     bumpedVersions[bump.contract] = bump.newVersion;
   }
@@ -95,6 +151,7 @@ async function handleVersioning(
 
     core.setOutput('version-pr-url', prUrl);
     core.info(`Version Contracts PR: ${prUrl}`);
+    return { versionPrUrl: prUrl, contracts: bumpResults, consumedChangesets };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
     throw new Error(`Failed to create Version PR: ${message}`);
@@ -124,7 +181,7 @@ async function handlePostRelease(
   mergeInfo: VersionMergeInfo,
   inputs: ActionInputs,
   runtime: ContractualRuntime
-): Promise<void> {
+) {
   const snapshots = await runtime.snapshotPaths(config);
   const createdTags: string[] = [];
   const releaseUrls: string[] = [];
@@ -214,6 +271,7 @@ async function handlePostRelease(
   if (failures.length) throw new Error(`Release incomplete; rerun to resume: ${failures.join('; ')}`);
 
   core.info(`Created ${createdTags.length} tag(s) and ${releaseUrls.length} release(s)`);
+  return { createdTags, releaseUrls };
 }
 
 /**

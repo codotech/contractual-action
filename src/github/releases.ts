@@ -122,6 +122,7 @@ export async function createRelease(
     name: options.releaseName,
     body: options.body,
     prerelease: options.prerelease,
+    make_latest: 'false',
   });
 
   core.info(`Release created: ${release.html_url}`);
@@ -177,18 +178,28 @@ export async function uploadReleaseAsset(
 export async function tagExists(
   octokit: Octokit,
   context: typeof github.context,
-  tagName: string
+  tagName: string,
+  expectedSha?: string,
 ): Promise<boolean> {
+  let target;
   try {
-    await octokit.rest.git.getRef({
-      owner: context.repo.owner,
-      repo: context.repo.repo,
-      ref: `tags/${tagName}`,
-    });
-    return true;
+    const { data } = await octokit.rest.git.getRef({ ...context.repo, ref: `tags/${tagName}` });
+    target = data.object;
   } catch (error) {
-    // 404 means tag doesn't exist
     if ((error as { status?: number }).status === 404) return false;
     throw error;
   }
+
+  if (expectedSha) {
+    // Annotated tags refer to a tag object. A missing object or unreadable
+    // target is a conflict, never permission to create another ref.
+    if (target.type === 'tag') {
+      const { data } = await octokit.rest.git.getTag({ ...context.repo, tag_sha: target.sha });
+      target = data.object;
+    }
+    if (target.type !== 'commit' || target.sha !== expectedSha) {
+      throw new Error(`Tag conflict: ${tagName} does not point to approval ${expectedSha}.`);
+    }
+  }
+  return true;
 }

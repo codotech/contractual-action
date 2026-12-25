@@ -19,6 +19,10 @@ inputs:
   native-cli-version:
     description: 'Exact native Contractual release version (e.g. 1.2.3 or 1.2.3-beta.1). Omit to use the bundled engine.'
     required: false
+  fetch-history:
+    description: 'Allow the native checker to fetch missing comparison commits from this repository'
+    required: false
+    default: 'false'
   fail-on-breaking:
     description: 'Fail the check if breaking changes detected'
     required: false
@@ -59,14 +63,26 @@ inputs:
     default: 'true'
 
 outputs:
+  report-version:
+    description: 'JSON report schema version'
+  report-path:
+    description: 'Absolute path to the JSON report on this runner'
+  source-sha:
+    description: 'Full Git revision checked or examined for release'
+  has-pr-breaking:
+    description: 'Whether this PR introduces breaking changes, when the CLI reports a PR comparison'
   has-breaking:
-    description: 'Whether breaking changes were detected'
+    description: 'Whether the cumulative comparison found breaking changes (snapshot comparison on legacy engines)'
   has-changes:
     description: 'Whether any spec changes were detected'
   changeset-created:
     description: 'Whether a changeset was auto-created'
   version-pr-url:
     description: 'URL of the Version Contracts PR (release mode)'
+  release-id:
+    description: 'Group release identifier at the verified approval commit'
+  release-created:
+    description: 'Whether this push introduced a new approved group release'
   bumped-versions:
     description: 'JSON of bumped versions (release mode), e.g. {"orders-api": "2.0.0", "order-schema": "1.1.0"}'
   release-urls:
