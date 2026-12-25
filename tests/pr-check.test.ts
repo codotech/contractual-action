@@ -8,9 +8,19 @@ const mock = vi.hoisted(() => ({
   paginate: vi.fn(), listFiles: vi.fn(), setFailed: vi.fn(), commit: vi.fn(), comment: vi.fn(), generate: vi.fn(),
 }));
 vi.mock('@actions/core', () => ({ info: vi.fn(), debug: vi.fn(), warning: vi.fn(), setOutput: vi.fn(), setFailed: mock.setFailed }));
+vi.mock('node:child_process', () => ({ execFileSync: () => 'a'.repeat(40) }));
 vi.mock('@actions/github', () => ({
   getOctokit: () => ({ paginate: mock.paginate, rest: { pulls: { listFiles: mock.listFiles } } }),
-  context: { repo: { owner: 'owner', repo: 'repo' }, payload: { repository: { full_name: 'owner/repo' }, pull_request: { number: 1, head: { repo: { full_name: 'owner/repo' } } } } },
+  context: {
+    eventName: 'pull_request', sha: 'b'.repeat(40), repo: { owner: 'owner', repo: 'repo' },
+    payload: {
+      repository: { full_name: 'owner/repo' },
+      pull_request: {
+        number: 1, base: { sha: 'c'.repeat(40) },
+        head: { sha: 'a'.repeat(40), ref: 'feature', repo: { full_name: 'owner/repo' } },
+      },
+    },
+  },
 }));
 vi.mock('@contractual/cli', () => ({
   loadConfig: () => mock.config, getLinter: vi.fn(), getDiffer: () => () => {}, diffContracts: async () => ({ results: mock.results }),

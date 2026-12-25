@@ -102,6 +102,7 @@ export interface ActionInputs {
   mode: 'pr-check' | 'release';
   githubToken: string;
   nativeCliVersion?: string;
+  fetchHistory?: boolean;
   anthropicApiKey?: string;
   failOnBreaking: boolean;
   autoChangeset: boolean;

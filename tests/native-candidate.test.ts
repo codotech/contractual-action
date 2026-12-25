@@ -16,11 +16,14 @@ const candidate = process.env.CONTRACTUAL_TEST_NATIVE_CLI;
 // Stub only GitHub and git mutation boundaries, so this suite cannot publish.
 const github = vi.hoisted(() => ({
   context: {
-    eventName: 'pull_request', ref: 'refs/pull/1/merge', sha: 'version-merge',
+    eventName: 'pull_request', ref: 'refs/pull/1/merge', sha: 'a'.repeat(40),
     repo: { owner: 'owner', repo: 'repo' },
     payload: {
       repository: { full_name: 'owner/repo', default_branch: 'next' },
-      pull_request: { number: 1, head: { repo: { full_name: 'owner/repo' } } },
+      pull_request: {
+        number: 1, base: { sha: 'b'.repeat(40) },
+        head: { sha: 'c'.repeat(40), repo: { full_name: 'owner/repo' } },
+      },
     },
   },
   paginate: vi.fn(), listFiles: vi.fn(), getCommit: vi.fn(), getContent: vi.fn(),
@@ -32,9 +35,10 @@ vi.mock('@actions/github', () => ({
   context: github.context,
   getOctokit: () => ({ paginate: github.paginate, rest: { pulls: { listFiles: github.listFiles }, repos: { getCommit: github.getCommit, getContent: github.getContent } } }),
 }));
+vi.mock('../src/github/pr-head.js', () => ({ checkedOutRevision: () => github.context.payload.pull_request.head.sha }));
 vi.mock('../src/github/comments.js', () => ({ postOrUpdateComment: github.comment }));
 vi.mock('../src/github/commits.js', () => ({ commitChangeset: github.commit }));
-vi.mock('../src/github/pull-requests.js', () => ({ createOrUpdateVersionPR: github.versionPR }));
+vi.mock('../src/github/pull-requests.js', () => ({ createOrUpdateVersionPR: github.versionPR, verifyProposalBase: vi.fn() }));
 vi.mock('../src/github/releases.js', async importOriginal => ({
   ...await importOriginal<typeof import('../src/github/releases.js')>(),
   tagExists: github.tagExists, createGitTag: github.createGitTag,
