@@ -12,28 +12,33 @@ export function verifyCandidate(file: string, digest: string) {
   return file;
 }
 
-// The target and feature independently remove the same route. A comparison
-// against the target tip or the working copy would miss the regression.
-export function divergedHistory(cwd: string) {
+function initFixture(cwd: string) {
   const git = (...args: string[]) =>
     execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
   git('init', '-q', '-b', 'main');
   git('config', 'user.name', 'Contractual fixture');
   git('config', 'user.email', 'fixture@example.invalid');
   git('config', 'commit.gpgsign', 'false');
-  const doc = (withRoute: boolean) => JSON.stringify({
-    openapi: '3.1.0', info: { title: 'Payments', version: '2.4.0' },
-    paths: withRoute ? { '/legacy-payments': { get: { responses: { 200: { description: 'OK' } } } } } : {},
-  });
-  const file = join(cwd, 'openapi.json');
   mkdirSync(join(cwd, '.contractual', 'changesets'), { recursive: true });
   mkdirSync(join(cwd, '.contractual', 'snapshots'), { recursive: true });
-  writeFileSync(join(cwd, '.contractual', 'snapshots', 'payments-api.json'), doc(true));
   writeFileSync(join(cwd, '.contractual', 'versions.json'), JSON.stringify({
     'payments-api': { version: '2.4.0', released: '2026-01-01T00:00:00Z' },
   }));
   writeFileSync(join(cwd, 'contractual.yaml'),
     'contracts:\n  - name: payments-api\n    type: openapi\n    path: openapi.json\n    lint: false\n');
+  return git;
+}
+
+// The target and feature independently remove the same route. A comparison
+// against the target tip or the working copy would miss the regression.
+export function divergedHistory(cwd: string) {
+  const git = initFixture(cwd);
+  const doc = (withRoute: boolean) => JSON.stringify({
+    openapi: '3.1.0', info: { title: 'Payments', version: '2.4.0' },
+    paths: withRoute ? { '/legacy-payments': { get: { responses: { 200: { description: 'OK' } } } } } : {},
+  });
+  const file = join(cwd, 'openapi.json');
+  writeFileSync(join(cwd, '.contractual', 'snapshots', 'payments-api.json'), doc(true));
   writeFileSync(file, doc(true));
   git('add', '.');
   git('commit', '-qm', 'initial API');
@@ -79,4 +84,38 @@ export function assertRevisionEvidence(report: ReturnType<typeof checkRevisions>
   assert.equal(report.errors.length, 1);
   assert.equal(report.errors[0].scope, 'cumulative');
   assert.equal(report.errors[0].code, 'approval-unavailable');
+}
+
+// Both endpoints return the same component. Restoring the type must preserve
+// the independently added endpoint and change the minimum bump to minor.
+export function paymentRevisions(cwd: string) {
+  const git = initFixture(cwd);
+  const api = (wide: boolean, refunds: boolean) => {
+    const response = { get: { responses: { 200: { description: 'OK', content: {
+      'application/json': { schema: { $ref: '#/components/schemas/Payment' } },
+    } } } } };
+    const doc = {
+      openapi: '3.1.0', info: { title: 'Payments', version: '2.4.0' },
+      paths: {
+        '/payments': response, '/latest-payment': response,
+        ...(refunds ? { '/refunds': { get: { responses: { 200: { description: 'OK' } } } } } : {}),
+      },
+      components: { schemas: { Payment: {
+        type: 'object', required: ['id'], properties: { id: { type: wide ? ['integer', 'string'] : 'integer' } },
+      } } },
+    };
+    writeFileSync(join(cwd, 'openapi.json'), JSON.stringify(doc));
+    git('add', '.');
+    git('commit', '-qm', wide ? 'widen response' : 'integer response');
+    return git('rev-parse', 'HEAD');
+  };
+  const baseSha = api(false, false);
+  const proposal = (headSha: string) => ({
+    baseSha, headSha,
+    proposedMergeSha: git('commit-tree', headSha + '^{tree}', '-p', baseSha, '-p', headSha, '-m', 'test merge'),
+  });
+  git('switch', '-q', '-c', 'feature');
+  const broken = proposal(api(true, true));
+  const repaired = proposal(api(false, true));
+  return { broken, repaired };
 }

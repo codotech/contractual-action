@@ -39,6 +39,7 @@ jobs:
           repository: contractual-dev/contractual
           ref: 8d5d58493d152716debbf5006d0b9abd53128954
           path: .candidate-core
+          fetch-depth: 0
           persist-credentials: false
       - name: Build and verify the native revision protocol
         if: matrix.node == 24
@@ -63,6 +64,31 @@ jobs:
             echo "- CLI SHA-256 $CONTRACTUAL_TEST_REVISION_SHA256"
             echo "- Bundle SHA-256 $(sha256sum dist/index.js | cut -d ' ' -f1)"
           } >> "$GITHUB_STEP_SUMMARY"
+          pnpm exec vitest run tests/native-revisions.test.ts
+      # Drop this temporary integration build after the protocol and the
+      # directional OpenAPI fix both land on the same core branch.
+      - name: Verify the candidate with the pending OpenAPI correction
+        if: matrix.node == 24
+        shell: bash
+        env:
+          GOTOOLCHAIN: go1.26.12
+          CORE_STACK: 40fda7ded724f98dd904b91a647a3259d498bac2
+          CONTRACTUAL_TEST_REVISION_CLI: ${{ runner.temp }}/contractual-integrated
+          CONTRACTUAL_TEST_DIRECTION: '1'
+        run: |
+          set -euo pipefail
+          (
+            cd .candidate-core
+            git fetch --no-tags origin "$CORE_STACK"
+            tree=$(git merge-tree --write-tree HEAD "$CORE_STACK")
+            git restore --source="$tree" --staged --worktree -- .
+            test "$(git write-tree)" = "$tree"
+            echo "- Core stack $CORE_STACK, combined tree $tree" >> "$GITHUB_STEP_SUMMARY"
+            CGO_ENABLED=0 go build -mod=readonly -trimpath -o "$CONTRACTUAL_TEST_REVISION_CLI" ./cmd/contractual
+          )
+          CONTRACTUAL_TEST_REVISION_SHA256=$(sha256sum "$CONTRACTUAL_TEST_REVISION_CLI" | cut -d ' ' -f1)
+          export CONTRACTUAL_TEST_REVISION_SHA256
+          echo "- Integrated CLI SHA-256 $CONTRACTUAL_TEST_REVISION_SHA256" >> "$GITHUB_STEP_SUMMARY"
           pnpm exec vitest run tests/native-revisions.test.ts
   setup-smoke:
     name: Setup native CLI
