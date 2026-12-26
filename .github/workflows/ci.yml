@@ -32,6 +32,38 @@ jobs:
       - run: pnpm build
       - name: Verify committed bundle
         run: git diff --exit-code -- dist setup/dist
+      - name: Check out the paired native candidate
+        if: matrix.node == 24
+        uses: actions/checkout@v4
+        with:
+          repository: contractual-dev/contractual
+          ref: 8d5d58493d152716debbf5006d0b9abd53128954
+          path: .candidate-core
+          persist-credentials: false
+      - name: Build and verify the native revision protocol
+        if: matrix.node == 24
+        shell: bash
+        env:
+          GOTOOLCHAIN: go1.26.12
+          CONTRACTUAL_TEST_REVISION_CLI: ${{ runner.temp }}/contractual
+        run: |
+          set -euo pipefail
+          (
+            cd .candidate-core
+            test "$(go env GOVERSION)" = "$GOTOOLCHAIN"
+            CGO_ENABLED=0 go build -mod=readonly -trimpath -o "$CONTRACTUAL_TEST_REVISION_CLI" ./cmd/contractual
+          )
+          CONTRACTUAL_TEST_REVISION_SHA256=$(sha256sum "$CONTRACTUAL_TEST_REVISION_CLI" | cut -d ' ' -f1)
+          export CONTRACTUAL_TEST_REVISION_SHA256
+          {
+            echo '### Native revision probe'
+            echo "- Action checkout $(git rev-parse HEAD)"
+            echo "- Core checkout $(git -C .candidate-core rev-parse HEAD)"
+            echo "- CLI version $("$CONTRACTUAL_TEST_REVISION_CLI" --version)"
+            echo "- CLI SHA-256 $CONTRACTUAL_TEST_REVISION_SHA256"
+            echo "- Bundle SHA-256 $(sha256sum dist/index.js | cut -d ' ' -f1)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          pnpm exec vitest run tests/native-revisions.test.ts
   setup-smoke:
     name: Setup native CLI
     runs-on: ubuntu-latest
