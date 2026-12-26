@@ -1,0 +1,41 @@
+name: Contractual review candidate
+description: Evaluate native Git evidence or publish its review on the current pull request
+inputs:
+  phase:
+    description: analyze or feedback
+    required: true
+  cli:
+    description: Absolute path of the trusted native review binary for analysis
+    required: false
+  cli-sha256:
+    description: Expected lowercase SHA-256 of that binary
+    required: false
+  core-sha:
+    description: Exact core commit used by the build
+    required: true
+  report:
+    description: Absolute report file outside the repository
+    required: true
+  report-sha256:
+    description: SHA-256 from the analysis job, required in feedback
+    required: false
+  artifact-url:
+    description: GitHub report artifact URL for feedback
+    required: false
+  github-token:
+    description: Token to revalidate and update the pull request in the feedback phase
+    required: false
+outputs:
+  report-path:
+    description: Redacted report file on the runner
+  report-sha256:
+    description: SHA-256 of the report for transfer between jobs
+  has-pr-breaking:
+    description: The feature introduces a break
+  has-breaking:
+    description: The proposed merge breaks an approved contract
+  comment-id:
+    description: ID of the bot-owned review comment
+runs:
+  using: node24
+  main: index.mjs
